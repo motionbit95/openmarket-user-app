@@ -5,14 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../../shared/widgets/custom_button.dart';
+import '../../../shared/providers/auth_provider.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // TODO: 실제 로그인 상태 확인 로직으로 대체
-    final isLoggedIn = false; // 임시로 false로 설정
+    final isLoggedIn = ref.watch(isLoggedInProvider);
+    final currentUser = ref.watch(currentUserProvider);
+    final isLoading = ref.watch(authLoadingProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -27,10 +29,14 @@ class ProfilePage extends ConsumerWidget {
             ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppConstants.defaultPadding),
-        child: isLoggedIn ? _buildLoggedInView(context) : _buildLoggedOutView(context),
-      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(AppConstants.defaultPadding),
+              child: isLoggedIn 
+                  ? _buildLoggedInView(context, ref, currentUser) 
+                  : _buildLoggedOutView(context),
+            ),
     );
   }
 
@@ -182,7 +188,7 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildLoggedInView(BuildContext context) {
+  Widget _buildLoggedInView(BuildContext context, WidgetRef ref, currentUser) {
     return Column(
       children: [
         // Profile Header
@@ -210,14 +216,14 @@ class ProfilePage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '홍길동님',
+                      '${currentUser?.user_name ?? '사용자'}님',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'user@example.com',
+                      currentUser?.email ?? '',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.grey[600],
                       ),
@@ -308,7 +314,7 @@ class ProfilePage extends ConsumerWidget {
           width: double.infinity,
           child: CustomButton(
             onPressed: () {
-              _showLogoutDialog(context);
+              _showLogoutDialog(context, ref);
             },
             type: ButtonType.outlined,
             child: Text(
@@ -425,7 +431,7 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -437,12 +443,14 @@ class ProfilePage extends ConsumerWidget {
             child: const Text('취소'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.of(context).pop();
-              // TODO: 실제 로그아웃 로직 구현
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('로그아웃되었습니다')),
-              );
+              await ref.read(authProvider.notifier).logout();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('로그아웃되었습니다')),
+                );
+              }
             },
             child: Text(
               '로그아웃',

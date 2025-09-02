@@ -7,6 +7,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../../shared/models/user_model.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/custom_button.dart';
+import '../../../shared/providers/auth_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -44,21 +45,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     });
 
     try {
-      final request = LoginRequest(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
+      final success = await ref.read(authProvider.notifier).login(
+        _emailController.text.trim(),
+        _passwordController.text,
       );
-
-      // TODO: Implement login with auth service
-      // final response = await ref.read(authServiceProvider).login(request);
       
-      // Simulate login delay
-      await Future.delayed(const Duration(seconds: 1));
-      
-      if (mounted) {
+      if (success && mounted) {
         context.go(AppRoutes.home);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('로그인 성공!')),
+        );
+      } else if (mounted) {
+        final error = ref.read(authErrorProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('로그인 실패: ${error ?? '알 수 없는 오류'}')),
         );
       }
     } catch (e) {
