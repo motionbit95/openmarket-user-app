@@ -7,10 +7,10 @@ class AppTheme {
   static const Color secondaryColor = Color(0xFF7C4DFF); // Purple accent
   static const Color accentColor = Color(0xFFFFC107); // Golden yellow for sales/discount
   
-  // Background Colors - Light and airy
-  static const Color backgroundColor = Color(0xFFFAFAFA); // Almost white background
+  // Background Colors - Pure white theme
+  static const Color backgroundColor = Colors.white; // Pure white background
   static const Color surfaceColor = Colors.white;
-  static const Color cardColor = Color(0xFFFFFFFE);
+  static const Color cardColor = Colors.white;
   
   // Text Colors - Modern and readable
   static const Color textPrimary = Color(0xFF2C3E50); // Dark blue-gray
