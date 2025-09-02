@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/home/pages/home_page.dart';
+import '../../features/search/pages/search_page.dart';
+import '../../features/category/pages/category_page.dart';
+import '../../features/notifications/pages/notifications_page.dart';
+import '../../features/profile/pages/profile_page.dart';
+import '../../features/product_detail/pages/product_detail_page.dart';
+import '../../features/auth/pages/login_page.dart';
+import '../../features/auth/pages/signup_page.dart';
+import '../../features/auth/pages/password_reset_page.dart';
+import '../../shared/widgets/main_layout.dart';
+
+class AppRoutes {
+  // Main routes
+  static const String home = '/';
+  static const String search = '/search';
+  static const String category = '/category';
+  static const String notifications = '/notifications';
+  static const String profile = '/profile';
+  
+  // Detail routes
+  static const String productDetail = '/product/:id';
+  
+  // Auth routes
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String passwordReset = '/password-reset';
+  
+  // Category detail
+  static const String categoryDetail = '/category/:categoryId';
+  
+  // Search result
+  static const String searchResult = '/search/result';
+}
+
+final GoRouter appRouter = GoRouter(
+  initialLocation: AppRoutes.home,
+  routes: [
+    // Auth routes (without shell)
+    GoRoute(
+      path: AppRoutes.login,
+      builder: (context, state) => const LoginPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.signup,
+      builder: (context, state) => const SignupPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.passwordReset,
+      builder: (context, state) => const PasswordResetPage(),
+    ),
+    
+    // Main app with bottom navigation shell
+    ShellRoute(
+      builder: (context, state, child) => MainLayout(child: child),
+      routes: [
+        GoRoute(
+          path: AppRoutes.home,
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const HomePage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.search,
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const SearchPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.category,
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const CategoryPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.notifications,
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const NotificationsPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.profile,
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const ProfilePage(),
+          ),
+        ),
+      ],
+    ),
+    
+    // Detail pages (full screen)
+    GoRoute(
+      path: AppRoutes.productDetail,
+      builder: (context, state) {
+        final productId = state.pathParameters['id']!;
+        return ProductDetailPage(productId: productId);
+      },
+    ),
+    
+    // Search result page
+    GoRoute(
+      path: AppRoutes.searchResult,
+      builder: (context, state) {
+        final query = state.uri.queryParameters['q'] ?? '';
+        return SearchPage(initialQuery: query);
+      },
+    ),
+    
+    // Category detail page
+    GoRoute(
+      path: AppRoutes.categoryDetail,
+      builder: (context, state) {
+        final categoryId = state.pathParameters['categoryId']!;
+        return CategoryPage(categoryId: categoryId);
+      },
+    ),
+  ],
+  
+  // Error handler
+  errorBuilder: (context, state) => Scaffold(
+    body: Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.error_outline,
+            size: 64,
+            color: Colors.red,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '페이지를 찾을 수 없습니다',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            state.error?.toString() ?? '알 수 없는 오류',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () => context.go(AppRoutes.home),
+            child: const Text('홈으로 돌아가기'),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+// Navigation helper extension
+extension AppRouterExtension on GoRouter {
+  void goToProduct(String productId) {
+    go('/product/$productId');
+  }
+  
+  void goToCategory(String categoryId) {
+    go('/category/$categoryId');
+  }
+  
+  void goToSearchResult(String query) {
+    go('/search/result?q=${Uri.encodeComponent(query)}');
+  }
+}
