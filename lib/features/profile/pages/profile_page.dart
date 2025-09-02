@@ -45,18 +45,32 @@ class ProfilePage extends ConsumerWidget {
       children: [
         const SizedBox(height: 40),
         
-        // Profile Icon
+        // Profile Icon with gradient
         Container(
-          width: 100,
-          height: 100,
+          width: 120,
+          height: 120,
           decoration: BoxDecoration(
-            color: Colors.grey[200],
+            gradient: LinearGradient(
+              colors: [
+                Theme.of(context).colorScheme.surfaceVariant,
+                Theme.of(context).colorScheme.surface,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Theme.of(context).primaryColor.withOpacity(0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: Icon(
-            Icons.person_outline,
-            size: 50,
-            color: Colors.grey[400],
+            Icons.shopping_bag_outlined,
+            size: 60,
+            color: Theme.of(context).primaryColor.withOpacity(0.7),
           ),
         ),
         const SizedBox(height: AppConstants.largePadding),
@@ -99,49 +113,74 @@ class ProfilePage extends ConsumerWidget {
         ),
         const SizedBox(height: AppConstants.largePadding),
         
-        // Guest Features
+        // Guest Features with modern design
         Container(
-          padding: const EdgeInsets.all(AppConstants.defaultPadding),
+          padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.grey[50],
-            borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
-            border: Border.all(color: Colors.grey[200]!),
+            gradient: LinearGradient(
+              colors: [
+                Theme.of(context).colorScheme.surface,
+                Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Theme.of(context).shadowColor.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 20,
-                    color: Theme.of(context).primaryColor,
-                  ),
-                  const SizedBox(width: AppConstants.smallPadding),
-                  Text(
-                    '비회원도 이용 가능한 서비스',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.touch_app,
+                      size: 20,
                       color: Theme.of(context).primaryColor,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '로그인 없이도 둘러보세요!',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppConstants.defaultPadding),
+              const SizedBox(height: 20),
               
               _buildGuestServiceItem(
-                icon: Icons.search,
-                title: '상품 검색',
+                icon: Icons.search_rounded,
+                title: '상품 검색하기',
+                subtitle: '원하는 상품을 쉽게 찾아보세요',
                 onTap: () => context.go('/search'),
               ),
+              const SizedBox(height: 8),
               _buildGuestServiceItem(
-                icon: Icons.category,
+                icon: Icons.category_rounded,
                 title: '카테고리 둘러보기',
+                subtitle: '다양한 카테고리별 상품 구경하기',
                 onTap: () => context.go('/category'),
               ),
+              const SizedBox(height: 8),
               _buildGuestServiceItem(
                 icon: Icons.shopping_bag_outlined,
-                title: '상품 정보 보기',
+                title: '인기 상품 보기',
+                subtitle: '지금 가장 핫한 상품들을 확인해보세요',
                 onTap: () => context.go('/'),
               ),
             ],
@@ -150,37 +189,70 @@ class ProfilePage extends ConsumerWidget {
         
         const SizedBox(height: AppConstants.largePadding),
         
-        // Benefits of Login
+        // Benefits of Login with modern premium design
         Container(
-          padding: const EdgeInsets.all(AppConstants.defaultPadding),
+          padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                Theme.of(context).primaryColor.withValues(alpha: 0.05),
+                Theme.of(context).primaryColor.withOpacity(0.08),
+                Theme.of(context).colorScheme.tertiary.withOpacity(0.06),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Theme.of(context).primaryColor.withOpacity(0.1),
+              width: 1,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '로그인하면 더 많은 혜택이!',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).primaryColor,
-                ),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).primaryColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.star_rounded,
+                      color: Theme.of(context).primaryColor,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '회원 특별 혜택',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                        ),
+                        Text(
+                          '지금 가입하고 더 많은 혜택을 누려보세요!',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppConstants.defaultPadding),
+              const SizedBox(height: 24),
               
-              _buildBenefitItem('🛒', '장바구니 및 주문 관리'),
-              _buildBenefitItem('💖', '찜한 상품 저장'),
-              _buildBenefitItem('🔔', '맞춤 알림 서비스'),
-              _buildBenefitItem('🎁', '회원 전용 쿠폰 및 할인'),
-              _buildBenefitItem('📊', '개인화된 상품 추천'),
+              _buildBenefitItem('🛒', '장바구니 & 주문관리', '언제든지 쉽게 주문 내역을 확인하세요'),
+              _buildBenefitItem('💝', '찜하기 & 알림', '관심 상품의 할인 소식을 놓치지 마세요'),
+              _buildBenefitItem('🎉', '회원 전용 혜택', '쿠폰, 적립금, 특가 상품까지!'),
+              _buildBenefitItem('✨', 'AI 맞춤 추천', '나만을 위한 개인화된 상품 추천'),
             ],
           ),
         ),
@@ -330,46 +402,114 @@ class ProfilePage extends ConsumerWidget {
   Widget _buildGuestServiceItem({
     required IconData icon,
     required String title,
+    required String subtitle,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppConstants.smallRadius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppConstants.smallPadding),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: Colors.grey[600]),
-            const SizedBox(width: AppConstants.defaultPadding),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 14),
+    return Builder(
+      builder: (BuildContext context) {
+        return InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+              ),
             ),
-            const Spacer(),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 14,
-              color: Colors.grey[400],
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    icon, 
+                    size: 20, 
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildBenefitItem(String emoji, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppConstants.smallPadding),
-      child: Row(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 16)),
-          const SizedBox(width: AppConstants.smallPadding),
-          Text(
-            text,
-            style: const TextStyle(fontSize: 14),
+  Widget _buildBenefitItem(String emoji, String title, String description) {
+    return Builder(
+      builder: (BuildContext context) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(emoji, style: const TextStyle(fontSize: 20)),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      description,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
