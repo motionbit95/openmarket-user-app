@@ -7,6 +7,7 @@ import '../../features/category/pages/category_page.dart';
 import '../../features/notifications/pages/notifications_page.dart';
 import '../../features/profile/pages/profile_page.dart';
 import '../../features/product_detail/pages/product_detail_page.dart';
+import '../../features/cart/pages/cart_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/auth/pages/signup_page.dart';
 import '../../features/auth/pages/password_reset_page.dart';
@@ -19,6 +20,7 @@ class AppRoutes {
   static const String category = '/category';
   static const String notifications = '/notifications';
   static const String profile = '/profile';
+  static const String cart = '/cart';
   
   // Detail routes
   static const String productDetail = '/product/:id';
@@ -94,6 +96,12 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
     
+    // Cart page (full screen)
+    GoRoute(
+      path: AppRoutes.cart,
+      builder: (context, state) => const CartPage(),
+    ),
+    
     // Detail pages (full screen)
     GoRoute(
       path: AppRoutes.productDetail,
@@ -103,21 +111,16 @@ final GoRouter appRouter = GoRouter(
       },
     ),
     
-    // Search result page
+    // Search with parameters
     GoRoute(
-      path: AppRoutes.searchResult,
+      path: '/search',
       builder: (context, state) {
-        final query = state.uri.queryParameters['q'] ?? '';
-        return SearchPage(initialQuery: query);
-      },
-    ),
-    
-    // Category detail page
-    GoRoute(
-      path: AppRoutes.categoryDetail,
-      builder: (context, state) {
-        final categoryId = state.pathParameters['categoryId']!;
-        return CategoryPage(categoryId: categoryId);
+        final query = state.uri.queryParameters['q'];
+        final category = state.uri.queryParameters['category'];
+        return SearchPage(
+          initialQuery: query,
+          category: category,
+        );
       },
     ),
   ],

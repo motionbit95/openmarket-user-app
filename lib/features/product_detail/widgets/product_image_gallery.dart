@@ -102,7 +102,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     }
 
     return GestureDetector(
-      onTap: () => _showImageViewer(context, images, index),
+      onTap: () => _showImageViewer(context, widget.images, index),
       child: imageWidget,
     );
   }

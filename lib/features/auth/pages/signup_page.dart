@@ -174,16 +174,15 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     });
 
     try {
-      final request = SignupRequest(
-        user_name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-        phone: _phoneController.text.trim().isNotEmpty 
-            ? _phoneController.text.trim() 
-            : null,
-      );
-
       // TODO: Implement signup with auth service
+      // final request = SignupRequest(
+      //   user_name: _nameController.text.trim(),
+      //   email: _emailController.text.trim(),
+      //   password: _passwordController.text,
+      //   phone: _phoneController.text.trim().isNotEmpty 
+      //       ? _phoneController.text.trim() 
+      //       : null,
+      // );
       // final user = await ref.read(authServiceProvider).signup(request);
       
       // Simulate signup delay

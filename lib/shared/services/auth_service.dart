@@ -1,5 +1,4 @@
 import '../../core/network/api_client.dart';
-import '../../core/constants/api_constants.dart';
 import '../models/user_model.dart';
 
 class AuthService {

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/product_provider.dart';
+import '../../../features/cart/providers/cart_provider.dart';
 import '../widgets/home_banner.dart';
 import '../widgets/home_category_grid.dart';
 import '../widgets/product_section.dart';
@@ -144,6 +145,51 @@ class _HomePageState extends ConsumerState<HomePage> {
         ],
       ),
       actions: [
+        // 장바구니 버튼
+        Consumer(
+          builder: (context, ref, child) {
+            final cartItemCount = ref.watch(cartItemCountProvider);
+            
+            return IconButton(
+              onPressed: () => context.push('/cart'),
+              icon: Stack(
+                children: [
+                  Icon(
+                    Icons.shopping_cart_outlined,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  if (cartItemCount > 0)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).primaryColor,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Text(
+                          cartItemCount > 99 ? '99+' : '$cartItemCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+        
+        // 알림 버튼
         IconButton(
           onPressed: () => context.push('/notifications'),
           icon: Stack(

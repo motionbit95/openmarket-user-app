@@ -59,9 +59,8 @@ class AuthState {
 // Auth Notifier
 class AuthNotifier extends StateNotifier<AuthState> {
   final AuthService _authService;
-  final Ref _ref;
 
-  AuthNotifier(this._authService, this._ref) : super(const AuthState()) {
+  AuthNotifier(this._authService) : super(const AuthState()) {
     _loadStoredAuth();
   }
 
@@ -122,7 +121,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       state = state.copyWith(isLoading: true, error: null);
       
-      final user = await _authService.signup(request);
+      await _authService.signup(request);
       
       state = state.copyWith(isLoading: false);
       return true;
@@ -237,7 +236,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 // Auth Provider
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   final authService = ref.watch(authServiceProvider);
-  return AuthNotifier(authService, ref);
+  return AuthNotifier(authService);
 });
 
 // Convenience providers

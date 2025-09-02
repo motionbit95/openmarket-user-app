@@ -29,6 +29,11 @@ class AppTheme {
   static const Color premiumColor = Color(0xFF9B59B6); // Purple for premium
   static const Color newColor = Color(0xFF2ECC71); // Green for new products
   
+  // Additional colors for category
+  static const Color infoColor = Color(0xFF3498DB); // Blue for info
+  static const Color warningColor = Color(0xFFF39C12); // Orange for warning
+  static const Color darkColor = Color(0xFF2C3E50); // Dark blue-gray
+  
   // Text Styles
   static const TextStyle headline1 = TextStyle(
     fontSize: 24,
@@ -80,16 +85,14 @@ class AppTheme {
       primary: primaryColor,
       secondary: secondaryColor,
       tertiary: accentColor,
-      surface: surfaceColor,
-      background: backgroundColor,
+      surface: backgroundColor,
       error: errorColor,
       onPrimary: Colors.white,
       onSecondary: Colors.white,
       onSurface: textPrimary,
-      onBackground: textPrimary,
       onError: Colors.white,
       outline: borderColor,
-      surfaceVariant: primaryLight,
+      surfaceContainerHighest: primaryLight,
     ),
     
     scaffoldBackgroundColor: backgroundColor,
@@ -141,7 +144,7 @@ class AppTheme {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         elevation: 2,
-        shadowColor: primaryColor.withOpacity(0.3),
+        shadowColor: primaryColor.withValues(alpha: 0.3),
       ),
     ),
     
@@ -202,8 +205,9 @@ class AppTheme {
   );
   
   // Dark Theme (optional)
-  static ThemeData darkTheme = ThemeData.dark().copyWith(
+  static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
+    brightness: Brightness.dark,
     colorScheme: const ColorScheme.dark(
       primary: primaryColor,
       secondary: secondaryColor,

@@ -164,7 +164,7 @@ class ProductCard extends StatelessWidget {
               AppTheme.accentColor,
               Colors.black,
             ),
-        ].where((widget) => widget != null).map((widget) => 
+        ].map((widget) => 
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: widget,
@@ -464,6 +464,26 @@ class ListProductCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// 그리드용 상품 카드 (GridProductCard alias)
+class GridProductCard extends StatelessWidget {
+  final Product product;
+  final VoidCallback? onTap;
+
+  const GridProductCard({
+    super.key,
+    required this.product,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ProductCard(
+      product: product,
+      onTap: onTap,
     );
   }
 }
