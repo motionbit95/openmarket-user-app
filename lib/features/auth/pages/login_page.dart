@@ -76,7 +76,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _goToSignup() {
-    context.push('/signup');
+    context.push('/terms-agreement');
   }
 
   void _goToPasswordReset() {
@@ -89,12 +89,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppConstants.defaultPadding),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                 const SizedBox(height: 60),
                 
                 // Modern Logo Design
@@ -270,7 +273,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ],
                   ),
                 ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

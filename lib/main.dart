@@ -20,7 +20,7 @@ class OpenMarketApp extends StatelessWidget {
     return MaterialApp.router(
       title: '오픈마켓',
       theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light,
       routerConfig: appRouter,
       debugShowCheckedModeBanner: false,
     );

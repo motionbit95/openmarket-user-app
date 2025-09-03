@@ -86,7 +86,7 @@ class CustomTextField extends StatelessWidget {
             fillColor: enabled ? Colors.white : Colors.grey[100],
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppConstants.defaultPadding,
-              vertical: AppConstants.defaultPadding,
+              vertical: 16,
             ),
           ),
         ),

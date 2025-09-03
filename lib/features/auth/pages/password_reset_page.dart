@@ -151,12 +151,15 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppConstants.defaultPadding),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                 const SizedBox(height: AppConstants.defaultPadding),
                 
                 // Step Indicator
@@ -180,7 +183,9 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
                     child: const Text('로그인 페이지로 돌아가기'),
                   ),
                 ],
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

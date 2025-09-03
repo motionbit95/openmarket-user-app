@@ -12,6 +12,7 @@ import '../../features/cart/pages/cart_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/auth/pages/signup_page.dart';
 import '../../features/auth/pages/password_reset_page.dart';
+import '../../features/auth/pages/terms_agreement_page.dart';
 import '../../features/profile/pages/profile_edit_page.dart';
 import '../../features/profile/pages/password_change_page.dart';
 import '../../features/profile/pages/address_list_page.dart';
@@ -32,6 +33,7 @@ class AppRoutes {
   
   // Auth routes
   static const String login = '/login';
+  static const String termsAgreement = '/terms-agreement';
   static const String signup = '/signup';
   static const String passwordReset = '/password-reset';
   
@@ -57,6 +59,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.login,
       builder: (context, state) => const LoginPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.termsAgreement,
+      builder: (context, state) => const TermsAgreementPage(),
     ),
     GoRoute(
       path: AppRoutes.signup,

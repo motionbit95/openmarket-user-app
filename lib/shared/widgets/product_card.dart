@@ -90,25 +90,30 @@ class ProductCard extends StatelessWidget {
               topLeft: Radius.circular(20),
               topRight: Radius.circular(20),
             ),
-            child: Image.network(
-              product.mainImage!,
-              fit: BoxFit.cover,
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Center(
-                  child: CircularProgressIndicator(
-                    value: loadingProgress.expectedTotalBytes != null
-                        ? loadingProgress.cumulativeBytesLoaded /
-                            loadingProgress.expectedTotalBytes!
-                        : null,
-                    strokeWidth: 2,
-                    color: AppTheme.primaryColor,
-                  ),
-                );
-              },
-              errorBuilder: (context, error, stackTrace) =>
-                  _buildImagePlaceholder(context),
-            ),
+            child: product.mainImage != null
+                ? Image.network(
+                    product.mainImage!,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        color: AppTheme.surfaceVariant,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                                : null,
+                            strokeWidth: 2,
+                            color: AppTheme.primaryColor,
+                          ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) =>
+                        _buildImagePlaceholder(context),
+                  )
+                : _buildImagePlaceholder(context),
           ),
         ),
         _buildBadges(context),
@@ -444,16 +449,53 @@ class ListProductCard extends StatelessWidget {
                       child: Image.network(
                         product.mainImage!,
                         fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Container(
+                            color: AppTheme.surfaceVariant,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppTheme.primaryColor,
+                              ),
+                            ),
+                          );
+                        },
                         errorBuilder: (context, error, stackTrace) =>
-                            Icon(
-                              Icons.image_outlined,
-                              color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
+                            Container(
+                              color: AppTheme.surfaceVariant,
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.shopping_bag_outlined,
+                                      size: 24,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                    Text(
+                                      product.displayName.isNotEmpty ? product.displayName.substring(0, 1) : '?',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppTheme.primaryColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                       ),
                     )
-                  : Icon(
-                      Icons.image_outlined,
-                      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
+                  : Container(
+                      color: AppTheme.surfaceVariant,
+                      child: Center(
+                        child: Icon(
+                          Icons.shopping_bag_outlined,
+                          size: 32,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
                     ),
             ),
             const SizedBox(width: 16),

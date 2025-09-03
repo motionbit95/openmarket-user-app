@@ -70,7 +70,7 @@ class CustomButton extends StatelessWidget {
     if (width != null) {
       button = SizedBox(
         width: width,
-        height: height ?? 50,
+        height: height ?? 56,
         child: button,
       );
     }
@@ -92,7 +92,7 @@ class CustomButton extends StatelessWidget {
         ),
       ),
       minimumSize: WidgetStateProperty.all(
-        Size(double.infinity, height ?? 50),
+        Size(double.infinity, height ?? 56),
       ),
     );
 

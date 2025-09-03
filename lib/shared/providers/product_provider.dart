@@ -75,17 +75,19 @@ class ProductNotifier extends StateNotifier<ProductState> {
       state = state.copyWith(isLoadingPersonalized: true, error: null);
       
       final products = await _productService.getPersonalizedRecommendations();
+      final availableProducts = products.where((product) => product.isAvailable).toList();
       
       state = state.copyWith(
-        personalizedProducts: products,
+        personalizedProducts: availableProducts,
         isLoadingPersonalized: false,
       );
     } catch (e) {
       // 개인화 추천 실패시 인기 상품으로 대체 (로그인 없어도 표시)
       try {
         final fallbackProducts = await _productService.getPopularProducts();
+        final availableFallbackProducts = fallbackProducts.where((product) => product.isAvailable).toList();
         state = state.copyWith(
-          personalizedProducts: fallbackProducts,
+          personalizedProducts: availableFallbackProducts,
           isLoadingPersonalized: false,
         );
       } catch (fallbackError) {
@@ -104,9 +106,10 @@ class ProductNotifier extends StateNotifier<ProductState> {
       state = state.copyWith(isLoadingPopular: true, error: null);
       
       final products = await _productService.getPopularProducts();
+      final availableProducts = products.where((product) => product.isAvailable).toList();
       
       state = state.copyWith(
-        popularProducts: products,
+        popularProducts: availableProducts,
         isLoadingPopular: false,
       );
     } catch (e) {
@@ -123,9 +126,10 @@ class ProductNotifier extends StateNotifier<ProductState> {
       state = state.copyWith(isLoadingNew: true, error: null);
       
       final products = await _productService.getNewProducts();
+      final availableProducts = products.where((product) => product.isAvailable).toList();
       
       state = state.copyWith(
-        newProducts: products,
+        newProducts: availableProducts,
         isLoadingNew: false,
       );
     } catch (e) {
@@ -142,9 +146,10 @@ class ProductNotifier extends StateNotifier<ProductState> {
       state = state.copyWith(isLoadingDiscounted: true, error: null);
       
       final products = await _productService.getDiscountedProducts();
+      final availableProducts = products.where((product) => product.isAvailable).toList();
       
       state = state.copyWith(
-        discountedProducts: products,
+        discountedProducts: availableProducts,
         isLoadingDiscounted: false,
       );
     } catch (e) {
@@ -289,9 +294,10 @@ class SearchNotifier extends StateNotifier<SearchState> {
         page: page,
       );
 
+      final availableProducts = response.data.products.where((product) => product.isAvailable).toList();
       final List<Product> newProducts = isNewSearch 
-          ? response.data.products
-          : [...state.searchResults, ...response.data.products];
+          ? availableProducts
+          : [...state.searchResults, ...availableProducts];
 
       state = state.copyWith(
         searchResults: newProducts,

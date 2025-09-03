@@ -119,12 +119,13 @@ class Product {
     if (images?.isNotEmpty == true) {
       return images!.first;
     }
-    // 더 다양한 플레이스홀더 이미지 제공
+    // 더 안정적인 플레이스홀더 이미지 제공
     final firstChar = displayName.isNotEmpty ? displayName.substring(0, 1) : '?';
-    final colors = ['FF6B6B', '4ECDC4', '45B7D1', 'FFA07A', '98D8C8', 'F06292', 'AED581', 'FFD54F'];
+    final colors = ['3498db', '2ecc71', 'f39c12', 'e74c3c', '9b59b6', '1abc9c', 'f1c40f', 'e67e22'];
     final colorIndex = displayName.hashCode.abs() % colors.length;
     final bgColor = colors[colorIndex];
-    return 'https://via.placeholder.com/400x400/${bgColor}/FFFFFF?text=${Uri.encodeComponent(firstChar)}';
+    // picsum 또는 placehold.co 등 더 안정적인 서비스 사용
+    return 'https://placehold.co/400x400/${bgColor}/ffffff?text=${Uri.encodeComponent(firstChar)}&font=roboto';
   }
   String get category => categoryCode;
   double get rating => averageRating;
@@ -219,17 +220,13 @@ class ProductListData {
 
 @JsonSerializable()
 class Pagination {
-  @JsonKey(name: 'current_page')
   final int currentPage;
-  @JsonKey(name: 'total_pages')
   final int totalPages;
-  @JsonKey(name: 'total_items')
+  @JsonKey(name: 'totalCount')
   final int totalItems;
-  @JsonKey(name: 'items_per_page')
+  @JsonKey(name: 'limit')
   final int itemsPerPage;
-  @JsonKey(name: 'has_next')
   final bool hasNext;
-  @JsonKey(name: 'has_prev')
   final bool hasPrev;
 
   const Pagination({

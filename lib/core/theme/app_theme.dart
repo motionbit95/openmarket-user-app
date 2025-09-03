@@ -2,47 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class AppTheme {
-  // 🎨 Premium E-commerce Color System
-  // Primary Brand Colors - Sophisticated Blue/Purple Gradient
-  static const Color primaryColor = Color(0xFF6366F1); // Indigo - Premium, trustworthy
-  static const Color primaryLight = Color(0xFFEEF2FF); // Very light indigo
-  static const Color primaryDark = Color(0xFF4338CA); // Darker indigo
-  static const Color secondaryColor = Color(0xFF8B5CF6); // Purple accent
-  static const Color accentColor = Color(0xFFF59E0B); // Amber for highlights
+  // 🎨 Clean E-commerce Color System
+  // Primary Brand Colors - Clean Orange Palette
+  static const Color primaryColor = Color(0xFFFF6000); // Clean orange - warm and inviting
+  static const Color primaryLight = Color(0xFFFFF4F0); // Very light orange tint
+  static const Color primaryDark = Color(0xFFE55100); // Deeper orange
+  static const Color secondaryColor = Color(0xFFFF8A65); // Lighter orange accent
+  static const Color accentColor = Color(0xFF4CAF50); // Green for highlights and success
   
-  // Neutral Background System - Clean & Modern
-  static const Color backgroundColor = Color(0xFFFAFAFA); // Off-white for comfort
+  // Neutral Background System - Clean & Light
+  static const Color backgroundColor = Color(0xFFFFFFFE); // Near-white for clean feeling
   static const Color surfaceColor = Colors.white; // Pure white cards
   static const Color cardColor = Colors.white; // Card background
-  static const Color surfaceVariant = Color(0xFFF8FAFC); // Subtle surface variation
+  static const Color surfaceVariant = Color(0xFFFAFAFA); // Very subtle surface variation
   
-  // Professional Text Hierarchy
-  static const Color textPrimary = Color(0xFF0F172A); // Rich black for headers
-  static const Color textSecondary = Color(0xFF475569); // Medium slate for body
-  static const Color textTertiary = Color(0xFF94A3B8); // Light slate for hints
-  static const Color textLight = Color(0xFFCBD5E1); // Very light for disabled
+  // Clean Text Hierarchy
+  static const Color textPrimary = Color(0xFF212121); // Soft black for headers
+  static const Color textSecondary = Color(0xFF616161); // Medium gray for body
+  static const Color textTertiary = Color(0xFF9E9E9E); // Light gray for hints
+  static const Color textLight = Color(0xFFE0E0E0); // Very light for disabled
   
-  // Semantic UI Colors - E-commerce Optimized
-  static const Color successColor = Color(0xFF10B981); // Emerald for success
-  static const Color errorColor = Color(0xFFEF4444); // Red for errors  
-  static const Color warningColor = Color(0xFFF59E0B); // Amber for warnings
-  static const Color infoColor = Color(0xFF3B82F6); // Blue for information
+  // Semantic UI Colors - Clean & Soft
+  static const Color successColor = Color(0xFF4CAF50); // Material green for success
+  static const Color errorColor = Color(0xFFE53E3E); // Softer red for errors  
+  static const Color warningColor = Color(0xFFFF9800); // Orange for warnings
+  static const Color infoColor = Color(0xFF2196F3); // Clean blue for information
   
-  // Premium Shopping Colors
-  static const Color saleColor = Color(0xFFDC2626); // Strong red for sales
-  static const Color discountColor = Color(0xFFEA580C); // Orange for discounts
-  static const Color premiumColor = Color(0xFF7C3AED); // Purple for premium
-  static const Color newColor = Color(0xFF059669); // Green for new arrivals
-  static const Color freeShippingColor = Color(0xFF0891B2); // Cyan for free shipping
+  // Shopping Colors - Clean Palette
+  static const Color saleColor = Color(0xFFE53E3E); // Clean red for sales
+  static const Color discountColor = Color(0xFFFF6000); // Primary orange for discounts
+  static const Color premiumColor = Color(0xFF9C27B0); // Clean purple for premium
+  static const Color newColor = Color(0xFF4CAF50); // Green for new arrivals
+  static const Color freeShippingColor = Color(0xFF00BCD4); // Clean cyan for free shipping
   
-  // Interactive & UI Elements
-  static const Color dividerColor = Color(0xFFE2E8F0); // Subtle dividers
-  static const Color borderColor = Color(0xFFD1D5DB); // Clean borders
-  static const Color shadowColor = Color(0xFF64748B); // Elegant shadows
+  // Interactive & UI Elements - Subtle & Clean
+  static const Color dividerColor = Color(0xFFEEEEEE); // Very subtle dividers
+  static const Color borderColor = Color(0xFFE0E0E0); // Light borders
+  static const Color shadowColor = Color(0xFF9E9E9E); // Soft shadows
   static const Color overlayColor = Color(0x80000000); // Modal overlays
   
   // Additional Utility Colors
-  static const Color darkColor = Color(0xFF1E293B); // Dark mode primary
+  static const Color darkColor = Color(0xFF424242); // Dark mode primary
   
   // 📝 Professional Typography System
   // Display Text - For Hero sections and major headings

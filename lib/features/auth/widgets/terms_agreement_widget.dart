@@ -25,7 +25,10 @@ class _TermsAgreementWidgetState extends State<TermsAgreementWidget> {
   @override
   void initState() {
     super.initState();
-    _updateAgreement();
+    // initState에서 바로 호출하지 말고 다음 프레임에서 호출
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateAgreement();
+    });
   }
 
   void _updateAgreement() {

@@ -7,7 +7,6 @@ import '../../../shared/models/user_model.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/custom_button.dart';
-import '../widgets/terms_agreement_widget.dart';
 
 class SignupPage extends ConsumerStatefulWidget {
   const SignupPage({super.key});
@@ -31,6 +30,23 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   bool _isEmailVerificationSent = false;
   bool _isEmailVerified = false;
   bool _isTermsAgreed = false;
+  bool _agreeToMarketing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _isTermsAgreed = true; // 약관 동의 페이지를 거쳐왔으므로 true
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 약관 동의 페이지에서 전달받은 마케팅 동의 정보
+    final args = GoRouterState.of(context).extra as Map<String, dynamic>?;
+    if (args != null) {
+      _agreeToMarketing = args['agreeToMarketing'] ?? false;
+    }
+  }
 
   @override
   void dispose() {
@@ -67,16 +83,28 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       return;
     }
 
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(_emailController.text.trim())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('올바른 이메일 형식을 입력해주세요'),
+          backgroundColor: Colors.red[400],
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
 
     try {
-      // TODO: Implement email verification API
-      // await ref.read(authServiceProvider).sendEmailVerification(_emailController.text.trim());
-
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 1));
+      // 실제 API 호출
+      final success = await ref.read(authProvider.notifier).sendEmailVerification(_emailController.text.trim());
+      
+      if (!success) {
+        throw Exception(ref.read(authProvider).error ?? '인증코드 발송에 실패했습니다');
+      }
 
       setState(() {
         _isEmailVerificationSent = true;
@@ -127,15 +155,11 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     });
 
     try {
-      // TODO: Implement code verification API
-      // final isValid = await ref.read(authServiceProvider).verifyEmailCode(
-      //   _emailController.text.trim(),
-      //   _verificationCodeController.text.trim(),
-      // );
-
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 1));
-      const isValid = true; // Simulate success
+      // 실제 API 호출
+      final isValid = await ref.read(authProvider.notifier).verifyEmailCode(
+        _emailController.text.trim(),
+        _verificationCodeController.text.trim(),
+      );
 
       if (isValid) {
         setState(() {
@@ -226,14 +250,32 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           );
 
       if (success && mounted) {
-        context.pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('회원가입이 완료되었습니다!'),
-            backgroundColor: Colors.green[400],
-            behavior: SnackBarBehavior.floating,
-          ),
+        // 회원가입 성공 후 자동 로그인 시도
+        final loginSuccess = await ref.read(authProvider.notifier).login(
+          _emailController.text.trim(),
+          _passwordController.text,
         );
+        
+        if (loginSuccess) {
+          context.go('/'); // 홈으로 이동
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('회원가입이 완료되었습니다! 환영합니다!'),
+              backgroundColor: Colors.green[400],
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else {
+          // 자동 로그인 실패 시 로그인 페이지로
+          context.go('/login');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('회원가입이 완료되었습니다. 로그인해주세요.'),
+              backgroundColor: Colors.green[400],
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       } else if (mounted) {
         final error = ref.read(authErrorProvider);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -272,12 +314,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
               Icons.person_add_alt_1_rounded,
-              color: Colors.blue.shade700,
+              color: Theme.of(context).primaryColor,
               size: 38,
             ),
           ),
@@ -285,19 +327,17 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         Text(
           '회원가입',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
-            fontSize: 24,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 6),
         Text(
           '간단한 정보로 계정을 만들어보세요',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Colors.grey[600],
-            fontSize: 15,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
         const SizedBox(height: 28),
@@ -331,6 +371,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: CustomTextField(
@@ -351,17 +392,17 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                     },
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 SizedBox(
-                  width: 90,
-                  height: 48,
+                  width: 80,
+                  height: 56,
                   child: CustomButton(
                     onPressed: _isEmailVerified ? null : _sendEmailVerification,
                     isLoading: _isLoading,
                     type: ButtonType.outlined,
                     child: Text(
                       _isEmailVerified ? '완료' : '인증',
-                      style: const TextStyle(fontSize: 14),
+                      style: const TextStyle(fontSize: 13),
                     ),
                   ),
                 ),
@@ -370,6 +411,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             if (_isEmailVerificationSent && !_isEmailVerified) ...[
               const SizedBox(height: 12),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: CustomTextField(
@@ -389,15 +431,15 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   SizedBox(
-                    width: 90,
-                    height: 48,
+                    width: 80,
+                    height: 56,
                     child: CustomButton(
                       onPressed: _verifyEmailCode,
                       isLoading: _isLoading,
                       type: ButtonType.elevated,
-                      child: const Text('확인', style: TextStyle(fontSize: 14)),
+                      child: const Text('확인', style: TextStyle(fontSize: 13)),
                     ),
                   ),
                 ],
@@ -407,12 +449,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.check_circle, color: Colors.green, size: 18),
+                  Icon(Icons.check_circle, color: Theme.of(context).primaryColor, size: 18),
                   const SizedBox(width: 6),
                   Text(
                     '이메일 인증 완료',
                     style: TextStyle(
-                      color: Colors.green,
+                      color: Theme.of(context).primaryColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -510,18 +552,41 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         const SizedBox(height: 24),
         Container(
           decoration: BoxDecoration(
-            color: Colors.grey[50],
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey[200]!),
+            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.1)),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          child: TermsAgreementWidget(
-            isAgreed: _isTermsAgreed,
-            onChanged: (value) {
-              setState(() {
-                _isTermsAgreed = value;
-              });
-            },
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          child: Row(
+            children: [
+              Icon(
+                Icons.check_circle,
+                color: Theme.of(context).primaryColor,
+                size: 24,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '약관 동의 완료',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '이용약관 및 개인정보 처리방침에 동의하셨습니다.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 28),
@@ -548,7 +613,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               child: Text(
                 '로그인',
                 style: TextStyle(
-                  color: Colors.blue.shade700,
+                  color: Theme.of(context).primaryColor,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -579,23 +644,11 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         iconTheme: IconThemeData(color: Colors.black87),
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Center(
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 420),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.07),
-                    blurRadius: 18,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+              constraints: const BoxConstraints(maxWidth: 400),
               child: Form(
                 key: _formKey,
                 child: Column(
