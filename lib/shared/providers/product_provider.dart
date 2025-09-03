@@ -81,10 +81,20 @@ class ProductNotifier extends StateNotifier<ProductState> {
         isLoadingPersonalized: false,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoadingPersonalized: false,
-        error: e.toString(),
-      );
+      // 개인화 추천 실패시 인기 상품으로 대체 (로그인 없어도 표시)
+      try {
+        final fallbackProducts = await _productService.getPopularProducts();
+        state = state.copyWith(
+          personalizedProducts: fallbackProducts,
+          isLoadingPersonalized: false,
+        );
+      } catch (fallbackError) {
+        state = state.copyWith(
+          isLoadingPersonalized: false,
+          personalizedProducts: [],
+          error: e.toString(),
+        );
+      }
     }
   }
 

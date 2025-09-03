@@ -286,20 +286,20 @@ class ProductSection extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 260,
+      height: 300,
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
         scrollDirection: Axis.horizontal,
         itemCount: displayProducts.length,
         itemBuilder: (context, index) {
           return Container(
-            width: 160,
+            width: 170,
             margin: EdgeInsets.only(
               right: index < displayProducts.length - 1 ? 12 : 0,
             ),
             child: HorizontalProductCard(
               product: displayProducts[index],
-              width: 160,
+              width: 170,
             ),
           );
         },

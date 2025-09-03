@@ -50,23 +50,18 @@ class ProductCard extends StatelessWidget {
             _buildProductImage(context),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize: MainAxisSize.max,
                   children: [
                     _buildProductName(context),
-                    const SizedBox(height: 6),
                     if (showRating && product.reviewCount > 0) ...[
+                      const SizedBox(height: 1),
                       _buildRating(context),
-                      const SizedBox(height: 6),
                     ],
                     const Spacer(),
                     _buildPriceSection(context),
-                    if (product.freeShipping == true) ...[
-                      const SizedBox(height: 4),
-                      _buildShippingBadge(context),
-                    ],
                   ],
                 ),
               ),
@@ -81,7 +76,7 @@ class ProductCard extends StatelessWidget {
     return Stack(
       children: [
         Container(
-          height: style == ProductCardStyle.large ? 200 : 160,
+          height: style == ProductCardStyle.large ? 160 : 120,
           width: double.infinity,
           decoration: BoxDecoration(
             color: AppTheme.surfaceVariant,
@@ -90,25 +85,36 @@ class ProductCard extends StatelessWidget {
               topRight: Radius.circular(20),
             ),
           ),
-          child: product.mainImage != null
-              ? ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+            ),
+            child: Image.network(
+              product.mainImage!,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Center(
+                  child: CircularProgressIndicator(
+                    value: loadingProgress.expectedTotalBytes != null
+                        ? loadingProgress.cumulativeBytesLoaded /
+                            loadingProgress.expectedTotalBytes!
+                        : null,
+                    strokeWidth: 2,
+                    color: AppTheme.primaryColor,
                   ),
-                  child: Image.network(
-                    product.mainImage!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        _buildImagePlaceholder(context),
-                  ),
-                )
-              : _buildImagePlaceholder(context),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) =>
+                  _buildImagePlaceholder(context),
+            ),
+          ),
         ),
         _buildBadges(context),
         if (!product.isInStock)
           Container(
-            height: style == ProductCardStyle.large ? 200 : 160,
+            height: style == ProductCardStyle.large ? 160 : 120,
             width: double.infinity,
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.6),
@@ -133,11 +139,28 @@ class ProductCard extends StatelessWidget {
   }
 
   Widget _buildImagePlaceholder(BuildContext context) {
-    return Center(
-      child: Icon(
-        Icons.image_outlined,
-        size: 48,
-        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
+    return Container(
+      color: AppTheme.surfaceVariant,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.shopping_bag_outlined,
+              size: 32,
+              color: AppTheme.textSecondary,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              product.displayName.isNotEmpty ? product.displayName.substring(0, 1) : '?',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primaryColor,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -208,11 +231,12 @@ class ProductCard extends StatelessWidget {
 
   Widget _buildProductName(BuildContext context) {
     return Text(
-      product.productName,
+      product.productName.isNotEmpty ? product.productName : '상품명 없음',
       style: Theme.of(context).textTheme.titleSmall?.copyWith(
         fontWeight: FontWeight.w600,
         color: Theme.of(context).colorScheme.onSurface,
         height: 1.2,
+        fontSize: 13,
       ),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
@@ -249,6 +273,7 @@ class ProductCard extends StatelessWidget {
 
   Widget _buildPriceSection(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (product.hasDiscount) ...[
@@ -257,45 +282,45 @@ class ProductCard extends StatelessWidget {
             style: AppTheme.bodySmall.copyWith(
               color: AppTheme.textLight,
               decoration: TextDecoration.lineThrough,
-              fontSize: 12,
+              fontSize: 10,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+        Text(
+          product.formattedFinalPrice,
+          style: AppTheme.titleMedium.copyWith(
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            color: product.hasDiscount 
+                ? AppTheme.saleColor 
+                : AppTheme.textPrimary,
+            letterSpacing: -0.2,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (product.brand != null && product.brand!.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Text(
+              product.brand!,
+              style: AppTheme.bodySmall.copyWith(
+                color: AppTheme.primaryColor,
+                fontSize: 8,
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(height: 3),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                product.formattedFinalPrice,
-                style: AppTheme.titleMedium.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
-                  color: product.hasDiscount 
-                      ? AppTheme.saleColor 
-                      : AppTheme.textPrimary,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ),
-            if (product.brand != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  product.brand!,
-                  style: AppTheme.bodySmall.copyWith(
-                    color: AppTheme.primaryColor,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-          ],
-        ),
       ],
     );
   }
@@ -363,7 +388,7 @@ class HorizontalProductCard extends StatelessWidget {
     super.key,
     required this.product,
     this.onTap,
-    this.width = 160,
+    this.width = 170,
   });
 
   @override

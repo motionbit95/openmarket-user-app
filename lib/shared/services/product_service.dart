@@ -103,6 +103,12 @@ class ProductService {
     try {
       final response = await _apiClient.dio.get('/products/$productId');
       
+      // API가 직접 상품 데이터를 반환하는 경우
+      if (response.data is Map<String, dynamic>) {
+        return Product.fromJson(response.data);
+      }
+      
+      // success 필드가 있는 경우
       if (response.data['success'] == true) {
         return Product.fromJson(response.data['data']);
       }
@@ -236,11 +242,21 @@ class ProductService {
   // 신상품
   Future<List<Product>> getNewProducts({int limit = 10}) async {
     try {
-      final response = await searchProducts(
-        sortBy: 'latest',
-        limit: limit,
+      final response = await _apiClient.dio.get(
+        '/search',
+        queryParameters: {
+          'page': 1,
+          'limit': limit,
+          'sortBy': 'latest',
+        },
       );
-      return response.data.products;
+      
+      if (response.data['success'] == true) {
+        final List<dynamic> productsJson = response.data['data']['products'];
+        return productsJson.map((json) => Product.fromJson(json)).toList();
+      }
+      
+      throw Exception('Failed to load new products');
     } catch (e) {
       throw Exception('Error fetching new products: $e');
     }
@@ -249,11 +265,21 @@ class ProductService {
   // 할인 상품
   Future<List<Product>> getDiscountedProducts({int limit = 10}) async {
     try {
-      final response = await searchProducts(
-        sortBy: 'discount',
-        limit: limit,
+      final response = await _apiClient.dio.get(
+        '/search',
+        queryParameters: {
+          'page': 1,
+          'limit': limit,
+          'sortBy': 'discount',
+        },
       );
-      return response.data.products;
+      
+      if (response.data['success'] == true) {
+        final List<dynamic> productsJson = response.data['data']['products'];
+        return productsJson.map((json) => Product.fromJson(json)).toList();
+      }
+      
+      throw Exception('Failed to load discounted products');
     } catch (e) {
       throw Exception('Error fetching discounted products: $e');
     }

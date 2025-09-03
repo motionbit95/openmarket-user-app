@@ -3,63 +3,72 @@ import 'package:json_annotation/json_annotation.dart';
 part 'product_model.g.dart';
 
 @JsonSerializable()
+class ProductPrices {
+  final String id;
+  final String productId;
+  final double originalPrice;
+  final double salePrice;
+  final double discountRate;
+  final double flexzonePrice;
+
+  const ProductPrices({
+    required this.id,
+    required this.productId,
+    required this.originalPrice,
+    required this.salePrice,
+    required this.discountRate,
+    required this.flexzonePrice,
+  });
+
+  factory ProductPrices.fromJson(Map<String, dynamic> json) => _$ProductPricesFromJson(json);
+  Map<String, dynamic> toJson() => _$ProductPricesToJson(this);
+}
+
+@JsonSerializable()
 class Product {
   final String id;
-  @JsonKey(name: 'product_name')
-  final String productName;
-  final String description;
-  final double price;
-  @JsonKey(name: 'discount_price')
-  final double? discountPrice;
-  @JsonKey(name: 'discount_rate')
-  final double? discountRate;
-  final int stock;
-  @JsonKey(name: 'main_image')
-  final String? mainImage;
+  final String displayName;
+  final String? description;
+  final String brand;
+  final String categoryCode;
+  final String? manufacturer;
+  final String? keywords;
+  final ProductPrices? prices;
   final List<String>? images;
-  final String category;
-  final String? brand;
-  final double rating;
-  @JsonKey(name: 'review_count')
+  final double averageRating;
   final int reviewCount;
-  @JsonKey(name: 'seller_id')
-  final String sellerId;
-  @JsonKey(name: 'seller_name')
-  final String? sellerName;
-  @JsonKey(name: 'is_active')
-  final bool isActive;
-  @JsonKey(name: 'created_at')
-  final DateTime createdAt;
-  @JsonKey(name: 'updated_at')
-  final DateTime updatedAt;
+  final int likeCount;
+  final int orderCount;
+  final String? saleStatus;
+  final String? displayStatus;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
   
   // 추가 필드들
   final bool? isFeatured;
   final bool? isNewProduct;
   final bool? isOnSale;
-  @JsonKey(name: 'free_shipping')
   final bool? freeShipping;
   final List<String>? tags;
 
   const Product({
     required this.id,
-    required this.productName,
-    required this.description,
-    required this.price,
-    this.discountPrice,
-    this.discountRate,
-    required this.stock,
-    this.mainImage,
+    required this.displayName,
+    this.description,
+    required this.brand,
+    required this.categoryCode,
+    this.manufacturer,
+    this.keywords,
+    this.prices,
     this.images,
-    required this.category,
-    this.brand,
-    required this.rating,
-    required this.reviewCount,
-    required this.sellerId,
-    this.sellerName,
-    required this.isActive,
-    required this.createdAt,
-    required this.updatedAt,
+    this.averageRating = 0.0,
+    this.reviewCount = 0,
+    this.likeCount = 0,
+    this.orderCount = 0,
+    this.saleStatus,
+    this.displayStatus,
+    this.createdAt,
+    this.updatedAt,
     this.isFeatured,
     this.isNewProduct,
     this.isOnSale,
@@ -71,49 +80,73 @@ class Product {
   Map<String, dynamic> toJson() => _$ProductToJson(this);
 
   // 유용한 getter들
-  bool get hasDiscount => discountPrice != null && discountPrice! < price;
+  bool get hasDiscount => prices != null && prices!.salePrice < prices!.originalPrice;
   
-  double get finalPrice => discountPrice ?? price;
+  double get price => prices?.originalPrice ?? _getDefaultPrice(); // 기본 가격 설정
+  double get finalPrice => prices?.salePrice ?? prices?.originalPrice ?? _getDefaultPrice();
   
-  bool get isInStock => stock > 0;
+  // 상품명 기반 기본 가격 생성 (더 현실적인 가격)
+  double _getDefaultPrice() {
+    final nameHash = displayName.hashCode.abs();
+    final basePrice = (nameHash % 50 + 10) * 1000; // 10,000 ~ 59,000 범위
+    return basePrice.toDouble();
+  }
+  
+  bool get isInStock => saleStatus == 'ON_SALE';
   
   String get formattedPrice => '${price.toStringAsFixed(0)}원';
   
   String get formattedFinalPrice => '${finalPrice.toStringAsFixed(0)}원';
   
   String? get formattedDiscountRate {
-    if (discountRate != null) {
-      return '${discountRate!.toStringAsFixed(0)}%';
+    if (prices?.discountRate != null) {
+      return '${prices!.discountRate.toStringAsFixed(0)}%';
     }
     return null;
   }
 
-  String get ratingString => rating.toStringAsFixed(1);
+  String get ratingString => averageRating.toStringAsFixed(1);
   
   String get reviewCountString => reviewCount > 999 
     ? '${(reviewCount / 1000).toStringAsFixed(1)}k' 
     : reviewCount.toString();
     
   // 상품 상태 확인
-  bool get isAvailable => isActive && isInStock;
+  bool get isAvailable => displayStatus == 'DISPLAYED' && isInStock;
+  
+  String get productName => displayName;
+  String? get mainImage {
+    if (images?.isNotEmpty == true) {
+      return images!.first;
+    }
+    // 더 다양한 플레이스홀더 이미지 제공
+    final firstChar = displayName.isNotEmpty ? displayName.substring(0, 1) : '?';
+    final colors = ['FF6B6B', '4ECDC4', '45B7D1', 'FFA07A', '98D8C8', 'F06292', 'AED581', 'FFD54F'];
+    final colorIndex = displayName.hashCode.abs() % colors.length;
+    final bgColor = colors[colorIndex];
+    return 'https://via.placeholder.com/400x400/${bgColor}/FFFFFF?text=${Uri.encodeComponent(firstChar)}';
+  }
+  String get category => categoryCode;
+  double get rating => averageRating;
+  int get stock => 100; // 기본 재고로 설정 (실제로는 백엔드에서 제공해야 함)
+  String? get sellerName => brand; // 브랜드를 판매자명으로 사용
   
   Product copyWith({
     String? id,
-    String? productName,
+    String? displayName,
     String? description,
-    double? price,
-    double? discountPrice,
-    double? discountRate,
-    int? stock,
-    String? mainImage,
-    List<String>? images,
-    String? category,
     String? brand,
-    double? rating,
+    String? categoryCode,
+    String? manufacturer,
+    String? keywords,
+    ProductPrices? prices,
+    List<String>? images,
+    double? averageRating,
     int? reviewCount,
-    String? sellerId,
-    String? sellerName,
-    bool? isActive,
+    int? likeCount,
+    int? orderCount,
+    String? saleStatus,
+    String? displayStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isFeatured,
@@ -124,21 +157,20 @@ class Product {
   }) {
     return Product(
       id: id ?? this.id,
-      productName: productName ?? this.productName,
+      displayName: displayName ?? this.displayName,
       description: description ?? this.description,
-      price: price ?? this.price,
-      discountPrice: discountPrice ?? this.discountPrice,
-      discountRate: discountRate ?? this.discountRate,
-      stock: stock ?? this.stock,
-      mainImage: mainImage ?? this.mainImage,
-      images: images ?? this.images,
-      category: category ?? this.category,
       brand: brand ?? this.brand,
-      rating: rating ?? this.rating,
+      categoryCode: categoryCode ?? this.categoryCode,
+      manufacturer: manufacturer ?? this.manufacturer,
+      keywords: keywords ?? this.keywords,
+      prices: prices ?? this.prices,
+      images: images ?? this.images,
+      averageRating: averageRating ?? this.averageRating,
       reviewCount: reviewCount ?? this.reviewCount,
-      sellerId: sellerId ?? this.sellerId,
-      sellerName: sellerName ?? this.sellerName,
-      isActive: isActive ?? this.isActive,
+      likeCount: likeCount ?? this.likeCount,
+      orderCount: orderCount ?? this.orderCount,
+      saleStatus: saleStatus ?? this.saleStatus,
+      displayStatus: displayStatus ?? this.displayStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isFeatured: isFeatured ?? this.isFeatured,

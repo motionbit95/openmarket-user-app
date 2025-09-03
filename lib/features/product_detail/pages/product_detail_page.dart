@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/providers/product_provider.dart';
+import '../../../features/cart/providers/cart_provider.dart';
 import '../widgets/product_image_gallery.dart';
 import '../widgets/product_info_section.dart';
 import '../widgets/product_review_section.dart';
@@ -196,7 +197,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            product.description,
+            product.description ?? '상품 설명이 없습니다.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
               height: 1.6,
@@ -293,19 +294,70 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     );
   }
 
-  void _addToCart(Product product) {
-    // 장바구니 추가 기능 구현
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${product.productName} ${_quantity}개가 장바구니에 추가되었습니다'),
-        action: SnackBarAction(
-          label: '장바구니 보기',
-          onPressed: () {
-            // 장바구니 페이지로 이동
-          },
+  void _addToCart(Product product) async {
+    try {
+      // 로딩 인디케이터 표시
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
+              SizedBox(width: 12),
+              Text('장바구니에 추가하는 중...'),
+            ],
+          ),
+          duration: Duration(seconds: 2),
         ),
-      ),
-    );
+      );
+
+      // 장바구니에 상품 추가
+      await ref.read(cartProvider.notifier).addToCart(
+        product: product,
+        quantity: _quantity,
+        options: _selectedOptions.isNotEmpty ? _selectedOptions : null,
+      );
+
+      // 성공 메시지
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${product.displayName} ${_quantity}개가 장바구니에 추가되었습니다'),
+            backgroundColor: AppTheme.primaryColor,
+            action: SnackBarAction(
+              label: '장바구니 보기',
+              textColor: Colors.white,
+              onPressed: () {
+                context.push('/cart');
+              },
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      // 에러 시 메시지
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('장바구니 추가에 실패했습니다: ${e.toString()}'),
+            backgroundColor: AppTheme.errorColor,
+            action: SnackBarAction(
+              label: '다시 시도',
+              textColor: Colors.white,
+              onPressed: () => _addToCart(product),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   void _buyNow(Product product) {

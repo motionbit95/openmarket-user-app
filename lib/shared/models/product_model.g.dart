@@ -6,56 +6,80 @@ part of 'product_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+ProductPrices _$ProductPricesFromJson(Map<String, dynamic> json) =>
+    ProductPrices(
+      id: json['id'] as String,
+      productId: json['productId'] as String,
+      originalPrice: (json['originalPrice'] as num).toDouble(),
+      salePrice: (json['salePrice'] as num).toDouble(),
+      discountRate: (json['discountRate'] as num).toDouble(),
+      flexzonePrice: (json['flexzonePrice'] as num).toDouble(),
+    );
+
+Map<String, dynamic> _$ProductPricesToJson(ProductPrices instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'productId': instance.productId,
+      'originalPrice': instance.originalPrice,
+      'salePrice': instance.salePrice,
+      'discountRate': instance.discountRate,
+      'flexzonePrice': instance.flexzonePrice,
+    };
+
 Product _$ProductFromJson(Map<String, dynamic> json) => Product(
       id: json['id'] as String,
-      productName: json['product_name'] as String,
-      description: json['description'] as String,
-      price: (json['price'] as num).toDouble(),
-      discountPrice: (json['discount_price'] as num?)?.toDouble(),
-      discountRate: (json['discount_rate'] as num?)?.toDouble(),
-      stock: (json['stock'] as num).toInt(),
-      mainImage: json['main_image'] as String?,
+      displayName: json['displayName'] as String,
+      description: json['description'] as String?,
+      brand: json['brand'] as String,
+      categoryCode: json['categoryCode'] as String,
+      manufacturer: json['manufacturer'] as String?,
+      keywords: json['keywords'] as String?,
+      prices: json['prices'] == null
+          ? null
+          : ProductPrices.fromJson(json['prices'] as Map<String, dynamic>),
       images:
           (json['images'] as List<dynamic>?)?.map((e) => e as String).toList(),
-      category: json['category'] as String,
-      brand: json['brand'] as String?,
-      rating: (json['rating'] as num).toDouble(),
-      reviewCount: (json['review_count'] as num).toInt(),
-      sellerId: json['seller_id'] as String,
-      sellerName: json['seller_name'] as String?,
-      isActive: json['is_active'] as bool,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      averageRating: (json['averageRating'] as num?)?.toDouble() ?? 0.0,
+      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+      likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+      orderCount: (json['orderCount'] as num?)?.toInt() ?? 0,
+      saleStatus: json['saleStatus'] as String?,
+      displayStatus: json['displayStatus'] as String?,
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
+      updatedAt: json['updatedAt'] == null
+          ? null
+          : DateTime.parse(json['updatedAt'] as String),
       isFeatured: json['isFeatured'] as bool?,
       isNewProduct: json['isNewProduct'] as bool?,
       isOnSale: json['isOnSale'] as bool?,
-      freeShipping: json['free_shipping'] as bool?,
+      freeShipping: json['freeShipping'] as bool?,
       tags: (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList(),
     );
 
 Map<String, dynamic> _$ProductToJson(Product instance) => <String, dynamic>{
       'id': instance.id,
-      'product_name': instance.productName,
+      'displayName': instance.displayName,
       'description': instance.description,
-      'price': instance.price,
-      'discount_price': instance.discountPrice,
-      'discount_rate': instance.discountRate,
-      'stock': instance.stock,
-      'main_image': instance.mainImage,
-      'images': instance.images,
-      'category': instance.category,
       'brand': instance.brand,
-      'rating': instance.rating,
-      'review_count': instance.reviewCount,
-      'seller_id': instance.sellerId,
-      'seller_name': instance.sellerName,
-      'is_active': instance.isActive,
-      'created_at': instance.createdAt.toIso8601String(),
-      'updated_at': instance.updatedAt.toIso8601String(),
+      'categoryCode': instance.categoryCode,
+      'manufacturer': instance.manufacturer,
+      'keywords': instance.keywords,
+      'prices': instance.prices,
+      'images': instance.images,
+      'averageRating': instance.averageRating,
+      'reviewCount': instance.reviewCount,
+      'likeCount': instance.likeCount,
+      'orderCount': instance.orderCount,
+      'saleStatus': instance.saleStatus,
+      'displayStatus': instance.displayStatus,
+      'createdAt': instance.createdAt?.toIso8601String(),
+      'updatedAt': instance.updatedAt?.toIso8601String(),
       'isFeatured': instance.isFeatured,
       'isNewProduct': instance.isNewProduct,
       'isOnSale': instance.isOnSale,
-      'free_shipping': instance.freeShipping,
+      'freeShipping': instance.freeShipping,
       'tags': instance.tags,
     };
 
