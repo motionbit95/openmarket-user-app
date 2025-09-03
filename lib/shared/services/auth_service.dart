@@ -1,14 +1,14 @@
-import '../../core/network/api_client.dart';
 import '../models/user_model.dart';
+import '../services/api_service.dart';
 
 class AuthService {
-  final ApiClient _apiClient;
+  final ApiService _apiService;
 
-  AuthService(this._apiClient);
+  AuthService(this._apiService);
 
   /// 사용자 로그인
   Future<LoginResponse> login(LoginRequest request) async {
-    final response = await _apiClient.post(
+    final response = await _apiService.post(
       '/users/login',
       data: request.toJson(),
     );
@@ -18,7 +18,7 @@ class AuthService {
 
   /// 사용자 회원가입
   Future<User> signup(SignupRequest request) async {
-    final response = await _apiClient.post(
+    final response = await _apiService.post(
       '/users',
       data: request.toJson(),
     );
@@ -28,10 +28,9 @@ class AuthService {
 
   /// 이메일 인증 코드 발송
   Future<String> sendEmailVerification(String email) async {
-    final request = EmailVerificationRequest(email: email);
-    final response = await _apiClient.post(
+    final response = await _apiService.post(
       '/auth/send-verification',
-      data: request.toJson(),
+      data: {'email': email},
     );
     
     return response.data['message'];
@@ -39,10 +38,12 @@ class AuthService {
 
   /// 이메일 인증 코드 확인
   Future<bool> verifyEmailCode(String email, String code) async {
-    final request = VerifyCodeRequest(email: email, code: code);
-    final response = await _apiClient.post(
+    final response = await _apiService.post(
       '/auth/verify-code',
-      data: request.toJson(),
+      data: {
+        'email': email,
+        'code': code,
+      },
     );
     
     return response.data['success'] ?? false;
@@ -69,13 +70,13 @@ class AuthService {
 
   /// 사용자 정보 조회
   Future<User> getUserById(String userId) async {
-    final response = await _apiClient.get('/users/$userId');
+    final response = await _apiService.get('/users/$userId');
     return User.fromJson(response.data);
   }
 
   /// 사용자 정보 수정
   Future<User> updateUser(String userId, Map<String, dynamic> data) async {
-    final response = await _apiClient.put('/users/$userId', data: data);
+    final response = await _apiService.put('/users/$userId', data: data);
     return User.fromJson(response.data);
   }
 }

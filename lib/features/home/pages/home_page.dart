@@ -125,104 +125,204 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: AppTheme.surfaceColor,
       elevation: 0,
+      scrolledUnderElevation: 1,
+      surfaceTintColor: Colors.transparent,
+      centerTitle: false,
       title: Row(
         children: [
-          Icon(
-            Icons.shopping_bag_outlined,
-            color: Theme.of(context).primaryColor,
-            size: 28,
-          ),
-          const SizedBox(width: 8),
-          Text(
-            AppConstants.appName,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).primaryColor,
+          // 프리미엄 로고 디자인
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).primaryColor,
+                  Theme.of(context).primaryColor.withValues(alpha: 0.8),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
+            child: Icon(
+              Icons.storefront_outlined,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppConstants.appName,
+                style: AppTheme.headlineSmall.copyWith(
+                  color: Theme.of(context).primaryColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                '프리미엄 쇼핑몰',
+                style: AppTheme.bodySmall.copyWith(
+                  color: AppTheme.textTertiary,
+                  fontSize: 10,
+                ),
+              ),
+            ],
           ),
         ],
       ),
       actions: [
-        // 장바구니 버튼
-        Consumer(
-          builder: (context, ref, child) {
-            final cartItemCount = ref.watch(cartItemCountProvider);
-            
-            return IconButton(
-              onPressed: () => context.push('/cart'),
-              icon: Stack(
-                children: [
-                  Icon(
-                    Icons.shopping_cart_outlined,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  if (cartItemCount > 0)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          cartItemCount > 99 ? '99+' : '$cartItemCount',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
+        // 검색 버튼 
+        Container(
+          margin: const EdgeInsets.only(right: 4),
+          child: IconButton(
+            onPressed: () => context.push('/search'),
+            icon: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppTheme.surfaceVariant,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.dividerColor,
+                  width: 0.5,
+                ),
               ),
-            );
-          },
+              child: Icon(
+                Icons.search_outlined,
+                color: AppTheme.textSecondary,
+                size: 20,
+              ),
+            ),
+          ),
         ),
         
-        // 알림 버튼
-        IconButton(
-          onPressed: () => context.push('/notifications'),
-          icon: Stack(
-            children: [
-              Icon(
-                Icons.notifications_outlined,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              // 알림 뱃지 (추후 구현)
-              // Positioned(
-              //   right: 0,
-              //   top: 0,
-              //   child: Container(
-              //     padding: const EdgeInsets.all(2),
-              //     decoration: BoxDecoration(
-              //       color: Theme.of(context).primaryColor,
-              //       borderRadius: BorderRadius.circular(6),
-              //     ),
-              //     constraints: const BoxConstraints(
-              //       minWidth: 12,
-              //       minHeight: 12,
-              //     ),
-              //     child: const Text(
-              //       '3',
-              //       style: TextStyle(
-              //         color: Colors.white,
-              //         fontSize: 8,
-              //       ),
-              //       textAlign: TextAlign.center,
-              //     ),
-              //   ),
-              // ),
-            ],
+        // 장바구니 버튼 - 프리미엄 디자인
+        Container(
+          margin: const EdgeInsets.only(right: 4),
+          child: Consumer(
+            builder: (context, ref, child) {
+              final cartItemCount = ref.watch(cartItemCountProvider);
+              
+              return IconButton(
+                onPressed: () => context.push('/cart'),
+                icon: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppTheme.dividerColor,
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.shopping_bag_outlined,
+                        color: AppTheme.textSecondary,
+                        size: 20,
+                      ),
+                    ),
+                    if (cartItemCount > 0)
+                      Positioned(
+                        right: -2,
+                        top: -2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [AppTheme.saleColor, AppTheme.discountColor],
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.saleColor.withValues(alpha: 0.3),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 18,
+                            minHeight: 18,
+                          ),
+                          child: Text(
+                            cartItemCount > 99 ? '99+' : '$cartItemCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              height: 1.0,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        
+        // 알림 버튼 - 프리미엄 디자인
+        Container(
+          margin: const EdgeInsets.only(right: 16),
+          child: IconButton(
+            onPressed: () => context.push('/notifications'),
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppTheme.dividerColor,
+                      width: 0.5,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.notifications_outlined,
+                    color: AppTheme.textSecondary,
+                    size: 20,
+                  ),
+                ),
+                // 알림 뱃지 (데모용)
+                Positioned(
+                  right: -2,
+                  top: -2,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: AppTheme.saleColor,
+                      borderRadius: BorderRadius.circular(4),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppTheme.saleColor.withValues(alpha: 0.3),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -231,66 +331,118 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildSearchBar(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(AppConstants.defaultPadding),
+      margin: const EdgeInsets.fromLTRB(
+        AppConstants.defaultPadding,
+        AppConstants.smallPadding,
+        AppConstants.defaultPadding,
+        AppConstants.defaultPadding,
+      ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+          color: AppTheme.dividerColor,
+          width: 0.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Theme.of(context).shadowColor.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: AppTheme.shadowColor.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+          BoxShadow(
+            color: AppTheme.primaryColor.withValues(alpha: 0.02),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: InkWell(
         onTap: () => context.push('/search'),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
+            horizontal: 20,
+            vertical: 18,
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.search,
-                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                size: 22,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  '상품명, 브랜드명을 검색해보세요',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                  ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.search_outlined,
+                  color: AppTheme.primaryColor,
+                  size: 20,
                 ),
               ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '상품명, 브랜드명을 검색해보세요',
+                      style: AppTheme.bodyLarge.copyWith(
+                        color: AppTheme.textTertiary,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '💡 AI 추천 검색어: "맨투맨", "향수", "가방"',
+                      style: AppTheme.bodySmall.copyWith(
+                        color: AppTheme.textLight,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppTheme.primaryColor.withValues(alpha: 0.1),
+                      AppTheme.secondaryColor.withValues(alpha: 0.05),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                    width: 0.5,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.mic_none,
-                      size: 16,
-                      color: Theme.of(context).primaryColor,
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(
+                        Icons.mic_outlined,
+                        size: 14,
+                        color: AppTheme.primaryColor,
+                      ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 6),
                     Text(
-                      '음성검색',
-                      style: TextStyle(
-                        color: Theme.of(context).primaryColor,
+                      '음성',
+                      style: AppTheme.bodySmall.copyWith(
+                        color: AppTheme.primaryColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
                       ),
                     ),
                   ],

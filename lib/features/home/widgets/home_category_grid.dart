@@ -86,11 +86,11 @@ class HomeCategoryGrid extends StatelessWidget {
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Theme.of(context).shadowColor.withOpacity(0.05),
+                  color: Theme.of(context).shadowColor.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -127,7 +127,7 @@ class HomeCategoryGrid extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: category.color.withOpacity(0.1),
+              color: category.color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
@@ -160,8 +160,8 @@ class HomeCategoryGrid extends StatelessWidget {
 
   void _onCategoryTap(BuildContext context, CategoryData category) {
     if (category.id == 'more') {
-      // 전체 카테고리 페이지로 이동
-      context.push('/category');
+      // 전체 카테고리 검색 페이지로 이동
+      context.push('/category-search');
     } else {
       // 해당 카테고리 상품 목록 페이지로 이동
       context.push('/search?category=${category.id}');

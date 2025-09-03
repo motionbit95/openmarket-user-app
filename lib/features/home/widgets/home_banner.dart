@@ -70,10 +70,12 @@ class _HomeBannerState extends State<HomeBanner> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 160,
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppConstants.defaultPadding,
-        vertical: 8,
+      height: 180,
+      margin: const EdgeInsets.fromLTRB(
+        AppConstants.defaultPadding,
+        AppConstants.smallPadding,
+        AppConstants.defaultPadding,
+        AppConstants.defaultPadding,
       ),
       child: Stack(
         children: [
@@ -105,113 +107,165 @@ class _HomeBannerState extends State<HomeBanner> {
 
   Widget _buildBannerItem(BannerData banner) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
             banner.backgroundColor,
-            banner.backgroundColor.withOpacity(0.8),
+            banner.backgroundColor.withValues(alpha: 0.85),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.1),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: banner.backgroundColor.withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: banner.backgroundColor.withValues(alpha: 0.25),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+            spreadRadius: 0,
+          ),
+          BoxShadow(
+            color: AppTheme.shadowColor.withValues(alpha: 0.1),
+            blurRadius: 40,
+            offset: const Offset(0, 16),
           ),
         ],
       ),
       child: Stack(
         children: [
-          // 배경 패턴
+          // 프리미엄 배경 패턴
           Positioned(
-            right: -20,
-            top: -20,
+            right: -30,
+            top: -30,
             child: Container(
-              width: 120,
-              height: 120,
+              width: 140,
+              height: 140,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
+                color: Colors.white.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
             ),
           ),
           Positioned(
-            right: 40,
-            bottom: -30,
+            right: 20,
+            bottom: -40,
             child: Container(
-              width: 80,
-              height: 80,
+              width: 100,
+              height: 100,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.04),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Positioned(
+            right: -10,
+            top: 30,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
             ),
           ),
           
-          // 배너 콘텐츠
+          // 프리미엄 배너 콘텐츠
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  banner.title,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: banner.textColor,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: banner.textColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  child: Text(
+                    banner.title,
+                    style: AppTheme.bodySmall.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: banner.textColor,
+                      letterSpacing: 0.5,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 8),
                 Text(
                   banner.subtitle,
-                  style: TextStyle(
-                    fontSize: 20,
+                  style: AppTheme.headlineMedium.copyWith(
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: banner.textColor,
                     height: 1.1,
+                    letterSpacing: -0.5,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   banner.description,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: banner.textColor.withOpacity(0.9),
+                  style: AppTheme.bodyMedium.copyWith(
+                    fontSize: 13,
+                    color: banner.textColor.withValues(alpha: 0.9),
+                    letterSpacing: 0.1,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
+                    horizontal: 16,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: banner.textColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(16),
+                    color: banner.textColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: banner.textColor.withOpacity(0.3),
+                      color: banner.textColor.withValues(alpha: 0.25),
+                      width: 0.5,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: banner.textColor.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    banner.actionText,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: banner.textColor,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 12,
+                        color: banner.textColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        banner.actionText,
+                        style: AppTheme.bodySmall.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: banner.textColor,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -223,22 +277,38 @@ class _HomeBannerState extends State<HomeBanner> {
   }
 
   Widget _buildPageIndicator() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: _banners.asMap().entries.map((entry) {
-        int index = entry.key;
-        return Container(
-          width: _currentPage == index ? 24 : 8,
-          height: 8,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: _currentPage == index 
-                ? Colors.white 
-                : Colors.white.withOpacity(0.5),
-            borderRadius: BorderRadius.circular(4),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppTheme.darkColor.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.shadowColor.withValues(alpha: 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-        );
-      }).toList(),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: _banners.asMap().entries.map((entry) {
+          int index = entry.key;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: _currentPage == index ? 20 : 6,
+            height: 6,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: _currentPage == index 
+                  ? Colors.white 
+                  : Colors.white.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(3),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/home/pages/home_page.dart';
 import '../../features/search/pages/search_page.dart';
 import '../../features/category/pages/category_page.dart';
+import '../../features/category/pages/category_search_page.dart';
 import '../../features/notifications/pages/notifications_page.dart';
 import '../../features/profile/pages/profile_page.dart';
 import '../../features/product_detail/pages/product_detail_page.dart';
@@ -32,6 +33,7 @@ class AppRoutes {
   
   // Category detail
   static const String categoryDetail = '/category/:categoryId';
+  static const String categorySearch = '/category-search';
   
   // Search result
   static const String searchResult = '/search/result';
@@ -100,6 +102,12 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.cart,
       builder: (context, state) => const CartPage(),
+    ),
+    
+    // Category search page (full screen)
+    GoRoute(
+      path: AppRoutes.categorySearch,
+      builder: (context, state) => const CategorySearchPage(),
     ),
     
     // Detail pages (full screen)

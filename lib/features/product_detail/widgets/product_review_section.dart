@@ -24,7 +24,7 @@ class ProductReviewSection extends ConsumerWidget {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: Column(
@@ -127,7 +127,7 @@ class ProductReviewSection extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).primaryColor.withOpacity(0.05),
+        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -205,7 +205,7 @@ class ProductReviewSection extends ConsumerWidget {
               Expanded(
                 child: LinearProgressIndicator(
                   value: percentage,
-                  backgroundColor: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+                  backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
                   valueColor: AlwaysStoppedAnimation<Color>(AppTheme.accentColor),
                 ),
               ),
@@ -232,7 +232,7 @@ class ProductReviewSection extends ConsumerWidget {
             // 사용자 아바타
             CircleAvatar(
               radius: 20,
-              backgroundColor: Theme.of(context).primaryColor.withOpacity(0.1),
+              backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
               child: Text(
                 review.userName.isNotEmpty ? review.userName[0].toUpperCase() : 'U',
                 style: TextStyle(
@@ -328,7 +328,7 @@ class ProductReviewSection extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
         ),
         borderRadius: BorderRadius.circular(8),
       ),
@@ -352,7 +352,7 @@ class ProductReviewSection extends ConsumerWidget {
           Icon(
             Icons.rate_review_outlined,
             size: 48,
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 16),
           Text(
@@ -404,7 +404,7 @@ class ProductReviewSection extends ConsumerWidget {
           Icon(
             Icons.error_outline,
             size: 48,
-            color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 16),
           Text(

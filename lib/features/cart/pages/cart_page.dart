@@ -124,13 +124,13 @@ class _CartPageState extends ConsumerState<CartPage> {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppTheme.successColor.withOpacity(0.1),
-              AppTheme.successColor.withOpacity(0.05),
+              AppTheme.successColor.withValues(alpha: 0.1),
+              AppTheme.successColor.withValues(alpha: 0.05),
             ],
           ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppTheme.successColor.withOpacity(0.3),
+            color: AppTheme.successColor.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -163,13 +163,13 @@ class _CartPageState extends ConsumerState<CartPage> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Theme.of(context).primaryColor.withOpacity(0.1),
-            Theme.of(context).primaryColor.withOpacity(0.05),
+            Theme.of(context).primaryColor.withValues(alpha: 0.1),
+            Theme.of(context).primaryColor.withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Theme.of(context).primaryColor.withOpacity(0.3),
+          color: Theme.of(context).primaryColor.withValues(alpha: 0.3),
         ),
       ),
       child: Row(

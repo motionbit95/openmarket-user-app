@@ -3,18 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
-import '../../core/network/api_client.dart';
+import '../services/api_service.dart';
 import '../../core/constants/app_constants.dart';
-
-// API Client Provider
-final apiClientProvider = Provider<ApiClient>((ref) {
-  return ApiClient();
-});
 
 // Auth Service Provider  
 final authServiceProvider = Provider<AuthService>((ref) {
-  final apiClient = ref.watch(apiClientProvider);
-  return AuthService(apiClient);
+  final apiService = ref.watch(apiServiceProvider);
+  return AuthService(apiService);
 });
 
 // Auth State
@@ -59,8 +54,9 @@ class AuthState {
 // Auth Notifier
 class AuthNotifier extends StateNotifier<AuthState> {
   final AuthService _authService;
+  final Ref _ref;
 
-  AuthNotifier(this._authService) : super(const AuthState()) {
+  AuthNotifier(this._authService, this._ref) : super(const AuthState()) {
     _loadStoredAuth();
   }
 
@@ -76,6 +72,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         
         // 사용자 정보 조회
         final user = await _authService.getUserById(userId);
+        
+        // API Service 토큰 업데이트
+        _ref.read(apiServiceProvider).updateToken(token);
+        
         state = state.copyWith(
           user: user,
           token: token,
@@ -99,6 +99,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       
       // 로그인 정보 저장
       await _storeAuth(response.user, response.token);
+      
+      // API Service 토큰 업데이트
+      _ref.read(apiServiceProvider).updateToken(response.token);
       
       state = state.copyWith(
         user: response.user,
@@ -236,7 +239,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 // Auth Provider
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   final authService = ref.watch(authServiceProvider);
-  return AuthNotifier(authService);
+  return AuthNotifier(authService, ref);
 });
 
 // Convenience providers

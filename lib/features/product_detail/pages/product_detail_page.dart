@@ -10,6 +10,9 @@ import '../widgets/product_image_gallery.dart';
 import '../widgets/product_info_section.dart';
 import '../widgets/product_review_section.dart';
 import '../widgets/related_products_section.dart';
+import '../widgets/product_detail_bottom_bar.dart';
+import '../widgets/product_inquiry_section.dart';
+import '../widgets/product_option_selector.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
@@ -26,6 +29,7 @@ class ProductDetailPage extends ConsumerStatefulWidget {
 class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   bool _isWished = false;
   int _quantity = 1;
+  Map<String, String> _selectedOptions = {};
 
   @override
   void initState() {
@@ -74,6 +78,11 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 
                 const SizedBox(height: 24),
                 
+                // 구매 옵션 섹션
+                _buildPurchaseOptions(product),
+                
+                const SizedBox(height: 24),
+                
                 // 상품 상세 설명
                 _buildProductDescription(context, product),
                 
@@ -81,6 +90,11 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 
                 // 리뷰 섹션
                 ProductReviewSection(productId: product.id),
+                
+                const SizedBox(height: 24),
+                
+                // 상품 문의 섹션
+                ProductInquirySection(productId: product.id),
                 
                 const SizedBox(height: 24),
                 
@@ -110,7 +124,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       leading: Container(
         margin: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.5),
+          color: Colors.black.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(8),
         ),
         child: IconButton(
@@ -122,7 +136,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.5),
+            color: Colors.black.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: IconButton(
@@ -133,7 +147,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.5),
+            color: Colors.black.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: IconButton(
@@ -167,7 +181,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: Column(
@@ -197,7 +211,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
               children: product.tags!.map((tag) => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withOpacity(0.1),
+                  color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -302,133 +316,92 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       ),
     );
   }
-}
-
-// 하단 액션 버튼 위젯
-class ProductDetailBottomBar extends ConsumerWidget {
-  final Product product;
-  final int quantity;
-  final VoidCallback onAddToCart;
-  final VoidCallback onBuyNow;
-
-  const ProductDetailBottomBar({
-    super.key,
-    required this.product,
-    required this.quantity,
-    required this.onAddToCart,
-    required this.onBuyNow,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      padding: EdgeInsets.only(
-        left: AppConstants.defaultPadding,
-        right: AppConstants.defaultPadding,
-        top: AppConstants.defaultPadding,
-        bottom: AppConstants.defaultPadding + MediaQuery.of(context).padding.bottom,
-      ),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).shadowColor.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
+  
+  Widget _buildPurchaseOptions(Product product) {
+    // 샘플 옵션 데이터 생성 (실제로는 API에서 가져와야 함)
+    final List<ProductOption> options = [
+      ProductOption(
+        name: '사이즈',
+        type: ProductOptionType.chips,
+        isRequired: true,
+        values: [
+          ProductOptionValue(value: 'S'),
+          ProductOptionValue(value: 'M'),
+          ProductOptionValue(value: 'L'),
+          ProductOptionValue(value: 'XL', extraPrice: 2000),
+          ProductOptionValue(value: 'XXL', isAvailable: false),
         ],
       ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+      ProductOption(
+        name: '컬러',
+        type: ProductOptionType.dropdown,
+        isRequired: true,
+        values: [
+          ProductOptionValue(value: '블랙'),
+          ProductOptionValue(value: '화이트'),
+          ProductOptionValue(value: '네이비'),
+          ProductOptionValue(value: '그레이'),
+        ],
+      ),
+    ];
+
+    // 기본 상품인 경우 옵션이 없으면 수량만 표시
+    if (options.isEmpty) {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppTheme.dividerColor, width: 0.5),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // 가격 정보
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (product.hasDiscount) ...[
-                        Text(
-                          product.formattedPrice,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            decoration: TextDecoration.lineThrough,
-                            color: AppTheme.textLight,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                      ],
-                      Text(
-                        product.formattedFinalPrice,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: product.hasDiscount 
-                              ? AppTheme.saleColor 
-                              : Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (product.hasDiscount)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.saleColor,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      '${product.formattedDiscountRate} 할인',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-              ],
+            Text(
+              '수량',
+              style: AppTheme.titleMedium.copyWith(fontWeight: FontWeight.w600),
             ),
-            
-            const SizedBox(height: 16),
-            
-            // 액션 버튼들
             Row(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: product.isAvailable ? onAddToCart : null,
-                    icon: const Icon(Icons.shopping_cart_outlined),
-                    label: const Text('장바구니'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                  ),
+                IconButton(
+                  onPressed: _quantity > 1 ? () {
+                    setState(() {
+                      _quantity--;
+                    });
+                  } : null,
+                  icon: const Icon(Icons.remove),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: product.isAvailable ? onBuyNow : null,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    child: Text(
-                      product.isAvailable ? '바로 구매' : '품절',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
+                Text('$_quantity', style: AppTheme.bodyMedium),
+                IconButton(
+                  onPressed: () {
+                    setState(() {
+                      _quantity++;
+                    });
+                  },
+                  icon: const Icon(Icons.add),
                 ),
               ],
             ),
           ],
         ),
-      ),
+      );
+    }
+
+    return ProductOptionSelector(
+      options: options,
+      initialQuantity: _quantity,
+      onOptionsChanged: (options) {
+        setState(() {
+          _selectedOptions = options;
+        });
+      },
+      onQuantityChanged: (quantity) {
+        setState(() {
+          _quantity = quantity;
+        });
+      },
     );
   }
 }
+

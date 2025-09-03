@@ -50,6 +50,11 @@ class _CategoryPageState extends State<CategoryPage>
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.grid_view),
+            onPressed: () => context.push('/category-search'),
+            tooltip: '카테고리별 검색',
+          ),
+          IconButton(
             icon: const Icon(Icons.search),
             onPressed: () => context.push('/search'),
           ),
@@ -183,7 +188,7 @@ class _CategoryPageState extends State<CategoryPage>
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: Column(

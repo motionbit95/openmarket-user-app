@@ -1,98 +1,195 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class AppTheme {
-  // Modern E-commerce Colors - Bright Theme
-  static const Color primaryColor = Color(0xFFFF4757); // Vibrant coral red
-  static const Color primaryLight = Color(0xFFFFF5F5); // Very light pink
-  static const Color secondaryColor = Color(0xFF7C4DFF); // Purple accent
-  static const Color accentColor = Color(0xFFFFC107); // Golden yellow for sales/discount
+  // 🎨 Premium E-commerce Color System
+  // Primary Brand Colors - Sophisticated Blue/Purple Gradient
+  static const Color primaryColor = Color(0xFF6366F1); // Indigo - Premium, trustworthy
+  static const Color primaryLight = Color(0xFFEEF2FF); // Very light indigo
+  static const Color primaryDark = Color(0xFF4338CA); // Darker indigo
+  static const Color secondaryColor = Color(0xFF8B5CF6); // Purple accent
+  static const Color accentColor = Color(0xFFF59E0B); // Amber for highlights
   
-  // Background Colors - Pure white theme
-  static const Color backgroundColor = Colors.white; // Pure white background
-  static const Color surfaceColor = Colors.white;
-  static const Color cardColor = Colors.white;
+  // Neutral Background System - Clean & Modern
+  static const Color backgroundColor = Color(0xFFFAFAFA); // Off-white for comfort
+  static const Color surfaceColor = Colors.white; // Pure white cards
+  static const Color cardColor = Colors.white; // Card background
+  static const Color surfaceVariant = Color(0xFFF8FAFC); // Subtle surface variation
   
-  // Text Colors - Modern and readable
-  static const Color textPrimary = Color(0xFF2C3E50); // Dark blue-gray
-  static const Color textSecondary = Color(0xFF6C7B7F); // Medium gray
-  static const Color textLight = Color(0xFF95A5A6); // Light gray
+  // Professional Text Hierarchy
+  static const Color textPrimary = Color(0xFF0F172A); // Rich black for headers
+  static const Color textSecondary = Color(0xFF475569); // Medium slate for body
+  static const Color textTertiary = Color(0xFF94A3B8); // Light slate for hints
+  static const Color textLight = Color(0xFFCBD5E1); // Very light for disabled
   
-  // UI Colors
-  static const Color dividerColor = Color(0xFFEEEEEE);
-  static const Color borderColor = Color(0xFFE1E8ED);
-  static const Color errorColor = Color(0xFFE74C3C);
-  static const Color successColor = Color(0xFF27AE60);
+  // Semantic UI Colors - E-commerce Optimized
+  static const Color successColor = Color(0xFF10B981); // Emerald for success
+  static const Color errorColor = Color(0xFFEF4444); // Red for errors  
+  static const Color warningColor = Color(0xFFF59E0B); // Amber for warnings
+  static const Color infoColor = Color(0xFF3B82F6); // Blue for information
   
-  // Shopping-specific colors
-  static const Color saleColor = Color(0xFFE74C3C); // Red for sales
-  static const Color discountColor = Color(0xFFF39C12); // Orange for discounts
-  static const Color premiumColor = Color(0xFF9B59B6); // Purple for premium
-  static const Color newColor = Color(0xFF2ECC71); // Green for new products
+  // Premium Shopping Colors
+  static const Color saleColor = Color(0xFFDC2626); // Strong red for sales
+  static const Color discountColor = Color(0xFFEA580C); // Orange for discounts
+  static const Color premiumColor = Color(0xFF7C3AED); // Purple for premium
+  static const Color newColor = Color(0xFF059669); // Green for new arrivals
+  static const Color freeShippingColor = Color(0xFF0891B2); // Cyan for free shipping
   
-  // Additional colors for category
-  static const Color infoColor = Color(0xFF3498DB); // Blue for info
-  static const Color warningColor = Color(0xFFF39C12); // Orange for warning
-  static const Color darkColor = Color(0xFF2C3E50); // Dark blue-gray
+  // Interactive & UI Elements
+  static const Color dividerColor = Color(0xFFE2E8F0); // Subtle dividers
+  static const Color borderColor = Color(0xFFD1D5DB); // Clean borders
+  static const Color shadowColor = Color(0xFF64748B); // Elegant shadows
+  static const Color overlayColor = Color(0x80000000); // Modal overlays
   
-  // Text Styles
-  static const TextStyle headline1 = TextStyle(
+  // Additional Utility Colors
+  static const Color darkColor = Color(0xFF1E293B); // Dark mode primary
+  
+  // 📝 Professional Typography System
+  // Display Text - For Hero sections and major headings
+  static const TextStyle displayLarge = TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+    letterSpacing: -0.5,
+    color: textPrimary,
+  );
+  
+  static const TextStyle displayMedium = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w600,
+    height: 1.25,
+    letterSpacing: -0.25,
+    color: textPrimary,
+  );
+  
+  // Headlines - For section titles and page headers
+  static const TextStyle headlineLarge = TextStyle(
     fontSize: 24,
-    fontWeight: FontWeight.bold,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+    letterSpacing: 0,
     color: textPrimary,
   );
   
-  static const TextStyle headline2 = TextStyle(
+  static const TextStyle headlineMedium = TextStyle(
     fontSize: 20,
-    fontWeight: FontWeight.bold,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+    letterSpacing: 0.15,
     color: textPrimary,
   );
   
-  static const TextStyle headline3 = TextStyle(
+  static const TextStyle headlineSmall = TextStyle(
     fontSize: 18,
     fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0.1,
     color: textPrimary,
   );
   
-  static const TextStyle bodyText1 = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.normal,
-    color: textPrimary,
-  );
-  
-  static const TextStyle bodyText2 = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.normal,
-    color: textSecondary,
-  );
-  
-  static const TextStyle caption = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.normal,
-    color: textSecondary,
-  );
-  
-  static const TextStyle button = TextStyle(
+  // Titles - For card titles and important content
+  static const TextStyle titleLarge = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
+    height: 1.4,
+    letterSpacing: 0.1,
+    color: textPrimary,
+  );
+  
+  static const TextStyle titleMedium = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.45,
+    letterSpacing: 0.1,
+    color: textPrimary,
+  );
+  
+  // Body Text - For general content
+  static const TextStyle bodyLarge = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+    letterSpacing: 0.15,
+    color: textSecondary,
+  );
+  
+  static const TextStyle bodyMedium = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+    letterSpacing: 0.25,
+    color: textSecondary,
+  );
+  
+  static const TextStyle bodySmall = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.4,
+    letterSpacing: 0.4,
+    color: textTertiary,
+  );
+  
+  // Specialized E-commerce Text Styles
+  static const TextStyle priceText = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+    color: textPrimary,
+  );
+  
+  static const TextStyle salePriceText = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+    color: saleColor,
+  );
+  
+  static const TextStyle buttonText = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 1.25,
+    letterSpacing: 0.1,
     color: Colors.white,
   );
   
-  // Modern E-commerce Light Theme
+  // Legacy support (for backward compatibility)
+  static const TextStyle headline1 = headlineLarge;
+  static const TextStyle headline2 = headlineMedium;
+  static const TextStyle headline3 = headlineSmall;
+  static const TextStyle bodyText1 = bodyLarge;
+  static const TextStyle bodyText2 = bodyMedium;
+  static const TextStyle caption = bodySmall;
+  static const TextStyle button = buttonText;
+  
+  // 🎨 Premium E-commerce Light Theme
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     colorScheme: const ColorScheme.light(
       primary: primaryColor,
-      secondary: secondaryColor,
-      tertiary: accentColor,
-      surface: backgroundColor,
-      error: errorColor,
       onPrimary: Colors.white,
+      primaryContainer: primaryLight,
+      onPrimaryContainer: primaryDark,
+      secondary: secondaryColor,
       onSecondary: Colors.white,
-      onSurface: textPrimary,
+      secondaryContainer: Color(0xFFF3F4F6),
+      onSecondaryContainer: darkColor,
+      tertiary: accentColor,
+      onTertiary: Colors.white,
+      error: errorColor,
       onError: Colors.white,
-      outline: borderColor,
+      errorContainer: Color(0xFFFEF2F2),
+      onErrorContainer: Color(0xFF7F1D1D),
+      surface: surfaceColor,
+      onSurface: textPrimary,
       surfaceContainerHighest: primaryLight,
+      onSurfaceVariant: textSecondary,
+      outline: borderColor,
+      outlineVariant: dividerColor,
+      shadow: shadowColor,
+      inverseSurface: darkColor,
+      onInverseSurface: Colors.white,
+      inversePrimary: primaryLight,
     ),
     
     scaffoldBackgroundColor: backgroundColor,
@@ -101,32 +198,49 @@ class AppTheme {
       backgroundColor: surfaceColor,
       foregroundColor: textPrimary,
       elevation: 0,
+      scrolledUnderElevation: 1,
       centerTitle: true,
       titleTextStyle: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: textPrimary,
+        letterSpacing: 0.1,
       ),
-      shadowColor: Colors.black12,
+      shadowColor: Color(0x0A000000),
+      surfaceTintColor: Colors.transparent,
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+      ),
     ),
     
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: surfaceColor,
       selectedItemColor: primaryColor,
-      unselectedItemColor: textLight,
+      unselectedItemColor: textTertiary,
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
-      selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-      unselectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+      elevation: 12,
+      selectedLabelStyle: TextStyle(
+        fontSize: 12, 
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.5,
+      ),
+      unselectedLabelStyle: TextStyle(
+        fontSize: 11, 
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0.5,
+      ),
+      landscapeLayout: BottomNavigationBarLandscapeLayout.centered,
     ),
     
     cardTheme: const CardThemeData(
       color: cardColor,
-      elevation: 1,
-      shadowColor: Color(0x08000000),
+      elevation: 0,
+      shadowColor: Color(0x0A000000),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: dividerColor, width: 1),
       ),
       margin: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
     ),
@@ -135,16 +249,21 @@ class AppTheme {
       style: ElevatedButton.styleFrom(
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
+        disabledBackgroundColor: textLight,
+        disabledForegroundColor: Colors.white,
         textStyle: const TextStyle(
           fontSize: 16, 
           fontWeight: FontWeight.w600,
+          letterSpacing: 0.1,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-        elevation: 2,
-        shadowColor: primaryColor.withValues(alpha: 0.3),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        minimumSize: const Size(0, 52),
       ),
     ),
     

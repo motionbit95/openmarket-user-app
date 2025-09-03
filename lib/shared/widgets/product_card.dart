@@ -25,16 +25,22 @@ class ProductCard extends StatelessWidget {
       onTap: onTap ?? () => _navigateToProductDetail(context),
       child: Container(
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(16),
+          color: AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+            color: AppTheme.dividerColor,
+            width: 0.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: Theme.of(context).shadowColor.withOpacity(0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: AppTheme.shadowColor.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+            BoxShadow(
+              color: AppTheme.primaryColor.withValues(alpha: 0.02),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -44,7 +50,7 @@ class ProductCard extends StatelessWidget {
             _buildProductImage(context),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -78,17 +84,17 @@ class ProductCard extends StatelessWidget {
           height: style == ProductCardStyle.large ? 200 : 160,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+            color: AppTheme.surfaceVariant,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
             ),
           ),
           child: product.mainImage != null
               ? ClipRRect(
                   borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
                   ),
                   child: Image.network(
                     product.mainImage!,
@@ -105,10 +111,10 @@ class ProductCard extends StatelessWidget {
             height: style == ProductCardStyle.large ? 200 : 160,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.6),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
               ),
             ),
             child: const Center(
@@ -131,7 +137,7 @@ class ProductCard extends StatelessWidget {
       child: Icon(
         Icons.image_outlined,
         size: 48,
-        color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
+        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
       ),
     );
   }
@@ -176,24 +182,25 @@ class ProductCard extends StatelessWidget {
 
   Widget _buildBadge(BuildContext context, String text, Color backgroundColor, Color textColor) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: backgroundColor.withOpacity(0.3),
-            blurRadius: 4,
+            color: backgroundColor.withValues(alpha: 0.4),
+            blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Text(
         text,
-        style: TextStyle(
+        style: AppTheme.bodySmall.copyWith(
           color: textColor,
           fontSize: 10,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.2,
         ),
       ),
     );
@@ -247,33 +254,44 @@ class ProductCard extends StatelessWidget {
         if (product.hasDiscount) ...[
           Text(
             product.formattedPrice,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            style: AppTheme.bodySmall.copyWith(
               color: AppTheme.textLight,
               decoration: TextDecoration.lineThrough,
               fontSize: 12,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
         ],
         Row(
           children: [
             Expanded(
               child: Text(
                 product.formattedFinalPrice,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                style: AppTheme.titleMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
                   color: product.hasDiscount 
                       ? AppTheme.saleColor 
-                      : Theme.of(context).colorScheme.onSurface,
+                      : AppTheme.textPrimary,
+                  letterSpacing: -0.2,
                 ),
               ),
             ),
             if (product.brand != null)
-              Text(
-                product.brand!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textLight,
-                  fontSize: 10,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  product.brand!,
+                  style: AppTheme.bodySmall.copyWith(
+                    color: AppTheme.primaryColor,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
           ],
@@ -284,18 +302,41 @@ class ProductCard extends StatelessWidget {
 
   Widget _buildShippingBadge(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppTheme.successColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        '무료배송',
-        style: TextStyle(
-          color: AppTheme.successColor,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
+        gradient: LinearGradient(
+          colors: [
+            AppTheme.freeShippingColor.withValues(alpha: 0.1),
+            AppTheme.successColor.withValues(alpha: 0.08),
+          ],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
         ),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppTheme.freeShippingColor.withValues(alpha: 0.2),
+          width: 0.5,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.local_shipping_outlined,
+            size: 10,
+            color: AppTheme.freeShippingColor,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            '무료배송',
+            style: AppTheme.bodySmall.copyWith(
+              color: AppTheme.freeShippingColor,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -359,7 +400,7 @@ class ListProductCard extends StatelessWidget {
           color: AppTheme.cardColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
           ),
         ),
         child: Row(
@@ -369,7 +410,7 @@ class ListProductCard extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: product.mainImage != null
@@ -381,13 +422,13 @@ class ListProductCard extends StatelessWidget {
                         errorBuilder: (context, error, stackTrace) =>
                             Icon(
                               Icons.image_outlined,
-                              color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
+                              color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
                             ),
                       ),
                     )
                   : Icon(
                       Icons.image_outlined,
-                      color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
+                      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
                     ),
             ),
             const SizedBox(width: 16),

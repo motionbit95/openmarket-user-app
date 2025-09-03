@@ -76,7 +76,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
       ),
       child: imageUrl.isNotEmpty
           ? Image.network(
@@ -111,14 +111,14 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.image_outlined,
             size: 64,
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 8),
           Text(
@@ -136,7 +136,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
       child: const Center(
         child: CircularProgressIndicator(),
       ),
@@ -147,14 +147,14 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.broken_image_outlined,
             size: 64,
-            color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 8),
           Text(
@@ -180,7 +180,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
           decoration: BoxDecoration(
             color: _currentIndex == index 
                 ? Colors.white 
-                : Colors.white.withOpacity(0.5),
+                : Colors.white.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(4),
           ),
         );
@@ -192,7 +192,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.6),
+        color: Colors.black.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(

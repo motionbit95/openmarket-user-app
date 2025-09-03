@@ -35,6 +35,11 @@ class ApiService {
     );
   }
 
+  // 토큰 업데이트
+  void updateToken(String? token) {
+    _dio.options.headers['Authorization'] = token != null ? 'Bearer $token' : null;
+  }
+
   // GET 요청
   Future<Response> get(
     String path, {

@@ -34,7 +34,7 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
         color: Theme.of(context).colorScheme.surface,
         border: Border(
           bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
           ),
         ),
       ),
@@ -70,11 +70,11 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
                         }
                       },
                       backgroundColor: Theme.of(context).colorScheme.surface,
-                      selectedColor: Theme.of(context).primaryColor.withOpacity(0.1),
+                      selectedColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                       side: BorderSide(
                         color: isSelected 
                             ? Theme.of(context).primaryColor
-                            : Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                            : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                       ),
                       checkmarkColor: Theme.of(context).primaryColor,
                       showCheckmark: false,
@@ -89,7 +89,7 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
           Container(
             width: 1,
             height: 24,
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
             margin: const EdgeInsets.symmetric(horizontal: 12),
           ),
           
@@ -100,7 +100,7 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -193,7 +193,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
                 ),
               ),
             ),
@@ -267,7 +267,7 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(
-                  color: Theme.of(context).colorScheme.outline.withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
                 ),
               ),
             ),

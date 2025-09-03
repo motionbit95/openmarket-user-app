@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/models/user_model.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../widgets/terms_agreement_widget.dart';
@@ -174,24 +175,27 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     });
 
     try {
-      // TODO: Implement signup with auth service
-      // final request = SignupRequest(
-      //   user_name: _nameController.text.trim(),
-      //   email: _emailController.text.trim(),
-      //   password: _passwordController.text,
-      //   phone: _phoneController.text.trim().isNotEmpty 
-      //       ? _phoneController.text.trim() 
-      //       : null,
-      // );
-      // final user = await ref.read(authServiceProvider).signup(request);
+      // 실제 회원가입 API 호출
+      final success = await ref.read(authProvider.notifier).signup(
+        SignupRequest(
+          user_name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          phone: _phoneController.text.trim().isNotEmpty 
+              ? _phoneController.text.trim() 
+              : null,
+        ),
+      );
       
-      // Simulate signup delay
-      await Future.delayed(const Duration(seconds: 1));
-      
-      if (mounted) {
+      if (success && mounted) {
         context.pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('회원가입이 완료되었습니다!')),
+        );
+      } else if (mounted) {
+        final error = ref.read(authErrorProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('회원가입 실패: ${error ?? '알 수 없는 오류'}')),
         );
       }
     } catch (e) {
