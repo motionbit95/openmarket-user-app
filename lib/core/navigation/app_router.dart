@@ -12,6 +12,10 @@ import '../../features/cart/pages/cart_page.dart';
 import '../../features/auth/pages/login_page.dart';
 import '../../features/auth/pages/signup_page.dart';
 import '../../features/auth/pages/password_reset_page.dart';
+import '../../features/profile/pages/profile_edit_page.dart';
+import '../../features/profile/pages/password_change_page.dart';
+import '../../features/profile/pages/address_list_page.dart';
+import '../../features/profile/pages/address_form_page.dart';
 import '../../shared/widgets/main_layout.dart';
 
 class AppRoutes {
@@ -37,6 +41,13 @@ class AppRoutes {
   
   // Search result
   static const String searchResult = '/search/result';
+  
+  // Profile routes
+  static const String profileEdit = '/profile/edit';
+  static const String passwordChange = '/profile/password';
+  static const String addressList = '/profile/addresses';
+  static const String addressAdd = '/profile/addresses/add';
+  static const String addressEdit = '/profile/addresses/edit';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -116,6 +127,31 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final productId = state.pathParameters['id']!;
         return ProductDetailPage(productId: productId);
+      },
+    ),
+    
+    // Profile pages (full screen)
+    GoRoute(
+      path: AppRoutes.profileEdit,
+      builder: (context, state) => const ProfileEditPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.passwordChange,
+      builder: (context, state) => const PasswordChangePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.addressList,
+      builder: (context, state) => const AddressListPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.addressAdd,
+      builder: (context, state) => const AddressFormPage(),
+    ),
+    GoRoute(
+      path: '/profile/addresses/edit/:addressId',
+      builder: (context, state) {
+        final addressId = state.pathParameters['addressId']!;
+        return AddressFormPage(addressId: addressId);
       },
     ),
     

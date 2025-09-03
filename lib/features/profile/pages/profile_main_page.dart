@@ -8,20 +8,38 @@ class ProfileMainPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: '마이페이지',
-        showBackButton: false,
+    // 강제로 라이트 모드 적용
+    return Theme(
+      data: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: const Color(0xFFF7F7F7),
+        primaryColor: AppTheme.primaryColor,
+        colorScheme: ThemeData.light().colorScheme.copyWith(
+          primary: AppTheme.primaryColor,
+          secondary: AppTheme.primaryColor,
+          background: const Color(0xFFF7F7F7),
+          surface: Colors.white,
+          onSurface: Colors.black,
+          onBackground: Colors.black,
+          onPrimary: Colors.white,
+          onSecondary: Colors.white,
+        ),
+        textTheme: ThemeData.light().textTheme.apply(
+          bodyColor: Colors.black,
+          displayColor: Colors.black,
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildUserInfoSection(context),
-            const SizedBox(height: 24),
-            _buildMenuSection(context),
-          ],
+      child: Scaffold(
+        appBar: CustomAppBar(title: '마이페이지', showBackButton: false),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildUserInfoSection(context),
+              const SizedBox(height: 24),
+              _buildMenuSection(context),
+            ],
+          ),
         ),
       ),
     );
@@ -46,11 +64,7 @@ class ProfileMainPage extends StatelessWidget {
           CircleAvatar(
             radius: 30,
             backgroundColor: AppTheme.primaryColor,
-            child: const Icon(
-              Icons.person,
-              size: 36,
-              color: Colors.white,
-            ),
+            child: const Icon(Icons.person, size: 36, color: Colors.white),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -61,14 +75,15 @@ class ProfileMainPage extends StatelessWidget {
                   '사용자님',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'user@example.com',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
                 ),
               ],
             ),
@@ -77,7 +92,7 @@ class ProfileMainPage extends StatelessWidget {
             onPressed: () {
               // TODO: Navigate to profile edit page
             },
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined, color: Colors.black),
           ),
         ],
       ),
@@ -92,6 +107,7 @@ class ProfileMainPage extends StatelessWidget {
           '쇼핑 메뉴',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
+            color: Colors.black,
           ),
         ),
         const SizedBox(height: 12),
@@ -132,6 +148,7 @@ class ProfileMainPage extends StatelessWidget {
           '고객지원',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
+            color: Colors.black,
           ),
         ),
         const SizedBox(height: 12),
@@ -180,6 +197,7 @@ class ProfileMainPage extends StatelessWidget {
           '설정 및 정보',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
+            color: Colors.black,
           ),
         ),
         const SizedBox(height: 12),
@@ -254,32 +272,24 @@ class ProfileMainPage extends StatelessWidget {
     Color? titleColor,
   }) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: titleColor ?? AppTheme.primaryColor,
-        size: 24,
-      ),
+      leading: Icon(icon, color: titleColor ?? AppTheme.primaryColor, size: 24),
       title: Text(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: titleColor,
+          color: titleColor ?? Colors.black,
         ),
       ),
       subtitle: subtitle.isNotEmpty
           ? Text(
               subtitle,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[600],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
             )
           : null,
       trailing: showArrow
-          ? Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Colors.grey[400],
-            )
+          ? Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400])
           : null,
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -289,25 +299,28 @@ class ProfileMainPage extends StatelessWidget {
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('로그아웃'),
-        content: const Text('정말 로그아웃 하시겠습니까?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('취소'),
+      builder: (context) => Theme(
+        data: ThemeData.light(),
+        child: AlertDialog(
+          title: const Text('로그아웃', style: TextStyle(color: Colors.black)),
+          content: const Text(
+            '정말 로그아웃 하시겠습니까?',
+            style: TextStyle(color: Colors.black),
           ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // TODO: Implement logout logic
-            },
-            child: const Text(
-              '로그아웃',
-              style: TextStyle(color: Colors.red),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('취소', style: TextStyle(color: Colors.black)),
             ),
-          ),
-        ],
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                // TODO: Implement logout logic
+              },
+              child: const Text('로그아웃', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        ),
       ),
     );
   }

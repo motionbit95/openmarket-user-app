@@ -39,9 +39,9 @@ class CustomTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: AppConstants.smallPadding),
         TextFormField(
@@ -55,8 +55,8 @@ class CustomTextField extends StatelessWidget {
           minLines: minLines,
           decoration: InputDecoration(
             hintText: hintText,
-            prefixIcon: prefixIcon != null 
-                ? Icon(prefixIcon, color: Colors.grey[600]) 
+            prefixIcon: prefixIcon != null
+                ? Icon(prefixIcon, color: Colors.grey[600])
                 : null,
             suffixIcon: suffixIcon,
             border: OutlineInputBorder(
