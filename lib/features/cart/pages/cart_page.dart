@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/cart_model.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
+import '../../../shared/widgets/responsive_layout.dart';
 import '../providers/cart_provider.dart';
 
 class CartPage extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _CartPageState extends ConsumerState<CartPage> {
     final cartState = ref.watch(cartProvider);
     final cartSummary = ref.watch(cartSummaryProvider);
 
-    return Scaffold(
+    return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(
         title: '장바구니',

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/models/category_model.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
+import '../../../shared/widgets/responsive_layout.dart';
 
 class CategorySearchPage extends ConsumerStatefulWidget {
   const CategorySearchPage({super.key});
@@ -36,7 +37,7 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
         ? CategoryData.getSubCategories(_selectedMainCategoryId!)
         : <Category>[];
 
-    return Scaffold(
+    return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: CustomAppBar(
         title: '카테고리',

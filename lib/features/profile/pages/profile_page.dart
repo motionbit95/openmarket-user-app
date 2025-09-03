@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/navigation/app_router.dart';
 import '../../../shared/widgets/custom_button.dart';
+import '../../../shared/widgets/responsive_layout.dart';
 import '../../../shared/providers/auth_provider.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -16,7 +17,7 @@ class ProfilePage extends ConsumerWidget {
     final currentUser = ref.watch(currentUserProvider);
     final isLoading = ref.watch(authLoadingProvider);
 
-    return Scaffold(
+    return ResponsiveScaffold(
       appBar: AppBar(
         title: const Text('마이페이지'),
         actions: [

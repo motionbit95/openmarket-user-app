@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/providers/product_provider.dart';
+import '../../../shared/widgets/responsive_layout.dart';
 import '../../../features/cart/providers/cart_provider.dart';
 import '../widgets/product_image_gallery.dart';
 import '../widgets/product_info_section.dart';
@@ -45,7 +46,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Widget build(BuildContext context) {
     final productAsync = ref.watch(productDetailProvider(widget.productId));
 
-    return Scaffold(
+    return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,
       body: productAsync.when(
         data: (product) => _buildProductDetail(context, product),
@@ -56,7 +57,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 
   Widget _buildProductDetail(BuildContext context, Product product) {
-    return Scaffold(
+    return ResponsiveScaffold(
       body: CustomScrollView(
         slivers: [
           // 커스텀 앱바
@@ -232,7 +233,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 
   Widget _buildLoadingState() {
-    return const Scaffold(
+    return const ResponsiveScaffold(
       body: Center(
         child: CircularProgressIndicator(),
       ),
@@ -240,7 +241,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   }
 
   Widget _buildErrorState(BuildContext context, Object error) {
-    return Scaffold(
+    return ResponsiveScaffold(
       appBar: AppBar(
         title: const Text('상품 상세'),
       ),

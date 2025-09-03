@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/navigation/app_router.dart';
+import 'responsive_layout.dart';
 
 class MainLayout extends ConsumerStatefulWidget {
   final Widget child;
@@ -76,7 +77,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
     final currentLocation = GoRouterState.of(context).uri.path;
     _selectedIndex = _getCurrentIndex(currentLocation);
 
-    return Scaffold(
+    return ResponsiveScaffold(
       body: widget.child,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

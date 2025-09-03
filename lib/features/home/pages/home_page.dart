@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/product_provider.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../features/cart/providers/cart_provider.dart';
+import '../../../shared/widgets/responsive_layout.dart';
 import '../widgets/home_banner.dart';
 import '../widgets/home_category_grid.dart';
 import '../widgets/product_section.dart';
@@ -30,7 +31,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: _buildAppBar(context),
       body: RefreshIndicator(

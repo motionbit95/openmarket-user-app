@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/providers/product_provider.dart';
 import '../../../shared/widgets/product_card.dart';
+import '../../../shared/widgets/responsive_layout.dart';
 import '../widgets/search_bar_widget.dart';
 import '../widgets/search_filter_bar.dart';
 import '../widgets/search_suggestions.dart';
@@ -54,7 +55,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final searchState = ref.watch(searchStateProvider);
     
-    return Scaffold(
+    return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
         backgroundColor: AppTheme.backgroundColor,
