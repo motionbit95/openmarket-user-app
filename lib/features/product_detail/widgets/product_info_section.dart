@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
+import '../../../shared/models/category_model.dart';
 
 class ProductInfoSection extends StatelessWidget {
   final Product product;
@@ -55,8 +57,18 @@ class ProductInfoSection extends StatelessWidget {
           
           const SizedBox(height: 20),
           
+          // 배송 상세 정보
+          _buildShippingDetails(context),
+          
+          const SizedBox(height: 20),
+          
           // 상품 옵션 (재고, 판매자 등)
           _buildProductOptions(context),
+          
+          const SizedBox(height: 20),
+          
+          // 상품고지사항
+          _buildProductNotices(context),
         ],
       ),
     );
@@ -242,7 +254,7 @@ class ProductInfoSection extends StatelessWidget {
           if (product.hasDiscount) ...[
             const SizedBox(height: 8),
             Text(
-              '${((product.price - product.finalPrice) * quantity).toStringAsFixed(0)}원 절약',
+              '${NumberFormat('#,###원').format(((product.price - product.finalPrice) * quantity).toInt())} 절약',
               style: TextStyle(
                 color: AppTheme.saleColor,
                 fontSize: 12,
@@ -309,6 +321,152 @@ class ProductInfoSection extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShippingDetails(BuildContext context) {
+    // API에서 받은 배송 정보를 표시 (하드코딩된 예시)
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.local_shipping_rounded,
+                size: 18,
+                color: Theme.of(context).primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '배송 정보',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildShippingDetailRow(context, '배송 방법', '택배'),
+          _buildShippingDetailRow(context, '배송비', '조건부 무료 (32,506원 이상)'),
+          _buildShippingDetailRow(context, '배송 시간', '당일발송'),
+          _buildShippingDetailRow(context, '출발지', '부산시 마포구'),
+          _buildShippingDetailRow(context, '도서산간', '배송 가능'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShippingDetailRow(BuildContext context, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 70,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductNotices(BuildContext context) {
+    // API에서 받은 상품고지사항을 표시 (하드코딩된 예시)
+    final notices = [
+      {'name': '제조사', 'value': '삼성전자'},
+      {'name': '제조국', 'value': '대한민국'},
+      {'name': '품목신고번호', 'value': 'B123456789'},
+      {'name': 'A/S 책임자', 'value': '고객센터 1588-1234'},
+      {'name': '교환/반품', 'value': '상품 수령 후 7일 이내'},
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 18,
+                color: Theme.of(context).primaryColor,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '상품고지사항',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...notices.map((notice) => 
+            _buildNoticeRow(context, notice['name']!, notice['value']!)
+          ).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNoticeRow(BuildContext context, String name, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 90,
+            child: Text(
+              name,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -389,7 +547,7 @@ class ProductInfoSection extends StatelessWidget {
         _buildOptionRow(
           context,
           '카테고리',
-          product.category,
+          CategoryData.getCategoryName(product.categoryCode ?? ''),
           AppTheme.textSecondary,
         ),
       ],

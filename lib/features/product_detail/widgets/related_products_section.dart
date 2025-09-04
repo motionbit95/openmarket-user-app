@@ -93,39 +93,32 @@ class RelatedProductsSection extends ConsumerWidget {
   }
 
   Widget _buildProductsContent(BuildContext context, List<Product> products) {
-    if (products.isEmpty) {
+    // 품절 상품 필터링
+    final availableProducts = products.where((product) => product.isInStock).toList();
+    
+    if (availableProducts.isEmpty) {
       return _buildEmptyState(context);
     }
 
-    return Column(
-      children: [
-        // 수평 스크롤 상품 목록
-        SizedBox(
-          height: 280,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              return Container(
-                width: 160,
-                margin: EdgeInsets.only(
-                  right: index < products.length - 1 ? 12 : 0,
-                ),
-                child: HorizontalProductCard(
-                  product: products[index],
-                  width: 160,
-                ),
-              );
-            },
-          ),
-        ),
-        
-        if (products.length >= 6) ...[
-          const SizedBox(height: 16),
-          _buildViewMoreButton(context),
-        ],
-      ],
+    return SizedBox(
+      height: 280,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        itemCount: availableProducts.length,
+        itemBuilder: (context, index) {
+          return Container(
+            width: 160,
+            margin: EdgeInsets.only(
+              right: index < availableProducts.length - 1 ? 12 : 0,
+            ),
+            child: HorizontalProductCard(
+              product: availableProducts[index],
+              width: 160,
+            ),
+          );
+        },
+      ),
     );
   }
 

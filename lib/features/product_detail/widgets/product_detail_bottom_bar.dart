@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
 
@@ -58,7 +59,7 @@ class ProductDetailBottomBar extends StatelessWidget {
                     children: [
                       if (product.hasDiscount)
                         Text(
-                          '${(product.price * quantity).toStringAsFixed(0)}원',
+                          NumberFormat('#,###원').format((product.price * quantity).toInt()),
                           style: AppTheme.bodySmall.copyWith(
                             color: AppTheme.textLight,
                             decoration: TextDecoration.lineThrough,
@@ -66,7 +67,7 @@ class ProductDetailBottomBar extends StatelessWidget {
                         ),
                       if (product.hasDiscount) const SizedBox(width: 8),
                       Text(
-                        '${(product.finalPrice * quantity).toStringAsFixed(0)}원',
+                        NumberFormat('#,###원').format((product.finalPrice * quantity).toInt()),
                         style: AppTheme.headlineSmall.copyWith(
                           color: product.hasDiscount 
                               ? AppTheme.saleColor 

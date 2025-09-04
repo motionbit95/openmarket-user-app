@@ -285,22 +285,24 @@ class ProductSection extends StatelessWidget {
       );
     }
 
-    return SizedBox(
-      height: 300,
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
-        scrollDirection: Axis.horizontal,
-        itemCount: displayProducts.length,
+    // 2열 그리드로 변경 - 6개까지만 표시 (3행 x 2열)
+    final gridProducts = displayProducts.take(6).toList();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.75,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 16,
+        ),
+        itemCount: gridProducts.length,
         itemBuilder: (context, index) {
-          return Container(
-            width: 170,
-            margin: EdgeInsets.only(
-              right: index < displayProducts.length - 1 ? 12 : 0,
-            ),
-            child: HorizontalProductCard(
-              product: displayProducts[index],
-              width: 170,
-            ),
+          return GridProductCard(
+            product: gridProducts[index],
           );
         },
       ),

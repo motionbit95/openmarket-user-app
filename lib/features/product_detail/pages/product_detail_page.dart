@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/providers/product_provider.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 import '../../../features/cart/providers/cart_provider.dart';
 import '../widgets/product_image_gallery.dart';
@@ -15,6 +17,7 @@ import '../widgets/related_products_section.dart';
 import '../widgets/product_detail_bottom_bar.dart';
 import '../widgets/product_inquiry_section.dart';
 import '../widgets/product_option_selector.dart';
+import '../widgets/product_option_bottom_sheet.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
@@ -80,11 +83,6 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 
                 const SizedBox(height: 24),
                 
-                // 구매 옵션 섹션
-                _buildPurchaseOptions(product),
-                
-                const SizedBox(height: 24),
-                
                 // 상품 상세 설명
                 _buildProductDescription(context, product),
                 
@@ -112,8 +110,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       bottomNavigationBar: ProductDetailBottomBar(
         product: product,
         quantity: _quantity,
-        onAddToCart: () => _addToCart(product),
-        onBuyNow: () => _buyNow(product),
+        onAddToCart: () => _showOptionBottomSheet(product, false),
+        onBuyNow: () => _showOptionBottomSheet(product, true),
       ),
     );
   }
@@ -281,19 +279,95 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     );
   }
 
-  void _shareProduct(Product product) {
-    // 상품 공유 기능 구현
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${product.productName} 공유 기능 준비중입니다')),
-    );
+  void _shareProduct(Product product) async {
+    try {
+      final shareText = '''
+${product.productName}
+
+${product.hasDiscount ? '할인가: ${product.formattedFinalPrice}' : '가격: ${product.formattedFinalPrice}'}
+${product.description ?? ''}
+
+오픈마켓에서 확인하세요!
+''';
+      
+      // 실제 공유 기능은 share_plus 패키지를 사용하거나 플랫폼별 구현
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${product.productName} 공유됨 (${shareText.length}자)'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('공유 실패: ${e.toString()}'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+    }
   }
 
-  void _toggleWishlist(Product product) {
-    // 찜 목록 토글 기능 구현
-    final message = _isWished ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+  void _toggleWishlist(Product product) async {
+    // 로그인 확인
+    final authState = ref.read(authProvider);
+    if (!authState.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.login, color: Colors.white, size: 16),
+              const SizedBox(width: 8),
+              const Text('찜 목록 이용을 위해 로그인이 필요합니다'),
+            ],
+          ),
+          backgroundColor: AppTheme.primaryColor,
+          action: SnackBarAction(
+            label: '로그인',
+            textColor: Colors.white,
+            onPressed: () {
+              context.push('/login');
+            },
+          ),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+      return;
+    }
+
+    try {
+      // 실제로는 위시리스트 provider를 사용해야 함
+      // await ref.read(wishlistProvider.notifier).toggle(product.id);
+      
+      setState(() {
+        _isWished = !_isWished;
+      });
+
+      final message = _isWished ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(
+                _isWished ? Icons.favorite : Icons.favorite_border,
+                color: Colors.white,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Text(message),
+            ],
+          ),
+          backgroundColor: _isWished ? AppTheme.saleColor : AppTheme.textSecondary,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('찜 목록 처리 실패: ${e.toString()}'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+    }
   }
 
   void _addToCart(Product product) async {
@@ -362,11 +436,71 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     }
   }
 
-  void _buyNow(Product product) {
-    // 바로 구매 기능 구현
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${product.productName} ${_quantity}개 구매 페이지로 이동'),
+  void _buyNow(Product product, int quantity, Map<String, String> options) async {
+    try {
+      // 실제로는 주문 페이지로 네비게이션
+      // context.push('/order', extra: {
+      //   'products': [{'product': product, 'quantity': quantity, 'options': options}]
+      // });
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.flash_on, color: Colors.white, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${product.productName} ${quantity}개 - 총 ${NumberFormat('#,###원').format((product.finalPrice * quantity).toInt())}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: AppTheme.primaryColor,
+          duration: const Duration(seconds: 3),
+          action: SnackBarAction(
+            label: '주문하기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 실제 주문 처리 또는 주문 페이지로 이동
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('주문 페이지로 이동')),
+              );
+            },
+          ),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('구매 처리 실패: ${e.toString()}'),
+          backgroundColor: AppTheme.errorColor,
+        ),
+      );
+    }
+  }
+
+  void _showOptionBottomSheet(Product product, bool isBuyNow) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => ProductOptionBottomSheet(
+        product: product,
+        initialQuantity: _quantity,
+        isBuyNow: isBuyNow,
+        onConfirm: (quantity, options) {
+          if (isBuyNow) {
+            _buyNow(product, quantity, options);
+          } else {
+            setState(() {
+              _quantity = quantity;
+              _selectedOptions = options;
+            });
+            _addToCart(product);
+          }
+        },
       ),
     );
   }
