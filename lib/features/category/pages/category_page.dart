@@ -7,7 +7,12 @@ import '../widgets/category_grid.dart';
 import '../widgets/category_banner.dart';
 
 class CategoryPage extends StatefulWidget {
-  const CategoryPage({super.key});
+  final String? selectedCategory;
+  
+  const CategoryPage({
+    super.key,
+    this.selectedCategory,
+  });
 
   @override
   State<CategoryPage> createState() => _CategoryPageState();
@@ -103,7 +108,7 @@ class _CategoryPageState extends State<CategoryPage>
                       const SizedBox(height: 16),
                       
                       if (tab == '전체')
-                        const CategoryGrid()
+                        CategoryGrid(selectedCategory: widget.selectedCategory)
                       else
                         _buildCategoryProducts(context, tab),
                       

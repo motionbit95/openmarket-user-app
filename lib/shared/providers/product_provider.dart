@@ -221,6 +221,11 @@ class SearchState {
   final bool hasMore;
   final String? error;
   final String? currentQuery;
+  final String? currentCategory;
+  final String? currentBrand;
+  final double? minPrice;
+  final double? maxPrice;
+  final String sortBy;
   final Map<String, dynamic>? filters;
 
   const SearchState({
@@ -230,6 +235,11 @@ class SearchState {
     this.hasMore = true,
     this.error,
     this.currentQuery,
+    this.currentCategory,
+    this.currentBrand,
+    this.minPrice,
+    this.maxPrice,
+    this.sortBy = 'latest',
     this.filters,
   });
 
@@ -240,6 +250,11 @@ class SearchState {
     bool? hasMore,
     String? error,
     String? currentQuery,
+    String? currentCategory,
+    String? currentBrand,
+    double? minPrice,
+    double? maxPrice,
+    String? sortBy,
     Map<String, dynamic>? filters,
   }) {
     return SearchState(
@@ -249,6 +264,11 @@ class SearchState {
       hasMore: hasMore ?? this.hasMore,
       error: error,
       currentQuery: currentQuery ?? this.currentQuery,
+      currentCategory: currentCategory ?? this.currentCategory,
+      currentBrand: currentBrand ?? this.currentBrand,
+      minPrice: minPrice ?? this.minPrice,
+      maxPrice: maxPrice ?? this.maxPrice,
+      sortBy: sortBy ?? this.sortBy,
       filters: filters ?? this.filters,
     );
   }
@@ -262,7 +282,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
 
   // 검색 실행
   Future<void> searchProducts({
-    required String query,
+    String? query,
     String? category,
     String? brand,
     double? minPrice,
@@ -276,6 +296,11 @@ class SearchNotifier extends StateNotifier<SearchState> {
           isLoading: true,
           error: null,
           currentQuery: query,
+          currentCategory: category,
+          currentBrand: brand,
+          minPrice: minPrice,
+          maxPrice: maxPrice,
+          sortBy: sortBy,
           searchResults: [],
         );
       } else {
@@ -285,7 +310,7 @@ class SearchNotifier extends StateNotifier<SearchState> {
       final int page = isNewSearch ? 1 : (state.pagination?.currentPage ?? 0) + 1;
       
       final response = await _productService.searchProducts(
-        query: query,
+        query: query?.isNotEmpty == true ? query : null,
         category: category,
         brand: brand,
         minPrice: minPrice,
@@ -319,8 +344,45 @@ class SearchNotifier extends StateNotifier<SearchState> {
     if (!state.hasMore || state.isLoading) return;
     
     await searchProducts(
-      query: state.currentQuery ?? '',
+      query: state.currentQuery,
+      category: state.currentCategory,
+      brand: state.currentBrand,
+      minPrice: state.minPrice,
+      maxPrice: state.maxPrice,
+      sortBy: state.sortBy,
       isNewSearch: false,
+    );
+  }
+
+  // 정렬 변경
+  Future<void> changeSort(String sortBy) async {
+    if (state.sortBy == sortBy || state.isLoading) return;
+    
+    await searchProducts(
+      query: state.currentQuery,
+      category: state.currentCategory,
+      brand: state.currentBrand,
+      minPrice: state.minPrice,
+      maxPrice: state.maxPrice,
+      sortBy: sortBy,
+      isNewSearch: true,
+    );
+  }
+
+  // 필터 적용
+  Future<void> applyFilters({
+    String? brand,
+    double? minPrice,
+    double? maxPrice,
+  }) async {
+    await searchProducts(
+      query: state.currentQuery,
+      category: state.currentCategory,
+      brand: brand,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      sortBy: state.sortBy,
+      isNewSearch: true,
     );
   }
 

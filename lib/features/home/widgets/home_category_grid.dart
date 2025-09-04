@@ -6,48 +6,48 @@ import '../../../core/theme/app_theme.dart';
 class HomeCategoryGrid extends StatelessWidget {
   const HomeCategoryGrid({super.key});
 
-  // 샘플 카테고리 데이터
+  // 실제 백엔드에 존재하는 카테고리들로 매핑
   static const List<CategoryData> _categories = [
     CategoryData(
-      id: 'fashion',
-      name: '패션·뷰티',
+      id: 'C-FASHION-SHOES',
+      name: '신발',
       icon: Icons.checkroom_outlined,
       color: AppTheme.primaryColor,
     ),
     CategoryData(
-      id: 'electronics',
-      name: '디지털·가전',
+      id: 'C-DIGITAL-PHONE',
+      name: '휴대폰·태블릿',
       icon: Icons.smartphone_outlined,
       color: AppTheme.secondaryColor,
     ),
     CategoryData(
-      id: 'home',
-      name: '홈·리빙',
-      icon: Icons.home_outlined,
+      id: 'C-HOME-KITCHEN',
+      name: '주방용품',
+      icon: Icons.kitchen_outlined,
       color: AppTheme.accentColor,
     ),
     CategoryData(
-      id: 'sports',
-      name: '스포츠·레저',
+      id: 'C-BEAUTY-SKINCARE',
+      name: '스킨케어',
+      icon: Icons.face_outlined,
+      color: AppTheme.premiumColor,
+    ),
+    CategoryData(
+      id: 'C-SPORTS-FITNESS',
+      name: '스포츠·피트니스',
       icon: Icons.sports_soccer_outlined,
       color: AppTheme.successColor,
     ),
     CategoryData(
-      id: 'food',
-      name: '식품·생필품',
+      id: 'C-FOOD-MEAT-EGG',
+      name: '축산·계란',
       icon: Icons.local_grocery_store_outlined,
       color: AppTheme.discountColor,
     ),
     CategoryData(
-      id: 'books',
-      name: '도서·문구',
-      icon: Icons.menu_book_outlined,
-      color: AppTheme.premiumColor,
-    ),
-    CategoryData(
-      id: 'kids',
-      name: '유아·완구',
-      icon: Icons.toys_outlined,
+      id: 'C-PET-DOG',
+      name: '강아지용품',
+      icon: Icons.pets_outlined,
       color: AppTheme.newColor,
     ),
     CategoryData(
@@ -160,11 +160,11 @@ class HomeCategoryGrid extends StatelessWidget {
 
   void _onCategoryTap(BuildContext context, CategoryData category) {
     if (category.id == 'more') {
-      // 전체 카테고리 검색 페이지로 이동
-      context.push('/category-search');
+      // bottom navigation의 카테고리 탭으로 이동
+      context.go('/category');
     } else {
-      // 해당 카테고리 상품 목록 페이지로 이동
-      context.push('/search?category=${category.id}');
+      // 선택한 카테고리 정보와 함께 카테고리 탭으로 이동
+      context.go('/category?selectedCategory=${category.id}');
     }
   }
 }

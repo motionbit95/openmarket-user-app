@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/product_provider.dart';
 
 class SearchFilterBar extends ConsumerStatefulWidget {
   const SearchFilterBar({super.key});
@@ -11,19 +12,20 @@ class SearchFilterBar extends ConsumerStatefulWidget {
 }
 
 class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
-  String _selectedSort = 'latest';
   
   final List<FilterOption> _sortOptions = [
     FilterOption(value: 'latest', label: '최신순'),
-    FilterOption(value: 'popular', label: '인기순'),
-    FilterOption(value: 'price_low', label: '낮은가격순'),
-    FilterOption(value: 'price_high', label: '높은가격순'),
+    FilterOption(value: 'popularity', label: '인기순'),
+    FilterOption(value: 'price_asc', label: '낮은가격순'),
+    FilterOption(value: 'price_desc', label: '높은가격순'),
     FilterOption(value: 'rating', label: '평점순'),
-    FilterOption(value: 'review', label: '리뷰많은순'),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final searchState = ref.watch(searchStateProvider);
+    final selectedSort = searchState.sortBy;
+    
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(
@@ -46,7 +48,7 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: _sortOptions.map((option) {
-                  final isSelected = _selectedSort == option.value;
+                  final isSelected = selectedSort == option.value;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
@@ -63,9 +65,6 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
                       selected: isSelected,
                       onSelected: (selected) {
                         if (selected) {
-                          setState(() {
-                            _selectedSort = option.value;
-                          });
                           _onSortChanged(option.value);
                         }
                       },
@@ -131,9 +130,7 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
   }
 
   void _onSortChanged(String sortValue) {
-    // TODO: Implement sort change logic
-    // ref.read(searchStateProvider.notifier).changeSort(sortValue);
-    print('Sort changed to: $sortValue');
+    ref.read(searchStateProvider.notifier).changeSort(sortValue);
   }
 
   void _showFilterBottomSheet() {
@@ -156,14 +153,14 @@ class FilterOption {
   });
 }
 
-class SearchFilterBottomSheet extends StatefulWidget {
+class SearchFilterBottomSheet extends ConsumerStatefulWidget {
   const SearchFilterBottomSheet({super.key});
 
   @override
-  State<SearchFilterBottomSheet> createState() => _SearchFilterBottomSheetState();
+  ConsumerState<SearchFilterBottomSheet> createState() => _SearchFilterBottomSheetState();
 }
 
-class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
+class _SearchFilterBottomSheetState extends ConsumerState<SearchFilterBottomSheet> {
   RangeValues _priceRange = const RangeValues(0, 1000000);
   String? _selectedBrand;
   double? _minRating;
@@ -173,6 +170,24 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
   final List<String> _brands = [
     '나이키', '아디다스', '삼성', 'LG', '애플', '소니', '무인양품', 'IKEA'
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // 현재 검색 상태에서 필터 값들을 가져와서 초기화
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final searchState = ref.read(searchStateProvider);
+      setState(() {
+        if (searchState.minPrice != null || searchState.maxPrice != null) {
+          _priceRange = RangeValues(
+            searchState.minPrice ?? 0,
+            searchState.maxPrice ?? 1000000,
+          );
+        }
+        _selectedBrand = searchState.currentBrand;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -458,13 +473,12 @@ class _SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
   }
 
   void _applyFilters() {
-    // TODO: Apply filters to search
-    print('Applying filters:');
-    print('Price range: ${_priceRange.start} - ${_priceRange.end}');
-    print('Brand: $_selectedBrand');
-    print('Min rating: $_minRating');
-    print('Free shipping: $_freeShippingOnly');
-    print('Discount only: $_discountOnly');
+    // TODO: 평점과 기타 옵션은 백엔드 API가 지원할 때 추가
+    ref.read(searchStateProvider.notifier).applyFilters(
+      brand: _selectedBrand,
+      minPrice: _priceRange.start,
+      maxPrice: _priceRange.end,
+    );
     
     Navigator.of(context).pop();
   }

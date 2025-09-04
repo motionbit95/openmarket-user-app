@@ -8,7 +8,12 @@ import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 
 class CategorySearchPage extends ConsumerStatefulWidget {
-  const CategorySearchPage({super.key});
+  final String? selectedCategory;
+  
+  const CategorySearchPage({
+    super.key,
+    this.selectedCategory,
+  });
 
   @override
   ConsumerState<CategorySearchPage> createState() => _CategorySearchPageState();
@@ -19,6 +24,17 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
   String? _selectedSubCategoryId;
   final ScrollController _mainScrollController = ScrollController();
   final ScrollController _subScrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // 홈에서 선택된 카테고리가 있으면 해당 카테고리를 미리 선택
+    if (widget.selectedCategory != null) {
+      // 선택된 카테고리에 맞는 메인 카테고리를 찾아서 설정
+      _selectedSubCategoryId = widget.selectedCategory;
+      // 필요시 메인 카테고리도 설정할 수 있음
+    }
+  }
 
   @override
   void dispose() {

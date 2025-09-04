@@ -168,7 +168,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       ],
       flexibleSpace: FlexibleSpaceBar(
         background: ProductImageGallery(
-          images: product.images ?? [product.mainImage].whereType<String>().toList(),
+          images: product.images?.map((img) => img.url).toList() ?? 
+                  [product.mainImage].whereType<String>().toList(),
           heroTag: 'product_${product.id}',
         ),
       ),

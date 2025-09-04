@@ -371,22 +371,35 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   String _getCategoryName(String categoryId) {
     switch (categoryId) {
-      case 'fashion':
-        return '패션·뷰티';
-      case 'electronics':
-        return '디지털·가전';
-      case 'home':
-        return '홈·리빙';
-      case 'sports':
-        return '스포츠·레저';
-      case 'food':
-        return '식품·생필품';
-      case 'books':
-        return '도서·문구';
-      case 'kids':
-        return '유아·완구';
+      // 실제 백엔드에 존재하는 카테고리들
+      case 'C-FASHION-SHOES':
+        return '신발';
+      case 'C-FASHION-CLOTHING-WOMEN':
+        return '여성의류';
+      case 'C-DIGITAL-PHONE':
+        return '휴대폰·태블릿';
+      case 'C-HOME-KITCHEN':
+        return '주방용품';
+      case 'C-BEAUTY-SKINCARE':
+        return '스킨케어';
+      case 'C-BEAUTY-COSMETIC':
+        return '화장품';
+      case 'C-SPORTS-FITNESS':
+        return '스포츠·피트니스';
+      case 'C-FOOD-MEAT-EGG':
+        return '축산·계란';
+      case 'C-PET-DOG':
+        return '강아지용품';
+      
       default:
-        return categoryId;
+        // 카테고리 코드를 읽기 쉬운 이름으로 변환
+        return categoryId
+            .replaceAll('C-', '')
+            .replaceAll('-', ' ')
+            .toLowerCase()
+            .split(' ')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
     }
   }
 }

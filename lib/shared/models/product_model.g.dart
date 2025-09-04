@@ -26,6 +26,23 @@ Map<String, dynamic> _$ProductPricesToJson(ProductPrices instance) =>
       'flexzonePrice': instance.flexzonePrice,
     };
 
+ProductImage _$ProductImageFromJson(Map<String, dynamic> json) => ProductImage(
+      id: json['id'] as String,
+      productId: json['productId'] as String,
+      url: json['url'] as String,
+      isMain: json['isMain'] as bool,
+      sortOrder: (json['sortOrder'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$ProductImageToJson(ProductImage instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'productId': instance.productId,
+      'url': instance.url,
+      'isMain': instance.isMain,
+      'sortOrder': instance.sortOrder,
+    };
+
 Product _$ProductFromJson(Map<String, dynamic> json) => Product(
       id: json['id'] as String,
       displayName: json['displayName'] as String,
@@ -37,8 +54,9 @@ Product _$ProductFromJson(Map<String, dynamic> json) => Product(
       prices: json['prices'] == null
           ? null
           : ProductPrices.fromJson(json['prices'] as Map<String, dynamic>),
-      images:
-          (json['images'] as List<dynamic>?)?.map((e) => e as String).toList(),
+      images: (json['images'] as List<dynamic>?)
+          ?.map((e) => ProductImage.fromJson(e as Map<String, dynamic>))
+          .toList(),
       averageRating: (json['averageRating'] as num?)?.toDouble() ?? 0.0,
       reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
       likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,

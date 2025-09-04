@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:intl/intl.dart';
 
 part 'product_model.g.dart';
 
@@ -25,6 +26,26 @@ class ProductPrices {
 }
 
 @JsonSerializable()
+class ProductImage {
+  final String id;
+  final String productId;
+  final String url;
+  final bool isMain;
+  final int sortOrder;
+
+  const ProductImage({
+    required this.id,
+    required this.productId,
+    required this.url,
+    required this.isMain,
+    required this.sortOrder,
+  });
+
+  factory ProductImage.fromJson(Map<String, dynamic> json) => _$ProductImageFromJson(json);
+  Map<String, dynamic> toJson() => _$ProductImageToJson(this);
+}
+
+@JsonSerializable()
 class Product {
   final String id;
   final String displayName;
@@ -34,7 +55,7 @@ class Product {
   final String? manufacturer;
   final String? keywords;
   final ProductPrices? prices;
-  final List<String>? images;
+  final List<ProductImage>? images;
   final double averageRating;
   final int reviewCount;
   final int likeCount;
@@ -94,9 +115,9 @@ class Product {
   
   bool get isInStock => saleStatus == 'ON_SALE';
   
-  String get formattedPrice => '${price.toStringAsFixed(0)}원';
+  String get formattedPrice => '${NumberFormat('#,###').format(price.toInt())}원';
   
-  String get formattedFinalPrice => '${finalPrice.toStringAsFixed(0)}원';
+  String get formattedFinalPrice => '${NumberFormat('#,###').format(finalPrice.toInt())}원';
   
   String? get formattedDiscountRate {
     if (prices?.discountRate != null) {
@@ -117,7 +138,9 @@ class Product {
   String get productName => displayName;
   String? get mainImage {
     if (images?.isNotEmpty == true) {
-      return images!.first;
+      // 메인 이미지 우선 반환
+      final mainImg = images!.firstWhere((img) => img.isMain, orElse: () => images!.first);
+      return mainImg.url;
     }
     // 더 안정적인 플레이스홀더 이미지 제공
     final firstChar = displayName.isNotEmpty ? displayName.substring(0, 1) : '?';
@@ -141,7 +164,7 @@ class Product {
     String? manufacturer,
     String? keywords,
     ProductPrices? prices,
-    List<String>? images,
+    List<ProductImage>? images,
     double? averageRating,
     int? reviewCount,
     int? likeCount,

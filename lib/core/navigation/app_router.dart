@@ -86,17 +86,27 @@ final GoRouter appRouter = GoRouter(
         ),
         GoRoute(
           path: AppRoutes.search,
-          pageBuilder: (context, state) => NoTransitionPage(
-            key: state.pageKey,
-            child: const SearchPage(),
-          ),
+          pageBuilder: (context, state) {
+            final query = state.uri.queryParameters['q'];
+            final category = state.uri.queryParameters['category'];
+            return NoTransitionPage(
+              key: state.pageKey,
+              child: SearchPage(
+                initialQuery: query,
+                category: category,
+              ),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.category,
-          pageBuilder: (context, state) => NoTransitionPage(
-            key: state.pageKey,
-            child: const CategoryPage(),
-          ),
+          pageBuilder: (context, state) {
+            final selectedCategory = state.uri.queryParameters['selectedCategory'];
+            return NoTransitionPage(
+              key: state.pageKey,
+              child: CategorySearchPage(selectedCategory: selectedCategory),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.notifications,
@@ -121,11 +131,6 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const CartPage(),
     ),
     
-    // Category search page (full screen)
-    GoRoute(
-      path: AppRoutes.categorySearch,
-      builder: (context, state) => const CategorySearchPage(),
-    ),
     
     // Detail pages (full screen)
     GoRoute(
@@ -158,19 +163,6 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final addressId = state.pathParameters['addressId']!;
         return AddressFormPage(addressId: addressId);
-      },
-    ),
-    
-    // Search with parameters
-    GoRoute(
-      path: '/search',
-      builder: (context, state) {
-        final query = state.uri.queryParameters['q'];
-        final category = state.uri.queryParameters['category'];
-        return SearchPage(
-          initialQuery: query,
-          category: category,
-        );
       },
     ),
   ],
