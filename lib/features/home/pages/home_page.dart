@@ -122,68 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addTestProduct(),
-        icon: const Icon(Icons.add_shopping_cart),
-        label: const Text('테스트 상품 추가'),
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-      ),
     );
-  }
-  
-  void _addTestProduct() async {
-    // 테스트용 샘플 상품 생성
-    final testProduct = Product(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      displayName: '테스트 상품 ${DateTime.now().millisecond}',
-      description: '이것은 장바구니 기능을 테스트하기 위한 샘플 상품입니다.',
-      categoryCode: 'TEST',
-      brand: '테스트 브랜드',
-      prices: ProductPrices(
-        id: 'test_price_${DateTime.now().millisecond}',
-        productId: DateTime.now().millisecondsSinceEpoch.toString(),
-        originalPrice: 29900,
-        salePrice: 24900,
-        discountRate: 17,
-        flexzonePrice: 22900,
-      ),
-      tags: ['테스트', '장바구니', '샘플'],
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
-      saleStatus: 'ON_SALE',
-      displayStatus: 'DISPLAYED',
-    );
-    
-    try {
-      await ref.read(cartProvider.notifier).addToCart(
-        product: testProduct,
-        quantity: 1,
-      );
-      
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('테스트 상품이 장바구니에 추가되었습니다!'),
-            backgroundColor: AppTheme.primaryColor,
-            action: SnackBarAction(
-              label: '장바구니 보기',
-              textColor: Colors.white,
-              onPressed: () => context.push('/cart'),
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('장바구니 추가에 실패했습니다: $e'),
-            backgroundColor: AppTheme.errorColor,
-          ),
-        );
-      }
-    }
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
@@ -456,7 +395,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '💡 AI 추천 검색어: "맨투맨", "향수", "가방"',
+                      '💡 원하는 상품을 검색해보세요',
                       style: AppTheme.bodySmall.copyWith(
                         color: AppTheme.textLight,
                         fontSize: 11,

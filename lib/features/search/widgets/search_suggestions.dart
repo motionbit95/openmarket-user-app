@@ -149,10 +149,9 @@ class SearchSuggestions extends ConsumerWidget {
                   children: [
                     Text(
                       '${index + 1}',
-                      style: TextStyle(
+                      style: AppTheme.bodySmall.copyWith(
                         color: Theme.of(context).primaryColor,
                         fontWeight: FontWeight.bold,
-                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -215,9 +214,8 @@ class SearchSuggestions extends ConsumerWidget {
               },
               child: Text(
                 '전체 삭제',
-                style: TextStyle(
+                style: AppTheme.bodySmall.copyWith(
                   color: AppTheme.textSecondary,
-                  fontSize: 12,
                 ),
               ),
             ),
@@ -310,9 +308,8 @@ class SearchSuggestions extends ConsumerWidget {
                 ),
                 child: Text(
                   keyword,
-                  style: TextStyle(
+                  style: AppTheme.bodySmall.copyWith(
                     color: AppTheme.accentColor,
-                    fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

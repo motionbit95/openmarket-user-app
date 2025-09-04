@@ -25,7 +25,7 @@ class ProfilePage extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.settings),
               onPressed: () {
-                // Navigate to settings
+                context.push('/profile/settings');
               },
             ),
         ],
@@ -34,8 +34,8 @@ class ProfilePage extends ConsumerWidget {
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
               padding: const EdgeInsets.all(AppConstants.defaultPadding),
-              child: isLoggedIn 
-                  ? _buildLoggedInView(context, ref, currentUser) 
+              child: isLoggedIn
+                  ? _buildLoggedInView(context, ref, currentUser)
                   : _buildLoggedOutView(context),
             ),
     );
@@ -47,7 +47,7 @@ class ProfilePage extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: 80),
-          
+
           // Profile Icon with clean design
           Container(
             width: 100,
@@ -63,7 +63,7 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 32),
-          
+
           // Login Message
           Text(
             '로그인이 필요합니다',
@@ -73,15 +73,17 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          
+
           Text(
             '다양한 혜택과 서비스를 이용해보세요',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.6),
             ),
           ),
           const SizedBox(height: 48),
-          
+
           // Login Button
           SizedBox(
             width: double.infinity,
@@ -91,7 +93,7 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          
+
           // Sign Up Button
           SizedBox(
             width: double.infinity,
@@ -101,7 +103,7 @@ class ProfilePage extends ConsumerWidget {
               child: const Text('회원가입'),
             ),
           ),
-          
+
           const SizedBox(height: 120),
         ],
       ),
@@ -123,38 +125,33 @@ class ProfilePage extends ConsumerWidget {
               CircleAvatar(
                 radius: 30,
                 backgroundColor: Theme.of(context).primaryColor,
-                child: const Icon(
-                  Icons.person,
-                  color: Colors.white,
-                  size: 30,
-                ),
+                child: const Icon(Icons.person, color: Colors.white, size: 30),
               ),
               const SizedBox(width: AppConstants.defaultPadding),
-              
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       '${currentUser?.user_name ?? '사용자'}님',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       currentUser?.email ?? '',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                     ),
                   ],
                 ),
               ),
-              
+
               IconButton(
                 onPressed: () {
-                  // Edit profile
+                  context.push('/profile/edit');
                 },
                 icon: const Icon(Icons.edit),
               ),
@@ -162,73 +159,93 @@ class ProfilePage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppConstants.largePadding),
-        
+
         // Menu Items
         _buildMenuSection('쇼핑', [
           _buildMenuItem(
             icon: Icons.shopping_bag_outlined,
             title: '주문내역',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '주문내역');
+            },
           ),
           _buildMenuItem(
             icon: Icons.favorite_outline,
             title: '찜한 상품',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '찜한 상품');
+            },
           ),
           _buildMenuItem(
             icon: Icons.history,
             title: '최근 본 상품',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '최근 본 상품');
+            },
           ),
           _buildMenuItem(
             icon: Icons.local_offer_outlined,
             title: '쿠폰함',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '쿠폰함');
+            },
           ),
         ]),
-        
+
         const SizedBox(height: AppConstants.largePadding),
-        
+
         _buildMenuSection('고객센터', [
           _buildMenuItem(
             icon: Icons.help_outline,
             title: '자주 묻는 질문',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '자주 묻는 질문');
+            },
           ),
           _buildMenuItem(
             icon: Icons.contact_support_outlined,
             title: '문의하기',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '문의하기');
+            },
           ),
           _buildMenuItem(
             icon: Icons.announcement_outlined,
             title: '공지사항',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '공지사항');
+            },
           ),
         ]),
-        
+
         const SizedBox(height: AppConstants.largePadding),
-        
+
         _buildMenuSection('설정', [
           _buildMenuItem(
             icon: Icons.person_outline,
             title: '개인정보 수정',
-            onTap: () {},
+            onTap: () {
+              context.push('/profile/edit');
+            },
           ),
           _buildMenuItem(
             icon: Icons.notifications_outlined,
             title: '알림 설정',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '알림 설정');
+            },
           ),
           _buildMenuItem(
             icon: Icons.security,
             title: '보안 설정',
-            onTap: () {},
+            onTap: () {
+              _showFeatureComingSoon(context, '보안 설정');
+            },
           ),
         ]),
-        
+
         const SizedBox(height: AppConstants.largePadding),
-        
+
         // Logout Button
         SizedBox(
           width: double.infinity,
@@ -237,16 +254,12 @@ class ProfilePage extends ConsumerWidget {
               _showLogoutDialog(context, ref);
             },
             type: ButtonType.outlined,
-            child: Text(
-              '로그아웃',
-              style: TextStyle(color: Colors.grey[700]),
-            ),
+            child: Text('로그아웃', style: TextStyle(color: Colors.grey[700])),
           ),
         ),
       ],
     );
   }
-
 
   Widget _buildMenuSection(String title, List<Widget> items) {
     return Container(
@@ -262,10 +275,7 @@ class ProfilePage extends ConsumerWidget {
             padding: const EdgeInsets.all(AppConstants.defaultPadding),
             child: Text(
               title,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
           const Divider(height: 1),
@@ -289,17 +299,13 @@ class ProfilePage extends ConsumerWidget {
           children: [
             Icon(icon, size: 24, color: Colors.grey[600]),
             const SizedBox(width: AppConstants.defaultPadding),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(fontSize: 16),
-              ),
-            ),
-            trailing ?? Icon(
-              Icons.arrow_forward_ios,
-              size: 16,
-              color: Colors.grey[400],
-            ),
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+            trailing ??
+                Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                  color: Colors.grey[400],
+                ),
           ],
         ),
       ),
@@ -322,9 +328,9 @@ class ProfilePage extends ConsumerWidget {
               Navigator.of(context).pop();
               await ref.read(authProvider.notifier).logout();
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('로그아웃되었습니다')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('로그아웃되었습니다')));
               }
             },
             child: Text(
@@ -333,6 +339,29 @@ class ProfilePage extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showFeatureComingSoon(BuildContext context, String featureName) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(Icons.construction, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '$featureName 기능은 곧 출시 예정입니다!',
+                style: TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.orange[700],
+        duration: const Duration(seconds: 3),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }

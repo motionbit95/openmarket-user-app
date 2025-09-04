@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/models/product_model.dart';
-import '../../../shared/models/category_model.dart';
 
 class ProductInfoSection extends StatelessWidget {
   final Product product;
@@ -47,28 +46,8 @@ class ProductInfoSection extends StatelessWidget {
           
           const SizedBox(height: 20),
           
-          // 배송 정보
-          _buildShippingInfo(context),
-          
-          const SizedBox(height: 20),
-          
-          // 수량 선택
-          _buildQuantitySelector(context),
-          
-          const SizedBox(height: 20),
-          
-          // 배송 상세 정보
-          _buildShippingDetails(context),
-          
-          const SizedBox(height: 20),
-          
-          // 상품 옵션 (재고, 판매자 등)
-          _buildProductOptions(context),
-          
-          const SizedBox(height: 20),
-          
-          // 상품고지사항
-          _buildProductNotices(context),
+          // 판매자 정보 (seller 기준)
+          _buildSellerInfo(context),
         ],
       ),
     );
@@ -267,7 +246,7 @@ class ProductInfoSection extends StatelessWidget {
     );
   }
 
-  Widget _buildShippingInfo(BuildContext context) {
+  Widget _buildSellerInfo(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -277,7 +256,7 @@ class ProductInfoSection extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            Icons.local_shipping_outlined,
+            Icons.store_outlined,
             size: 20,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -287,291 +266,24 @@ class ProductInfoSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  product.freeShipping == true ? '무료 배송' : '배송비 별도',
+                  '판매자',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  product.sellerName ?? '판매자 정보 없음',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  product.freeShipping == true 
-                      ? '무료배송 상품입니다' 
-                      : '배송비는 결제 시 확인됩니다',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
               ],
             ),
           ),
-          if (product.freeShipping == true)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppTheme.successColor,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Text(
-                'FREE',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
         ],
       ),
-    );
-  }
-
-  Widget _buildShippingDetails(BuildContext context) {
-    // API에서 받은 배송 정보를 표시 (하드코딩된 예시)
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.local_shipping_rounded,
-                size: 18,
-                color: Theme.of(context).primaryColor,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '배송 정보',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _buildShippingDetailRow(context, '배송 방법', '택배'),
-          _buildShippingDetailRow(context, '배송비', '조건부 무료 (32,506원 이상)'),
-          _buildShippingDetailRow(context, '배송 시간', '당일발송'),
-          _buildShippingDetailRow(context, '출발지', '부산시 마포구'),
-          _buildShippingDetailRow(context, '도서산간', '배송 가능'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildShippingDetailRow(BuildContext context, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 70,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProductNotices(BuildContext context) {
-    // API에서 받은 상품고지사항을 표시 (하드코딩된 예시)
-    final notices = [
-      {'name': '제조사', 'value': '삼성전자'},
-      {'name': '제조국', 'value': '대한민국'},
-      {'name': '품목신고번호', 'value': 'B123456789'},
-      {'name': 'A/S 책임자', 'value': '고객센터 1588-1234'},
-      {'name': '교환/반품', 'value': '상품 수령 후 7일 이내'},
-    ];
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                size: 18,
-                color: Theme.of(context).primaryColor,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '상품고지사항',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...notices.map((notice) => 
-            _buildNoticeRow(context, notice['name']!, notice['value']!)
-          ).toList(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNoticeRow(BuildContext context, String name, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 90,
-            child: Text(
-              name,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuantitySelector(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          '수량',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        const Spacer(),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                onPressed: quantity > 1 ? () => onQuantityChanged(quantity - 1) : null,
-                icon: const Icon(Icons.remove),
-                iconSize: 20,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              ),
-              Container(
-                width: 60,
-                alignment: Alignment.center,
-                child: Text(
-                  quantity.toString(),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: quantity < product.stock ? () => onQuantityChanged(quantity + 1) : null,
-                icon: const Icon(Icons.add),
-                iconSize: 20,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProductOptions(BuildContext context) {
-    return Column(
-      children: [
-        _buildOptionRow(
-          context,
-          '재고',
-          product.stock > 0 ? '${product.stock}개 남음' : '품절',
-          product.stock > 0 ? AppTheme.successColor : AppTheme.saleColor,
-        ),
-        
-        const SizedBox(height: 8),
-        
-        if (product.sellerName != null)
-          _buildOptionRow(
-            context,
-            '판매자',
-            product.sellerName!,
-            AppTheme.textSecondary,
-          ),
-        
-        const SizedBox(height: 8),
-        
-        _buildOptionRow(
-          context,
-          '카테고리',
-          CategoryData.getCategoryName(product.categoryCode ?? ''),
-          AppTheme.textSecondary,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildOptionRow(BuildContext context, String label, String value, Color valueColor) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppTheme.textSecondary,
-          ),
-        ),
-        Text(
-          value,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: valueColor,
-          ),
-        ),
-      ],
     );
   }
 }

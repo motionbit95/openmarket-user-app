@@ -35,6 +35,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   bool _isWished = false;
   int _quantity = 1;
   Map<String, String> _selectedOptions = {};
+  bool _isShippingExpanded = false;
+  bool _isNoticesExpanded = false;
 
   @override
   void initState() {
@@ -85,6 +87,16 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                 
                 // 상품 상세 설명
                 _buildProductDescription(context, product),
+                
+                const SizedBox(height: 24),
+                
+                // 배송정보 (Expand)
+                _buildShippingInfoExpand(context, product),
+                
+                const SizedBox(height: 16),
+                
+                // 상품 고지사항 (Expand)
+                _buildProductNoticesExpand(context, product),
                 
                 const SizedBox(height: 24),
                 
@@ -589,6 +601,220 @@ ${product.description ?? ''}
           _quantity = quantity;
         });
       },
+    );
+  }
+
+  Widget _buildShippingInfoExpand(BuildContext context, Product product) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () {
+              setState(() {
+                _isShippingExpanded = !_isShippingExpanded;
+              });
+            },
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.local_shipping_outlined,
+                    size: 20,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '배송정보',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  AnimatedRotation(
+                    turns: _isShippingExpanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedCrossFade(
+            firstChild: Container(),
+            secondChild: Container(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                children: [
+                  const Divider(height: 1),
+                  const SizedBox(height: 16),
+                  _buildShippingDetailRow(context, '배송 방법', '택배'),
+                  _buildShippingDetailRow(context, '배송비', product.freeShipping == true ? '무료' : '조건부 무료 (32,506원 이상)'),
+                  _buildShippingDetailRow(context, '배송 시간', '당일발송'),
+                  _buildShippingDetailRow(context, '출발지', '서울시 강남구'),
+                  _buildShippingDetailRow(context, '도서산간', '배송 가능'),
+                ],
+              ),
+            ),
+            crossFadeState: _isShippingExpanded 
+                ? CrossFadeState.showSecond 
+                : CrossFadeState.showFirst,
+            duration: const Duration(milliseconds: 300),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductNoticesExpand(BuildContext context, Product product) {
+    final notices = [
+      {'name': '제조사', 'value': product.manufacturer ?? '정보 없음'},
+      {'name': '제조국', 'value': '대한민국'},
+      {'name': '품목신고번호', 'value': 'B123456789'},
+      {'name': 'A/S 책임자', 'value': '고객센터 1588-1234'},
+      {'name': '교환/반품', 'value': '상품 수령 후 7일 이내'},
+    ];
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+        ),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () {
+              setState(() {
+                _isNoticesExpanded = !_isNoticesExpanded;
+              });
+            },
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '상품 고지사항',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  AnimatedRotation(
+                    turns: _isNoticesExpanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedCrossFade(
+            firstChild: Container(),
+            secondChild: Container(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                children: [
+                  const Divider(height: 1),
+                  const SizedBox(height: 16),
+                  ...notices.map((notice) => 
+                    _buildNoticeRow(context, notice['name']!, notice['value']!)
+                  ).toList(),
+                ],
+              ),
+            ),
+            crossFadeState: _isNoticesExpanded 
+                ? CrossFadeState.showSecond 
+                : CrossFadeState.showFirst,
+            duration: const Duration(milliseconds: 300),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShippingDetailRow(BuildContext context, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 70,
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNoticeRow(BuildContext context, String name, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 90,
+            child: Text(
+              name,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

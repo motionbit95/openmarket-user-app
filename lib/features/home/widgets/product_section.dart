@@ -288,24 +288,14 @@ class ProductSection extends StatelessWidget {
     // 2열 그리드로 변경 - 6개까지만 표시 (3행 x 2열)
     final gridProducts = displayProducts.take(6).toList();
 
-    return Container(
+    return ProductGrid(
+      products: gridProducts,
+      crossAxisCount: 2,
       padding: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.75,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 16,
-        ),
-        itemCount: gridProducts.length,
-        itemBuilder: (context, index) {
-          return GridProductCard(
-            product: gridProducts[index],
-          );
-        },
-      ),
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 16,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
     );
   }
 }

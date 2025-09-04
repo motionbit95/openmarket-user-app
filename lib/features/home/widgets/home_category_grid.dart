@@ -143,10 +143,9 @@ class HomeCategoryGrid extends StatelessWidget {
           Flexible(
             child: Text(
               category.name,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              style: AppTheme.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 11,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,
@@ -160,11 +159,11 @@ class HomeCategoryGrid extends StatelessWidget {
 
   void _onCategoryTap(BuildContext context, CategoryData category) {
     if (category.id == 'more') {
-      // bottom navigation의 카테고리 탭으로 이동
-      context.go('/category');
+      // 전체 카테고리 검색 페이지로 이동
+      context.push('/search');
     } else {
-      // 선택한 카테고리 정보와 함께 카테고리 탭으로 이동
-      context.go('/category?selectedCategory=${category.id}');
+      // 선택한 카테고리로 검색 페이지 이동
+      context.push('/search?category=${category.id}');
     }
   }
 }

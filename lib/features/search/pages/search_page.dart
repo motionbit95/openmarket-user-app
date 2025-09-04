@@ -141,33 +141,29 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             
             const SizedBox(height: 16),
             
-            // 상품 그리드
-            GridView.builder(
+            // 상품 그리드 - 반응형
+            ProductGrid(
+              products: products,
+              crossAxisCount: 2,
+              padding: EdgeInsets.zero,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 16,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.75,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 16,
-              ),
-              itemCount: products.length + (isLoading ? 2 : 0),
-              itemBuilder: (context, index) {
-                if (index >= products.length) {
-                  return _buildLoadingCard();
-                }
-                
-                return GridProductCard(
-                  product: products[index],
-                );
-              },
             ),
             
-            // 로딩 인디케이터 (더 로드할 때)
+            // 로딩 카드들 (더 로드할 때)
             if (isLoading && products.isNotEmpty)
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: Center(child: CircularProgressIndicator()),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 200,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 16,
+                ),
+                itemCount: 2,
+                itemBuilder: (context, index) => _buildLoadingCard(),
               ),
           ],
         ),
@@ -203,10 +199,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
           child: Text(
             '$resultCount개',
-            style: TextStyle(
+            style: AppTheme.titleMedium.copyWith(
               color: Theme.of(context).primaryColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
             ),
           ),
         ),

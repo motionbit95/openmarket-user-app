@@ -153,7 +153,7 @@ class Product {
   String get category => categoryCode;
   double get rating => averageRating;
   int get stock => 100; // 기본 재고로 설정 (실제로는 백엔드에서 제공해야 함)
-  String? get sellerName => brand; // 브랜드를 판매자명으로 사용
+  String? get sellerName => brand; // 판매자는 brand가 아닌 seller 필드 기준
   
   Product copyWith({
     String? id,
