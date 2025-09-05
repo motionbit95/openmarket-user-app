@@ -1,39 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/models/address_model.dart';
+import '../../../shared/services/address_service.dart';
+import '../../../shared/providers/auth_provider.dart';
 
-class AddressListPage extends StatefulWidget {
+class AddressListPage extends ConsumerStatefulWidget {
   const AddressListPage({super.key});
 
   @override
-  State<AddressListPage> createState() => _AddressListPageState();
+  ConsumerState<AddressListPage> createState() => _AddressListPageState();
 }
 
-class _AddressListPageState extends State<AddressListPage> {
+class _AddressListPageState extends ConsumerState<AddressListPage> {
   bool _isLoading = false;
+  List<Address> _addresses = [];
+  String? _error;
+  final AddressService _addressService = AddressService();
 
-  // Mock data for addresses
-  final List<Map<String, dynamic>> _addresses = [
-    {
-      'id': '1',
-      'name': '홍길동',
-      'phone': '010-1234-5678',
-      'address': '서울시 강남구 테헤란로 123',
-      'detailAddress': '456호',
-      'zipCode': '12345',
-      'isDefault': true,
-    },
-    {
-      'id': '2',
-      'name': '김철수',
-      'phone': '010-9876-5432',
-      'address': '부산시 해운대구 해운대해변로 789',
-      'detailAddress': '101동 202호',
-      'zipCode': '54321',
-      'isDefault': false,
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadAddresses();
+  }
+
+  Future<void> _loadAddresses() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) {
+      setState(() {
+        _error = '로그인이 필요합니다.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final addresses = await _addressService.fetchUserAddresses(user.id);
+      setState(() {
+        _addresses = addresses;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +78,54 @@ class _AddressListPageState extends State<AddressListPage> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _addresses.isEmpty
-              ? _buildEmptyState()
-              : _buildAddressList(),
+      body: _error != null
+          ? _buildErrorState()
+          : _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _addresses.isEmpty
+                  ? _buildEmptyState()
+                  : _buildAddressList(),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 80,
+            color: Colors.grey[400],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            '오류가 발생했습니다',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Colors.grey[600],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _error ?? '',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Colors.grey[500],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _loadAddresses,
+            icon: const Icon(Icons.refresh),
+            label: const Text('다시 시도'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -111,9 +173,7 @@ class _AddressListPageState extends State<AddressListPage> {
 
   Widget _buildAddressList() {
     return RefreshIndicator(
-      onRefresh: () async {
-        await Future.delayed(const Duration(milliseconds: 500));
-      },
+      onRefresh: _loadAddresses,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: _addresses.length,
@@ -125,7 +185,7 @@ class _AddressListPageState extends State<AddressListPage> {
     );
   }
 
-  Widget _buildAddressCard(Map<String, dynamic> address) {
+  Widget _buildAddressCard(Address address) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -142,12 +202,12 @@ class _AddressListPageState extends State<AddressListPage> {
                       Row(
                         children: [
                           Text(
-                            address['name'],
+                            address.recipient,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          if (address['isDefault']) ...[
+                          if (address.isDefault) ...[
                             const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -169,7 +229,7 @@ class _AddressListPageState extends State<AddressListPage> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        address['phone'],
+                        address.phone,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.grey[600],
                         ),
@@ -181,7 +241,7 @@ class _AddressListPageState extends State<AddressListPage> {
                   onSelected: (value) {
                     switch (value) {
                       case 'edit':
-                        context.push('/profile/addresses/edit/${address['id']}').then((result) {
+                        context.push('/profile/addresses/edit/${address.id}').then((result) {
                           if (result == true) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -211,7 +271,7 @@ class _AddressListPageState extends State<AddressListPage> {
                         ],
                       ),
                     ),
-                    if (!address['isDefault'])
+                    if (!address.isDefault)
                       const PopupMenuItem(
                         value: 'default',
                         child: Row(
@@ -248,7 +308,7 @@ class _AddressListPageState extends State<AddressListPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '(${address['zipCode']}) ${address['address']} ${address['detailAddress']}',
+                    address.fullAddress,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -260,45 +320,76 @@ class _AddressListPageState extends State<AddressListPage> {
     );
   }
 
-  void _setDefaultAddress(Map<String, dynamic> address) {
-    setState(() {
-      for (var addr in _addresses) {
-        addr['isDefault'] = false;
-      }
-      address['isDefault'] = true;
-    });
+  void _setDefaultAddress(Address address) async {
+    if (address.id == null) return;
     
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('기본 배송지가 설정되었습니다.'),
-        backgroundColor: Colors.green,
-      ),
-    );
+    try {
+      setState(() => _isLoading = true);
+      await _addressService.setDefaultAddress(address.id!);
+      await _loadAddresses(); // Reload to get updated data
+      
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('기본 배송지가 설정되었습니다.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('기본 배송지 설정에 실패했습니다: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
-  void _deleteAddress(Map<String, dynamic> address) {
+  void _deleteAddress(Address address) {
+    if (address.id == null) return;
+    
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('배송지 삭제'),
-        content: Text('${address['name']} 님의 배송지를 삭제하시겠습니까?'),
+        content: Text('${address.recipient} 님의 배송지를 삭제하시겠습니까?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('취소'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.of(context).pop();
-              setState(() {
-                _addresses.remove(address);
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('배송지가 삭제되었습니다.'),
-                  backgroundColor: Colors.green,
-                ),
-              );
+              
+              try {
+                setState(() => _isLoading = true);
+                await _addressService.deleteAddress(address.id!);
+                await _loadAddresses(); // Reload to get updated data
+                
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('배송지가 삭제되었습니다.'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              } catch (e) {
+                setState(() => _isLoading = false);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('배송지 삭제에 실패했습니다: $e'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              }
             },
             child: const Text('삭제', style: TextStyle(color: Colors.red)),
           ),

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 import '../constants/api_constants.dart';
+import '../services/token_manager.dart';
 
 class ApiClient {
   late final Dio _dio;
@@ -135,21 +136,46 @@ class ApiClient {
 
 class AuthInterceptor extends Interceptor {
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     // Add auth token if available
-    // TODO: Get token from storage
-    // final token = TokenStorage.getToken();
-    // if (token != null) {
-    //   options.headers['Authorization'] = 'Bearer $token';
-    // }
+    final token = await TokenManager.instance.getValidToken();
+    if (token != null) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
     super.onRequest(options, handler);
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
-      // Handle unauthorized - redirect to login
-      // TODO: Implement logout logic
+      // Try to refresh the token
+      final newToken = await TokenManager.instance.refreshToken();
+      
+      if (newToken != null) {
+        // Retry the original request with the new token
+        final originalRequest = err.requestOptions;
+        originalRequest.headers['Authorization'] = 'Bearer $newToken';
+        
+        try {
+          final dio = Dio(); // Create a new Dio instance to avoid interceptor loop
+          final response = await dio.request(
+            originalRequest.path,
+            options: Options(
+              method: originalRequest.method,
+              headers: originalRequest.headers,
+            ),
+            data: originalRequest.data,
+            queryParameters: originalRequest.queryParameters,
+          );
+          handler.resolve(response);
+          return;
+        } catch (e) {
+          // If retry fails, continue with the original error
+        }
+      } else {
+        // Token refresh failed, clear token and logout
+        await TokenManager.instance.clearToken();
+      }
     }
     super.onError(err, handler);
   }

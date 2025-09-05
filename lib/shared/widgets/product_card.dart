@@ -25,58 +25,114 @@ class ProductCard extends StatefulWidget {
   State<ProductCard> createState() => _ProductCardState();
 }
 
-class _ProductCardState extends State<ProductCard> {
+class _ProductCardState extends State<ProductCard>
+    with TickerProviderStateMixin {
   bool _isWishlisted = false;
+  late AnimationController _pressAnimationController;
+  late AnimationController _wishlistAnimationController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _wishlistScaleAnimation;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap ?? () => _navigateToProductDetail(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildProductImage(context),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildProductName(context),
-                  const SizedBox(height: 2),
-                  if (widget.showRating && widget.product.reviewCount > 0)
-                    _buildRating(context),
-                  const Spacer(),
-                  _buildPriceSection(context),
-                  if (_buildSellerInfo(context) is! SizedBox) ...[
-                    const SizedBox(height: 2),
-                    _buildSellerInfo(context),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
+  void initState() {
+    super.initState();
+    _pressAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 100),
+      vsync: this,
+    );
+    _wishlistAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+      CurvedAnimation(
+        parent: _pressAnimationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _wishlistScaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(
+        parent: _wishlistAnimationController,
+        curve: Curves.elasticOut,
       ),
     );
   }
 
-  Widget _buildProductImage(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.0, // 정방형 비율
-      child: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceVariant,
-              borderRadius: BorderRadius.circular(8),
+  @override
+  void dispose() {
+    _pressAnimationController.dispose();
+    _wishlistAnimationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _scaleAnimation,
+      builder: (context, child) {
+        return Transform.scale(
+          scale: _scaleAnimation.value,
+          child: Semantics(
+            label:
+                '${widget.product.productName} 상품, 가격 ${widget.product.formattedFinalPrice}${widget.product.hasDiscount ? ', 할인가' : ''}',
+            button: true,
+            child: GestureDetector(
+              onTapDown: (_) => _onTapDown(),
+              onTapUp: (_) => _onTapUp(),
+              onTapCancel: () => _onTapUp(),
+              // 상품카드 전체에서 찜버튼 제외하고만 상세로 이동
+              onTap: (widget.showWishlist)
+                  ? (null)
+                  : (widget.onTap ?? () => _navigateToProductDetail(context)),
+              behavior: HitTestBehavior.opaque,
+              child: _CardTapBlocker(
+                onTap: widget.onTap ?? () => _navigateToProductDetail(context),
+                child: child!,
+              ),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: widget.product.mainImage != null
-                  ? Image.network(
+          ),
+        );
+      },
+      child: _buildCardContent(),
+    );
+  }
+
+  void _onTapDown() {
+    _pressAnimationController.forward();
+  }
+
+  void _onTapUp() {
+    _pressAnimationController.reverse();
+  }
+
+  Widget _buildCardContent() {
+    // 이미지와 텍스트 영역을 1:1로 구성
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 이미지와 찜버튼만 따로 GestureDetector로 감싸지 않음
+        AspectRatio(aspectRatio: 1.0, child: _buildProductImage(context)),
+        _buildTextSection(context),
+      ],
+    );
+  }
+
+  Widget _buildProductImage(BuildContext context) {
+    return Stack(
+      children: [
+        // 이미지 영역을 4모서리 둥글게 1:1 비율로 수정
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceVariant,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: widget.product.mainImage != null
+                ? Hero(
+                    tag: 'product-image-${widget.product.id}',
+                    child: Image.network(
                       widget.product.mainImage!,
                       fit: BoxFit.cover,
                       loadingBuilder: (context, child, loadingProgress) {
@@ -84,46 +140,82 @@ class _ProductCardState extends State<ProductCard> {
                         return Container(
                           color: AppTheme.surfaceVariant,
                           child: Center(
-                            child: CircularProgressIndicator(
-                              value: loadingProgress.expectedTotalBytes != null
-                                  ? loadingProgress.cumulativeBytesLoaded /
-                                      loadingProgress.expectedTotalBytes!
-                                  : null,
-                              strokeWidth: 2,
-                              color: AppTheme.primaryColor,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 32,
+                                  height: 32,
+                                  child: CircularProgressIndicator(
+                                    value:
+                                        loadingProgress.expectedTotalBytes !=
+                                            null
+                                        ? loadingProgress
+                                                  .cumulativeBytesLoaded /
+                                              loadingProgress
+                                                  .expectedTotalBytes!
+                                        : null,
+                                    strokeWidth: 3,
+                                    color: AppTheme.primaryColor,
+                                    backgroundColor: AppTheme.primaryColor
+                                        .withValues(alpha: 0.2),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '로딩중...',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         );
                       },
                       errorBuilder: (context, error, stackTrace) =>
                           _buildImagePlaceholder(context),
-                    )
-                  : _buildImagePlaceholder(context),
-            ),
+                    ),
+                  )
+                : _buildImagePlaceholder(context),
           ),
-          _buildBadges(context),
-          if (widget.showWishlist)
-            _buildWishlistButton(context),
-          if (!widget.product.isInStock)
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(8),
+        ),
+        _buildBadges(context),
+        if (widget.showWishlist) _buildWishlistButton(context),
+        if (!widget.product.isInStock)
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.7),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
               ),
-              child: const Center(
-                child: Text(
+            ),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
                   '품절',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -141,7 +233,9 @@ class _ProductCardState extends State<ProductCard> {
             ),
             const SizedBox(height: 4),
             Text(
-              widget.product.displayName.isNotEmpty ? widget.product.displayName.substring(0, 1) : '?',
+              widget.product.displayName.isNotEmpty
+                  ? widget.product.displayName.substring(0, 1)
+                  : '?',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -156,70 +250,135 @@ class _ProductCardState extends State<ProductCard> {
 
   Widget _buildBadges(BuildContext context) {
     return Positioned(
-      top: 8,
-      left: 8,
+      top: 12,
+      left: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.product.isNewProduct == true)
-            _buildBadge(
-              context,
-              'NEW',
-              AppTheme.newColor,
-              Colors.white,
-            ),
-          if (widget.product.isFeatured == true)
-            _buildBadge(
-              context,
-              'HOT',
-              AppTheme.accentColor,
-              Colors.black,
-            ),
-        ].map((widget) => 
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: widget,
-          )
-        ).toList(),
+        children:
+            [
+                  if (widget.product.isNewProduct == true)
+                    TweenAnimationBuilder<double>(
+                      duration: const Duration(milliseconds: 500),
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      builder: (context, value, child) {
+                        return Transform.scale(
+                          scale: value,
+                          child: Opacity(
+                            opacity: value,
+                            child: _buildBadge(
+                              context,
+                              'NEW',
+                              AppTheme.newColor,
+                              Colors.white,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  if (widget.product.isFeatured == true)
+                    TweenAnimationBuilder<double>(
+                      duration: const Duration(milliseconds: 700),
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      builder: (context, value, child) {
+                        return Transform.scale(
+                          scale: value,
+                          child: Opacity(
+                            opacity: value,
+                            child: _buildBadge(
+                              context,
+                              'HOT',
+                              AppTheme.accentColor,
+                              Colors.black,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ]
+                .map(
+                  (widget) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: widget,
+                  ),
+                )
+                .toList(),
       ),
     );
   }
 
   Widget _buildWishlistButton(BuildContext context) {
+    // 찜버튼만 따로 GestureDetector로 감싸서 이벤트 분리
     return Positioned(
-      top: 8,
-      right: 8,
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _isWishlisted = !_isWishlisted;
-          });
-          // TODO: 찜 목록 API 연동
+      top: 12,
+      right: 12,
+      child: AnimatedBuilder(
+        animation: _wishlistScaleAnimation,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: _wishlistScaleAnimation.value,
+            child: child,
+          );
         },
-        child: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
+        child: Semantics(
+          label: _isWishlisted ? '찜 목록에서 제거' : '찜 목록에 추가',
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () {
+              setState(() {
+                _isWishlisted = !_isWishlisted;
+              });
+              _wishlistAnimationController.forward().then((_) {
+                _wishlistAnimationController.reverse();
+              });
+              // TODO: 찜 목록 API 연동
+              _showWishlistFeedback();
+            },
+            onTapDown: (details) {}, // 이벤트 분리용
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Icon(
-            _isWishlisted ? Icons.favorite : Icons.favorite_border,
-            size: 18,
-            color: _isWishlisted ? Colors.red : Colors.grey[600],
+              child: Icon(
+                _isWishlisted ? Icons.favorite : Icons.favorite_border,
+                size: 20,
+                color: _isWishlisted ? Colors.red[600] : Colors.grey[500],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBadge(BuildContext context, String text, Color backgroundColor, Color textColor) {
+  void _showWishlistFeedback() {
+    final message = _isWishlisted ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  Widget _buildBadge(
+    BuildContext context,
+    String text,
+    Color backgroundColor,
+    Color textColor,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -245,15 +404,52 @@ class _ProductCardState extends State<ProductCard> {
     );
   }
 
-  Widget _buildProductName(BuildContext context) {
-    return Text(
-      widget.product.productName.isNotEmpty ? widget.product.productName : '상품명 없음',
-      style: AppTheme.bodySmall.copyWith(
-        fontWeight: FontWeight.w500,
-        color: Theme.of(context).colorScheme.onSurface,
+  Widget _buildTextSection(BuildContext context) {
+    // 텍스트 영역을 이미지와 1:1로 맞추고, 오버플로우 방지
+    return Container(
+      // 이미지와 동일한 너비를 유지
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 상품명 (최대 2줄, 크기 키움)
+          Text(
+            widget.product.productName.isNotEmpty
+                ? widget.product.productName
+                : '상품명 없음',
+            style: AppTheme.titleLarge.copyWith(
+              fontWeight: FontWeight.w800,
+              color: Colors.grey[900],
+              height: 1.25,
+              letterSpacing: -0.3,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
+          // 평점
+          if (widget.showRating && widget.product.reviewCount > 0)
+            _buildRating(context),
+          if (widget.showRating && widget.product.reviewCount > 0)
+            const SizedBox(height: 8),
+          // 가격
+          _buildPriceSection(context),
+          // 판매자 정보
+          if (_getSeller(context).isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              _getSeller(context),
+              style: AppTheme.bodySmall.copyWith(
+                color: AppTheme.textTertiary,
+                fontSize: 12,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
       ),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -261,18 +457,15 @@ class _ProductCardState extends State<ProductCard> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          Icons.star_rounded,
-          size: 12,
-          color: AppTheme.accentColor,
-        ),
-        const SizedBox(width: 2),
+        Icon(Icons.star_rounded, size: 14, color: AppTheme.accentColor),
+        const SizedBox(width: 3),
         Flexible(
           child: Text(
             widget.product.ratingString,
             style: AppTheme.bodySmall.copyWith(
               color: AppTheme.textSecondary,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -283,7 +476,7 @@ class _ProductCardState extends State<ProductCard> {
             '(${widget.product.reviewCountString})',
             style: AppTheme.bodySmall.copyWith(
               color: AppTheme.textTertiary,
-              fontSize: 11,
+              fontSize: 12,
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -293,37 +486,50 @@ class _ProductCardState extends State<ProductCard> {
   }
 
   Widget _buildPriceSection(BuildContext context) {
+    final hasDiscount = widget.product.hasDiscount;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.product.hasDiscount) ...[
+        if (hasDiscount && widget.showDiscount)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppTheme.saleColor,
-                  borderRadius: BorderRadius.circular(2),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppTheme.saleColor,
+                      AppTheme.saleColor.withValues(alpha: 0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.saleColor.withValues(alpha: 0.3),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
                 ),
                 child: Text(
                   '${widget.product.formattedDiscountRate}',
                   style: AppTheme.bodySmall.copyWith(
                     color: Colors.white,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const SizedBox(width: 3),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   widget.product.formattedPrice,
                   style: AppTheme.bodySmall.copyWith(
                     color: AppTheme.textTertiary,
                     decoration: TextDecoration.lineThrough,
-                    fontSize: 11,
+                    fontSize: 13,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -331,13 +537,14 @@ class _ProductCardState extends State<ProductCard> {
               ),
             ],
           ),
-          const SizedBox(height: 1),
-        ],
+        if (hasDiscount && widget.showDiscount) const SizedBox(height: 4),
         Text(
           widget.product.formattedFinalPrice,
-          style: AppTheme.titleMedium.copyWith(
-            fontWeight: FontWeight.w700,
-            color: Colors.black,
+          style: AppTheme.titleLarge.copyWith(
+            fontWeight: FontWeight.w900,
+            color: hasDiscount ? AppTheme.saleColor : Colors.grey[900],
+            letterSpacing: -0.5,
+            fontSize: 20,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -346,61 +553,11 @@ class _ProductCardState extends State<ProductCard> {
     );
   }
 
-  Widget _buildSellerInfo(BuildContext context) {
-    // 판매자 정보 (manufacturer 사용)
-    final seller = widget.product.manufacturer ?? widget.product.brand ?? '';
-    if (seller.isEmpty) return const SizedBox.shrink();
-    
-    return Text(
-      seller,
-      style: AppTheme.bodySmall.copyWith(
-        color: AppTheme.textTertiary,
-        fontSize: 11,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-
-  Widget _buildShippingBadge(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.freeShippingColor.withValues(alpha: 0.1),
-            AppTheme.successColor.withValues(alpha: 0.08),
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: AppTheme.freeShippingColor.withValues(alpha: 0.2),
-          width: 0.5,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.local_shipping_outlined,
-            size: 10,
-            color: AppTheme.freeShippingColor,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            '무료배송',
-            style: AppTheme.bodySmall.copyWith(
-              color: AppTheme.freeShippingColor,
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
-            ),
-          ),
-        ],
-      ),
-    );
+  String _getSeller(BuildContext context) {
+    final seller = (widget.product.manufacturer?.isNotEmpty == true)
+        ? widget.product.manufacturer!
+        : widget.product.brand;
+    return seller;
   }
 
   void _navigateToProductDetail(BuildContext context) {
@@ -410,13 +567,13 @@ class _ProductCardState extends State<ProductCard> {
 
 // 상품 카드 스타일
 enum ProductCardStyle {
-  standard,  // 기본 크기
-  large,     // 큰 크기
-  compact,   // 작은 크기
+  standard, // 기본 크기
+  large, // 큰 크기
+  compact, // 작은 크기
 }
 
 // 수평 스크롤용 상품 카드
-class HorizontalProductCard extends StatelessWidget {
+class HorizontalProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback? onTap;
   final double width;
@@ -425,192 +582,174 @@ class HorizontalProductCard extends StatelessWidget {
     super.key,
     required this.product,
     this.onTap,
-    this.width = 170,
+    this.width = 180,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: ProductCard(
-        product: product,
-        onTap: onTap,
-        style: ProductCardStyle.compact,
-      ),
-    );
-  }
+  State<HorizontalProductCard> createState() => _HorizontalProductCardState();
 }
 
-// 리스트 형태의 상품 카드
-class ListProductCard extends StatelessWidget {
-  final Product product;
-  final VoidCallback? onTap;
+class _HorizontalProductCardState extends State<HorizontalProductCard>
+    with TickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _elevationAnimation;
 
-  const ListProductCard({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+    _elevationAnimation = Tween<double>(begin: 4.0, end: 8.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animationController,
+      builder: (context, child) {
+        return Transform.scale(scale: _scaleAnimation.value, child: child);
+      },
+      child: _buildCard(),
+    );
+  }
+
+  Widget _buildCard() {
     return GestureDetector(
-      onTap: onTap ?? () => context.push('/product/${product.id}'),
+      onTapDown: (_) {
+        _animationController.forward();
+      },
+      onTapUp: (_) {
+        _animationController.reverse();
+      },
+      onTapCancel: () {
+        _animationController.reverse();
+      },
+      onTap:
+          widget.onTap ?? () => context.push('/product/${widget.product.id}'),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        width: widget.width,
+        margin: const EdgeInsets.only(right: 16),
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
-          ),
+          color: Colors.white,
+          // 부모에는 radius 없음
+          // 그림자 제거
+          // boxShadow: [
+          //   BoxShadow(
+          //     color: Colors.black.withValues(alpha: _isPressed ? 0.04 : 0.08),
+          //     blurRadius: _elevationAnimation.value,
+          //     offset: Offset(0, _elevationAnimation.value / 2),
+          //   ),
+          // ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 상품 이미지
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: product.mainImage != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        product.mainImage!,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return Container(
-                            color: AppTheme.surfaceVariant,
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppTheme.primaryColor,
-                              ),
-                            ),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) =>
-                            Container(
+            // 이미지
+            AspectRatio(
+              aspectRatio: 1.0,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceVariant,
+                  // 이미지에만 radius 적용
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(14),
+                    topRight: Radius.circular(14),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(14),
+                    topRight: Radius.circular(14),
+                  ),
+                  child: widget.product.mainImage != null
+                      ? Image.network(
+                          widget.product.mainImage!,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Container(
                               color: AppTheme.surfaceVariant,
                               child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.shopping_bag_outlined,
-                                      size: 24,
-                                      color: AppTheme.textSecondary,
-                                    ),
-                                    Text(
-                                      product.displayName.isNotEmpty ? product.displayName.substring(0, 1) : '?',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.primaryColor,
-                                      ),
-                                    ),
-                                  ],
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppTheme.primaryColor,
+                                  ),
                                 ),
                               ),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                                color: AppTheme.surfaceVariant,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.shopping_bag_outlined,
+                                    size: 24,
+                                    color: AppTheme.textSecondary,
+                                  ),
+                                ),
+                              ),
+                        )
+                      : Container(
+                          color: AppTheme.surfaceVariant,
+                          child: Center(
+                            child: Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 24,
+                              color: AppTheme.textSecondary,
                             ),
-                      ),
-                    )
-                  : Container(
-                      color: AppTheme.surfaceVariant,
-                      child: Center(
-                        child: Icon(
-                          Icons.shopping_bag_outlined,
-                          size: 32,
-                          color: AppTheme.textSecondary,
+                          ),
                         ),
-                      ),
-                    ),
+                ),
+              ),
             ),
-            const SizedBox(width: 16),
-            
-            // 상품 정보
-            Expanded(
+            // 텍스트 정보
+            Padding(
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.productName,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                    widget.product.productName,
+                    style: AppTheme.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Colors.grey[900],
+                      fontSize: 16,
+                      height: 1.25,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
-                  
-                  if (product.reviewCount > 0) ...[
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: 14,
-                          color: AppTheme.accentColor,
-                        ),
-                        const SizedBox(width: 2),
-                        Flexible(
-                          child: Text(
-                            product.ratingString,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.textSecondary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            '(${product.reviewCountString})',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.textLight,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.product.formattedFinalPrice,
+                    style: AppTheme.titleLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: widget.product.hasDiscount
+                          ? AppTheme.saleColor
+                          : Colors.grey[900],
+                      fontSize: 18,
                     ),
-                    const SizedBox(height: 8),
-                  ],
-                  
-                  // 가격
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (product.hasDiscount) ...[
-                        Flexible(
-                          child: Text(
-                            product.formattedPrice,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.textLight,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(
-                        child: Text(
-                          product.formattedFinalPrice,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: product.hasDiscount 
-                                ? AppTheme.saleColor 
-                                : Theme.of(context).colorScheme.onSurface,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -622,8 +761,411 @@ class ListProductCard extends StatelessWidget {
   }
 }
 
+// 리스트 형태의 상품 카드
+class ListProductCard extends StatefulWidget {
+  final Product product;
+  final VoidCallback? onTap;
+
+  const ListProductCard({super.key, required this.product, this.onTap});
+
+  @override
+  State<ListProductCard> createState() => _ListProductCardState();
+}
+
+class _ListProductCardState extends State<ListProductCard>
+    with TickerProviderStateMixin {
+  late AnimationController _pressController;
+  late Animation<double> _scaleAnimation;
+  bool _isWishlisted = false;
+  late AnimationController _wishlistAnimationController;
+  late Animation<double> _wishlistScaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.98).animate(
+      CurvedAnimation(parent: _pressController, curve: Curves.easeInOut),
+    );
+    _wishlistAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _wishlistScaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(
+        parent: _wishlistAnimationController,
+        curve: Curves.elasticOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    _wishlistAnimationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _scaleAnimation,
+      builder: (context, child) {
+        return Transform.scale(scale: _scaleAnimation.value, child: child);
+      },
+      child: _buildCard(),
+    );
+  }
+
+  Widget _buildCard() {
+    return GestureDetector(
+      onTapDown: (_) {
+        _pressController.forward();
+      },
+      onTapUp: (_) {
+        _pressController.reverse();
+      },
+      onTapCancel: () {
+        _pressController.reverse();
+      },
+      onTap:
+          widget.onTap ?? () => context.push('/product/${widget.product.id}'),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          // 부모에는 radius 없음
+          border: Border.all(color: Colors.grey[200]!, width: 1),
+          // 그림자 제거
+          // boxShadow: [
+          //   BoxShadow(
+          //     color: Colors.black.withValues(alpha: _isPressed ? 0.04 : 0.06),
+          //     blurRadius: _isPressed ? 6 : 12,
+          //     offset: Offset(0, _isPressed ? 2 : 4),
+          //   ),
+          // ],
+        ),
+        child: Row(
+          children: [
+            // 상품 이미지
+            Stack(
+              children: [
+                Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceVariant,
+                    // 이미지에만 radius 적용
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey[100]!, width: 1),
+                  ),
+                  child: widget.product.mainImage != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Hero(
+                            tag: 'list-product-${widget.product.id}',
+                            child: Image.network(
+                              widget.product.mainImage!,
+                              fit: BoxFit.cover,
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return Container(
+                                      color: AppTheme.surfaceVariant,
+                                      child: Center(
+                                        child: SizedBox(
+                                          width: 24,
+                                          height: 24,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppTheme.primaryColor,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    color: AppTheme.surfaceVariant,
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.shopping_bag_outlined,
+                                            size: 28,
+                                            color: AppTheme.textSecondary,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            widget
+                                                    .product
+                                                    .displayName
+                                                    .isNotEmpty
+                                                ? widget.product.displayName
+                                                      .substring(0, 1)
+                                                : '?',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppTheme.primaryColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        )
+                      : Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceVariant,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.shopping_bag_outlined,
+                                  size: 32,
+                                  color: AppTheme.textSecondary,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  widget.product.displayName.isNotEmpty
+                                      ? widget.product.displayName.substring(
+                                          0,
+                                          1,
+                                        )
+                                      : '?',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                ),
+                // 하트 버튼
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: AnimatedBuilder(
+                    animation: _wishlistScaleAnimation,
+                    builder: (context, child) {
+                      return Transform.scale(
+                        scale: _wishlistScaleAnimation.value,
+                        child: child,
+                      );
+                    },
+                    child: Semantics(
+                      label: _isWishlisted ? '찜 목록에서 제거' : '찜 목록에 추가',
+                      button: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () {
+                          setState(() {
+                            _isWishlisted = !_isWishlisted;
+                          });
+                          _wishlistAnimationController.forward().then((_) {
+                            _wishlistAnimationController.reverse();
+                          });
+                          // TODO: 찜 목록 API 연동
+                          _showWishlistFeedback();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.1),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            _isWishlisted
+                                ? Icons.favorite
+                                : Icons.favorite_border,
+                            size: 18,
+                            color: _isWishlisted
+                                ? Colors.red[600]
+                                : Colors.grey[600],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 20),
+
+            // 상품 정보
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.product.productName,
+                    style: AppTheme.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Colors.grey[900],
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8),
+
+                  if (widget.product.reviewCount > 0) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.accentColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.star_rounded,
+                            size: 14,
+                            color: AppTheme.accentColor,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            widget.product.ratingString,
+                            style: AppTheme.bodySmall.copyWith(
+                              color: AppTheme.accentColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            '(${widget.product.reviewCountString})',
+                            style: AppTheme.bodySmall.copyWith(
+                              color: AppTheme.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  // 가격
+                  Row(
+                    children: [
+                      if (widget.product.hasDiscount) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.saleColor,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            widget.product.formattedDiscountRate ?? '0%',
+                            style: AppTheme.bodySmall.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          widget.product.formattedPrice,
+                          style: AppTheme.bodyMedium.copyWith(
+                            color: AppTheme.textTertiary,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          widget.product.formattedFinalPrice,
+                          style: AppTheme.titleLarge.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: widget.product.hasDiscount
+                                ? AppTheme.saleColor
+                                : Colors.grey[900],
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // 판매자 정보
+                  if ((widget.product.manufacturer?.isNotEmpty == true
+                          ? widget.product.manufacturer!
+                          : widget.product.brand)
+                      .isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.product.manufacturer?.isNotEmpty == true
+                          ? widget.product.manufacturer!
+                          : widget.product.brand,
+                      style: AppTheme.bodySmall.copyWith(
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            // 오른쪽 화살표 아이콘
+            const SizedBox(width: 12),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: Colors.grey[400],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showWishlistFeedback() {
+    final message = _isWishlisted ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        margin: const EdgeInsets.all(16),
+      ),
+    );
+  }
+}
+
 // 반응형 상품 카드 - 콘텐츠에 맞춰 높이 조절
-class ResponsiveProductCard extends StatelessWidget {
+class ResponsiveProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback? onTap;
   final bool showDiscount;
@@ -640,120 +1182,159 @@ class ResponsiveProductCard extends StatelessWidget {
   });
 
   @override
+  State<ResponsiveProductCard> createState() => _ResponsiveProductCardState();
+}
+
+class _ResponsiveProductCardState extends State<ResponsiveProductCard>
+    with TickerProviderStateMixin {
+  bool _isPressed = false;
+  late AnimationController _hoverController;
+  late Animation<double> _elevationAnimation;
+  bool _isWishlisted = false;
+  late AnimationController _wishlistAnimationController;
+  late Animation<double> _wishlistScaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoverController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _elevationAnimation = Tween<double>(begin: 2.0, end: 8.0).animate(
+      CurvedAnimation(parent: _hoverController, curve: Curves.easeOutCubic),
+    );
+    _wishlistAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _wishlistScaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(
+        parent: _wishlistAnimationController,
+        curve: Curves.elasticOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoverController.dispose();
+    _wishlistAnimationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => _hoverController.forward(),
+      onExit: (_) => _hoverController.reverse(),
+      child: AnimatedBuilder(
+        animation: _elevationAnimation,
+        builder: (context, child) {
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              // 부모에는 radius 없음
+              // 그림자 제거
+              // boxShadow: [
+              //   BoxShadow(
+              //     color: Colors.black.withValues(alpha: 0.08),
+              //     blurRadius: _elevationAnimation.value * 2,
+              //     offset: Offset(0, _elevationAnimation.value / 2),
+              //     spreadRadius: _elevationAnimation.value / 4,
+              //   ),
+              // ],
+            ),
+            child: child,
+          );
+        },
+        child: _buildCard(),
+      ),
+    );
+  }
+
+  Widget _buildCard() {
     return GestureDetector(
-      onTap: onTap ?? () => context.push('/product/${product.id}'),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: AppTheme.shadowColor.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 이미지는 고정 비율 유지
-            _buildProductImage(context),
-            
-            // 텍스트 정보는 제한된 공간에서 안전하게 처리
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // 상품명 (최대 2줄)
-                    _buildProductName(context),
-                    
-                    // 평점 (있을 경우만)
-                    if (showRating && product.reviewCount > 0) ...[
-                      const SizedBox(height: 3),
-                      _buildRating(context),
-                    ],
-                    
-                    // 여백 추가
-                    const SizedBox(height: 6),
-                    
-                    // 가격 정보
-                    _buildPriceSection(context),
-                    
-                    // 판매자 정보 (공간이 있을 때만)
-                    if (_buildSellerInfo(context) is! SizedBox)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: _buildSellerInfo(context),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap:
+          widget.onTap ?? () => context.push('/product/${widget.product.id}'),
+      behavior: HitTestBehavior.opaque,
+      child: _CardTapBlocker(
+        onTap:
+            widget.onTap ?? () => context.push('/product/${widget.product.id}'),
+        child: AnimatedScale(
+          scale: _isPressed ? 0.98 : 1.0,
+          duration: const Duration(milliseconds: 100),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(aspectRatio: 1.0, child: _buildProductImage(context)),
+              _buildTextSection(context),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildProductImage(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.0,
-      child: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceVariant,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
-              ),
-              border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.15),
-                width: 1,
-              ),
+    return Stack(
+      children: [
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceVariant,
+            // 이미지에만 radius 적용
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(12),
+              topRight: Radius.circular(12),
             ),
-            child: ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(11),
-                topRight: Radius.circular(11),
-              ),
-              child: product.mainImage != null
-                  ? Image.network(
-                      product.mainImage!,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return Container(
-                          color: AppTheme.surfaceVariant,
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              value: loadingProgress.expectedTotalBytes != null
-                                  ? loadingProgress.cumulativeBytesLoaded /
-                                      loadingProgress.expectedTotalBytes!
-                                  : null,
-                              strokeWidth: 2,
-                              color: AppTheme.primaryColor,
-                            ),
-                          ),
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) =>
-                          _buildImagePlaceholder(context),
-                    )
-                  : _buildImagePlaceholder(context),
+            border: Border.all(
+              color: Theme.of(
+                context,
+              ).colorScheme.outline.withValues(alpha: 0.15),
+              width: 1,
             ),
           ),
-          _buildBadges(context),
-          if (showWishlist) _buildWishlistButton(context),
-          if (!product.isInStock) _buildSoldOutOverlay(),
-        ],
-      ),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(11),
+              topRight: Radius.circular(11),
+            ),
+            child: widget.product.mainImage != null
+                ? Image.network(
+                    widget.product.mainImage!,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        color: AppTheme.surfaceVariant,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                      loadingProgress.expectedTotalBytes!
+                                : null,
+                            strokeWidth: 2,
+                            color: AppTheme.primaryColor,
+                          ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) =>
+                        _buildImagePlaceholder(context),
+                  )
+                : _buildImagePlaceholder(context),
+          ),
+        ),
+        _buildBadges(context),
+        if (widget.showWishlist) _buildWishlistButton(context),
+        if (!widget.product.isInStock) _buildSoldOutOverlay(),
+      ],
     );
   }
 
@@ -771,7 +1352,9 @@ class ResponsiveProductCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              product.displayName.isNotEmpty ? product.displayName.substring(0, 1) : '?',
+              widget.product.displayName.isNotEmpty
+                  ? widget.product.displayName.substring(0, 1)
+                  : '?',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -790,43 +1373,87 @@ class ResponsiveProductCard extends StatelessWidget {
       left: 8,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (product.isNewProduct == true)
-            _buildBadge('NEW', AppTheme.newColor, Colors.white),
-          if (product.isFeatured == true)
-            _buildBadge('HOT', AppTheme.accentColor, Colors.black),
-        ].map((widget) => 
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: widget,
-          )
-        ).toList(),
+        children:
+            [
+                  if (widget.product.isNewProduct == true)
+                    _buildBadge('NEW', AppTheme.newColor, Colors.white),
+                  if (widget.product.isFeatured == true)
+                    _buildBadge('HOT', AppTheme.accentColor, Colors.black),
+                ]
+                .map(
+                  (widget) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: widget,
+                  ),
+                )
+                .toList(),
       ),
     );
   }
 
   Widget _buildWishlistButton(BuildContext context) {
+    // 찜버튼만 따로 GestureDetector로 감싸서 이벤트 분리
     return Positioned(
       top: 8,
       right: 8,
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+      child: AnimatedBuilder(
+        animation: _wishlistScaleAnimation,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: _wishlistScaleAnimation.value,
+            child: child,
+          );
+        },
+        child: Semantics(
+          label: _isWishlisted ? '찜 목록에서 제거' : '찜 목록에 추가',
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () {
+              setState(() {
+                _isWishlisted = !_isWishlisted;
+              });
+              _wishlistAnimationController.forward().then((_) {
+                _wishlistAnimationController.reverse();
+              });
+              // TODO: 찜 목록 API 연동
+              _showWishlistFeedback();
+            },
+            onTapDown: (details) {}, // 이벤트 분리용
+            child: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.9),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Icon(
+                _isWishlisted ? Icons.favorite : Icons.favorite_border,
+                size: 16,
+                color: _isWishlisted ? Colors.red[600] : Colors.grey[600],
+              ),
             ),
-          ],
+          ),
         ),
-        child: Icon(
-          Icons.favorite_border,
-          size: 16,
-          color: Colors.grey[600],
-        ),
+      ),
+    );
+  }
+
+  void _showWishlistFeedback() {
+    final message = _isWishlisted ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        margin: const EdgeInsets.all(16),
       ),
     );
   }
@@ -879,131 +1506,159 @@ class ResponsiveProductCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProductName(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 34), // 2줄 최대 높이 제한
-      child: Text(
-        product.productName.isNotEmpty ? product.productName : '상품명 없음',
-        style: AppTheme.bodySmall.copyWith(
-          fontWeight: FontWeight.w500,
-          color: Theme.of(context).colorScheme.onSurface,
-        ),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+  Widget _buildTextSection(BuildContext context) {
+    // 텍스트 영역을 이미지와 1:1로 맞추고, 오버플로우 방지
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 상품명 (최대 2줄, 크기 키움)
+          Text(
+            widget.product.productName.isNotEmpty
+                ? widget.product.productName
+                : '상품명 없음',
+            style: AppTheme.titleLarge.copyWith(
+              fontWeight: FontWeight.w800,
+              color: Colors.grey[900],
+              height: 1.25,
+              letterSpacing: -0.3,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
+          // 평점
+          if (widget.showRating && widget.product.reviewCount > 0)
+            _buildRating(context),
+          if (widget.showRating && widget.product.reviewCount > 0)
+            const SizedBox(height: 8),
+          // 가격
+          _buildPriceSection(context),
+          // 판매자 정보
+          if (_getSeller(context).isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              _getSeller(context),
+              style: AppTheme.bodySmall.copyWith(
+                color: AppTheme.textTertiary,
+                fontSize: 12,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
       ),
     );
   }
 
   Widget _buildRating(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 16), // 높이 제한
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.star_rounded,
-            size: 11,
-            color: AppTheme.accentColor,
-          ),
-          const SizedBox(width: 2),
-          Flexible(
-            child: Text(
-              product.ratingString,
-              style: AppTheme.bodySmall.copyWith(
-                color: AppTheme.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
-              overflow: TextOverflow.ellipsis,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.star_rounded, size: 14, color: AppTheme.accentColor),
+        const SizedBox(width: 3),
+        Flexible(
+          child: Text(
+            widget.product.ratingString,
+            style: AppTheme.bodySmall.copyWith(
+              color: AppTheme.textSecondary,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(width: 3),
-          Flexible(
-            child: Text(
-              '(${product.reviewCountString})',
-              style: AppTheme.bodySmall.copyWith(
-                color: AppTheme.textTertiary,
-                fontSize: 11,
-              ),
-              overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            '(${widget.product.reviewCountString})',
+            style: AppTheme.bodySmall.copyWith(
+              color: AppTheme.textTertiary,
+              fontSize: 12,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildPriceSection(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 40), // 가격 영역 높이 제한
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (product.hasDiscount && showDiscount) ...[
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: AppTheme.saleColor,
-                    borderRadius: BorderRadius.circular(2),
+    final hasDiscount = widget.product.hasDiscount;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (hasDiscount && widget.showDiscount)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppTheme.saleColor,
+                      AppTheme.saleColor.withValues(alpha: 0.8),
+                    ],
                   ),
-                  child: Text(
-                    product.formattedDiscountRate ?? '0%',
-                    style: AppTheme.bodySmall.copyWith(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.saleColor.withValues(alpha: 0.3),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
                     ),
+                  ],
+                ),
+                child: Text(
+                  '${widget.product.formattedDiscountRate}',
+                  style: AppTheme.bodySmall.copyWith(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 3),
-                Flexible(
-                  child: Text(
-                    product.formattedPrice,
-                    style: AppTheme.bodySmall.copyWith(
-                      color: AppTheme.textTertiary,
-                      decoration: TextDecoration.lineThrough,
-                      fontSize: 11,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  widget.product.formattedPrice,
+                  style: AppTheme.bodySmall.copyWith(
+                    color: AppTheme.textTertiary,
+                    decoration: TextDecoration.lineThrough,
+                    fontSize: 13,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
-            const SizedBox(height: 1),
-          ],
-          Text(
-            product.formattedFinalPrice,
-            style: AppTheme.titleMedium.copyWith(
-              fontWeight: FontWeight.w700,
-              color: product.hasDiscount ? AppTheme.saleColor : Colors.black,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
-        ],
-      ),
+        if (hasDiscount && widget.showDiscount) const SizedBox(height: 4),
+        Text(
+          widget.product.formattedFinalPrice,
+          style: AppTheme.titleLarge.copyWith(
+            fontWeight: FontWeight.w900,
+            color: hasDiscount ? AppTheme.saleColor : Colors.grey[900],
+            letterSpacing: -0.5,
+            fontSize: 20,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 
-  Widget _buildSellerInfo(BuildContext context) {
-    final seller = product.manufacturer ?? product.brand ?? '';
-    if (seller.isEmpty) return const SizedBox.shrink();
-    
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 14), // 높이 제한
-      child: Text(
-        seller,
-        style: AppTheme.bodySmall.copyWith(
-          color: AppTheme.textTertiary,
-          fontSize: 11,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
+  String _getSeller(BuildContext context) {
+    final seller = (widget.product.manufacturer?.isNotEmpty == true)
+        ? widget.product.manufacturer!
+        : widget.product.brand;
+    return seller;
   }
 }
 
@@ -1012,18 +1667,11 @@ class GridProductCard extends StatelessWidget {
   final Product product;
   final VoidCallback? onTap;
 
-  const GridProductCard({
-    super.key,
-    required this.product,
-    this.onTap,
-  });
+  const GridProductCard({super.key, required this.product, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveProductCard(
-      product: product,
-      onTap: onTap,
-    );
+    return ResponsiveProductCard(product: product, onTap: onTap);
   }
 }
 
@@ -1053,14 +1701,15 @@ class ProductGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // 2열 고정, 화면 너비에 맞춰 카드 크기 조절
-        final availableWidth = constraints.maxWidth - 
-            (padding?.horizontal ?? 32) - 
+        final availableWidth =
+            constraints.maxWidth -
+            (padding?.horizontal ?? 32) -
             (crossAxisSpacing * (crossAxisCount - 1));
         final cardWidth = availableWidth / crossAxisCount;
-        
-        // 카드 높이를 너비 기반으로 계산 (더 적절한 비율)
-        final minCardHeight = cardWidth * 1.5; // 1:1.5 비율로 조정
-        
+
+        // 카드 높이를 너비 기반으로 계산 (1:2 비율로 조정: 이미지1, 텍스트1)
+        final minCardHeight = cardWidth * 2.0; // 1:2 비율
+
         return GridView.builder(
           shrinkWrap: shrinkWrap,
           physics: physics,
@@ -1077,6 +1726,49 @@ class ProductGrid extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+// 카드 전체를 탭할 때 하트(찜) 버튼 영역에서는 상세로 이동하지 않도록 막아주는 위젯
+class _CardTapBlocker extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+
+  const _CardTapBlocker({required this.child, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        child,
+        // GestureDetector로 하트 버튼 위치를 감지해서 상세 이동 막기
+        Positioned.fill(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // 하트 버튼 위치(오른쪽 상단 8,8, 크기 48x48, 하트만 보이게)
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTapDown: (details) {
+                  final tapX = details.localPosition.dx;
+                  final tapY = details.localPosition.dy;
+                  // 하트 버튼 영역(오른쪽 상단 8,8, 크기 48x48)
+                  final isInHeart =
+                      tapX >= constraints.maxWidth - 56 &&
+                      tapX <= constraints.maxWidth - 8 &&
+                      tapY >= 8 &&
+                      tapY <= 56;
+                  if (!isInHeart) {
+                    onTap();
+                  }
+                },
+                onTap: () {},
+                child: Container(),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

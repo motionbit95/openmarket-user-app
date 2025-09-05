@@ -5,6 +5,7 @@ import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/api_service.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/services/token_manager.dart';
 
 // Auth Service Provider  
 final authServiceProvider = Provider<AuthService>((ref) {
@@ -57,7 +58,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final Ref _ref;
 
   AuthNotifier(this._authService, this._ref) : super(const AuthState()) {
+    _initializeTokenManager();
     _loadStoredAuth();
+  }
+  
+  // Initialize token manager
+  Future<void> _initializeTokenManager() async {
+    await TokenManager.instance.initialize();
   }
 
   // 저장된 로그인 정보 불러오기
@@ -100,6 +107,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // 로그인 정보 저장
       await _storeAuth(response.user, response.token);
       
+      // TokenManager에 토큰 설정
+      await TokenManager.instance.setToken(response.token);
+      
       // API Service 토큰 업데이트
       _ref.read(apiServiceProvider).updateToken(response.token);
       
@@ -140,6 +150,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   // 로그아웃
   Future<void> logout() async {
     await _clearStoredAuth();
+    await TokenManager.instance.clearToken();
     state = state.logout();
   }
 

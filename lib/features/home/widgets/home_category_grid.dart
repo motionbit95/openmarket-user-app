@@ -6,13 +6,19 @@ import '../../../core/theme/app_theme.dart';
 class HomeCategoryGrid extends StatelessWidget {
   const HomeCategoryGrid({super.key});
 
-  // 실제 백엔드에 존재하는 카테고리들로 매핑
+  // 실제 백엔드에 존재하는 카테고리들로 매핑 (10개로 확장)
   static const List<CategoryData> _categories = [
     CategoryData(
       id: 'C-FASHION-SHOES',
       name: '신발',
       icon: Icons.checkroom_outlined,
       color: AppTheme.primaryColor,
+    ),
+    CategoryData(
+      id: 'C-FASHION-CLOTHES',
+      name: '의류',
+      icon: Icons.shopping_bag_outlined,
+      color: AppTheme.secondaryColor,
     ),
     CategoryData(
       id: 'C-DIGITAL-PHONE',
@@ -51,6 +57,12 @@ class HomeCategoryGrid extends StatelessWidget {
       color: AppTheme.newColor,
     ),
     CategoryData(
+      id: 'C-BOOKS',
+      name: '도서',
+      icon: Icons.menu_book_outlined,
+      color: AppTheme.infoColor,
+    ),
+    CategoryData(
       id: 'more',
       name: '전체보기',
       icon: Icons.apps_outlined,
@@ -68,39 +80,33 @@ class HomeCategoryGrid extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              '🗂️ 카테고리',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ),
-          
+          // Padding(
+          //   padding: const EdgeInsets.only(bottom: 16),
+          //   child: Text(
+          //     '🗂️ 카테고리',
+          //     style: Theme.of(context).textTheme.titleLarge?.copyWith(
+          //       fontWeight: FontWeight.bold,
+          //       color: Theme.of(context).colorScheme.onSurface,
+          //     ),
+          //   ),
+          // ),
+
           // 카테고리 그리드
           Container(
-            padding: const EdgeInsets.all(20),
+            // padding 제거
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
+                color: Theme.of(context).colorScheme.outline.withAlpha(25),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Theme.of(context).shadowColor.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              // boxShadow 제거
             ),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
+                crossAxisCount: 5,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 20,
                 childAspectRatio: 1,
@@ -127,18 +133,14 @@ class HomeCategoryGrid extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: category.color.withValues(alpha: 0.1),
+              color: category.color.withAlpha(25),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              category.icon,
-              size: 24,
-              color: category.color,
-            ),
+            child: Icon(category.icon, size: 24, color: category.color),
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           // 카테고리 이름
           Flexible(
             child: Text(

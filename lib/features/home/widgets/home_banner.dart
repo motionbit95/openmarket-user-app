@@ -92,7 +92,7 @@ class _HomeBannerState extends State<HomeBanner> {
               return _buildBannerItem(_banners[index]);
             },
           ),
-          
+
           // 페이지 인디케이터
           Positioned(
             bottom: 12,
@@ -112,29 +112,14 @@ class _HomeBannerState extends State<HomeBanner> {
         gradient: LinearGradient(
           colors: [
             banner.backgroundColor,
-            banner.backgroundColor.withValues(alpha: 0.85),
+            banner.backgroundColor.withOpacity(0.85),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: banner.backgroundColor.withValues(alpha: 0.25),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-            spreadRadius: 0,
-          ),
-          BoxShadow(
-            color: AppTheme.shadowColor.withValues(alpha: 0.1),
-            blurRadius: 40,
-            offset: const Offset(0, 16),
-          ),
-        ],
+        border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+        // boxShadow 제거됨
       ),
       child: Stack(
         children: [
@@ -146,7 +131,7 @@ class _HomeBannerState extends State<HomeBanner> {
               width: 140,
               height: 140,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white.withOpacity(0.08),
                 shape: BoxShape.circle,
               ),
             ),
@@ -158,7 +143,7 @@ class _HomeBannerState extends State<HomeBanner> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
+                color: Colors.white.withOpacity(0.04),
                 shape: BoxShape.circle,
               ),
             ),
@@ -170,12 +155,12 @@ class _HomeBannerState extends State<HomeBanner> {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: Colors.white.withOpacity(0.06),
                 shape: BoxShape.circle,
               ),
             ),
           ),
-          
+
           // 프리미엄 배너 콘텐츠
           Padding(
             padding: const EdgeInsets.all(24),
@@ -185,9 +170,12 @@ class _HomeBannerState extends State<HomeBanner> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: banner.textColor.withValues(alpha: 0.15),
+                    color: banner.textColor.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -220,7 +208,7 @@ class _HomeBannerState extends State<HomeBanner> {
                   banner.description,
                   style: AppTheme.bodyMedium.copyWith(
                     fontSize: 13,
-                    color: banner.textColor.withValues(alpha: 0.9),
+                    color: banner.textColor.withOpacity(0.9),
                     letterSpacing: 0.1,
                   ),
                   maxLines: 1,
@@ -233,19 +221,13 @@ class _HomeBannerState extends State<HomeBanner> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: banner.textColor.withValues(alpha: 0.15),
+                    color: banner.textColor.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: banner.textColor.withValues(alpha: 0.25),
+                      color: banner.textColor.withOpacity(0.25),
                       width: 0.5,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: banner.textColor.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    // boxShadow 제거됨
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -277,38 +259,25 @@ class _HomeBannerState extends State<HomeBanner> {
   }
 
   Widget _buildPageIndicator() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppTheme.darkColor.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.shadowColor.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+    // 디자인 개선: dot 부분에 검정 배경/box-shadow 제거, dot만 심플하게
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: _banners.asMap().entries.map((entry) {
+        int index = entry.key;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: _currentPage == index ? 18 : 6,
+          height: 6,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: _currentPage == index
+                ? Colors.white
+                : Colors.white.withOpacity(0.4),
+            borderRadius: BorderRadius.circular(3),
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: _banners.asMap().entries.map((entry) {
-          int index = entry.key;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: _currentPage == index ? 20 : 6,
-            height: 6,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: BoxDecoration(
-              color: _currentPage == index 
-                  ? Colors.white 
-                  : Colors.white.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(3),
-            ),
-          );
-        }).toList(),
-      ),
+        );
+      }).toList(),
     );
   }
 }

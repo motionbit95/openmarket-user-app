@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
+import '../../../shared/providers/auth_provider.dart';
 
-class ProfileMainPage extends StatelessWidget {
+class ProfileMainPage extends ConsumerWidget {
   const ProfileMainPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+    final user = authState.user;
+    
     // 강제로 라이트 모드 적용
     return Theme(
       data: ThemeData.light().copyWith(
@@ -36,8 +41,15 @@ class ProfileMainPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildUserInfoSection(context),
-              const SizedBox(height: 24),
-              _buildMenuSection(context),
+              const SizedBox(height: 32),
+              _buildShoppingQuickActions(context),
+              const SizedBox(height: 32),
+              _buildRecentlyViewedProducts(context),
+              const SizedBox(height: 32),
+              _buildMyAccountSection(context),
+              const SizedBox(height: 32),
+              _buildCustomerCenterSection(context),
+              const SizedBox(height: 32),
             ],
           ),
         ),
@@ -72,7 +84,7 @@ class ProfileMainPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '사용자님',
+                  user?.name ?? '사용자님',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
@@ -80,7 +92,7 @@ class ProfileMainPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'user@example.com',
+                  user?.email ?? 'user@example.com',
                   style: Theme.of(
                     context,
                   ).textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
@@ -90,213 +102,236 @@ class ProfileMainPage extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              // TODO: Navigate to profile edit page
+              _showSettingsBottomSheet(context, ref);
             },
-            icon: const Icon(Icons.edit_outlined, color: Colors.black),
+            icon: const Icon(Icons.settings, color: Colors.black),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMenuSection(BuildContext context) {
+  Widget _buildShoppingQuickActions(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _buildQuickActionItem(
+                '주문내역',
+                () => context.push('/profile/orders'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildQuickActionItem(
+                '찜',
+                () => context.push('/profile/wishlist'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _buildQuickActionItem(
+          '쿠폰',
+          () => context.push('/profile/coupons'),
+          fullWidth: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActionItem(String title, VoidCallback onTap, {bool fullWidth = false}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Colors.black87,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecentlyViewedProducts(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '쇼핑 메뉴',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+          '최근 본 상품',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              _buildMenuItem(
-                context,
-                icon: Icons.favorite_outline,
-                title: '관심상품',
-                subtitle: '찜한 상품을 확인하세요',
-                onTap: () => context.push('/profile/wishlist'),
-              ),
-              const Divider(height: 1),
-              _buildMenuItem(
-                context,
-                icon: Icons.shopping_bag_outlined,
-                title: '주문/배송',
-                subtitle: '주문 내역과 배송 상태를 확인하세요',
-                onTap: () => context.push('/profile/orders'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        Text(
-          '고객지원',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              _buildMenuItem(
-                context,
-                icon: Icons.campaign_outlined,
-                title: '공지사항',
-                subtitle: '새로운 소식을 확인하세요',
-                onTap: () => context.push('/profile/notices'),
-              ),
-              const Divider(height: 1),
-              _buildMenuItem(
-                context,
-                icon: Icons.help_outline,
-                title: '자주 묻는 질문',
-                subtitle: 'FAQ 및 도움말을 확인하세요',
-                onTap: () => context.push('/profile/faq'),
-              ),
-              const Divider(height: 1),
-              _buildMenuItem(
-                context,
-                icon: Icons.support_agent_outlined,
-                title: '1:1 문의',
-                subtitle: '궁금한 것이 있으면 문의해주세요',
-                onTap: () => context.push('/profile/inquiry'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        Text(
-          '설정 및 정보',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              _buildMenuItem(
-                context,
-                icon: Icons.description_outlined,
-                title: '약관 및 정책',
-                subtitle: '서비스 이용약관, 개인정보처리방침',
-                onTap: () => context.push('/profile/terms'),
-              ),
-              const Divider(height: 1),
-              _buildMenuItem(
-                context,
-                icon: Icons.settings_outlined,
-                title: '설정',
-                subtitle: '알림, 개인정보 등 앱 설정',
-                onTap: () => context.push('/profile/settings'),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: _buildMenuItem(
-            context,
-            icon: Icons.logout,
-            title: '로그아웃',
-            subtitle: '',
-            showArrow: false,
-            onTap: () {
-              _showLogoutDialog(context);
+        SizedBox(
+          height: 120,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: 5, // 임시 데이터
+            itemBuilder: (context, index) {
+              return Container(
+                width: 100,
+                margin: const EdgeInsets.only(right: 12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Center(
+                  child: Text(
+                    '상품',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+              );
             },
-            titleColor: Colors.red,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildMenuItem(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    bool showArrow = true,
-    Color? titleColor,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: titleColor ?? AppTheme.primaryColor, size: 24),
-      title: Text(
-        title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: titleColor ?? Colors.black,
+  Widget _buildMyAccountSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '내 계정',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
         ),
-      ),
-      subtitle: subtitle.isNotEmpty
-          ? Text(
-              subtitle,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
-            )
-          : null,
-      trailing: showArrow
-          ? Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400])
-          : null,
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        const SizedBox(height: 16),
+        _buildSimpleMenuItem('배송 주소록 관리', () => context.push('/profile/addresses')),
+        _buildSimpleMenuItem('마일리지 포인트', () => context.push('/profile/points')),
+        _buildSimpleMenuItem('문의내역', () => context.push('/profile/inquiry-history')),
+      ],
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
+  Widget _buildCustomerCenterSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '고객센터',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _buildSimpleMenuItem('공지사항', () => context.push('/profile/notices')),
+        _buildSimpleMenuItem('자주하는 질문', () => context.push('/profile/faq')),
+        _buildSimpleMenuItem('1:1 문의하기', () => context.push('/profile/inquiry')),
+        _buildSimpleMenuItem('이용약관', () => context.push('/profile/terms')),
+        _buildSimpleMenuItem('개인정보처리방침', () => context.push('/profile/privacy')),
+      ],
+    );
+  }
+
+  Widget _buildSimpleMenuItem(String title, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16,
+                color: Colors.black87,
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 14,
+              color: Colors.grey,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showSettingsBottomSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '설정',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 20),
+            _buildSimpleMenuItem('개인정보 수정', () {
+              Navigator.pop(context);
+              context.push('/profile/edit');
+            }),
+            _buildSimpleMenuItem('비밀번호 변경', () {
+              Navigator.pop(context);
+              context.push('/profile/password');
+            }),
+            _buildSimpleMenuItem('알림 설정', () {
+              Navigator.pop(context);
+              context.push('/profile/notifications');
+            }),
+            _buildSimpleMenuItem('앱 설정', () {
+              Navigator.pop(context);
+              context.push('/profile/app-settings');
+            }),
+            const Divider(),
+            GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+                _showLogoutDialog(context, ref);
+              },
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  '로그아웃',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.red,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => Theme(
@@ -313,9 +348,12 @@ class ProfileMainPage extends StatelessWidget {
               child: const Text('취소', style: TextStyle(color: Colors.black)),
             ),
             TextButton(
-              onPressed: () {
+              onPressed: () async {
                 Navigator.of(context).pop();
-                // TODO: Implement logout logic
+                await ref.read(authProvider.notifier).logout();
+                if (context.mounted) {
+                  context.go('/auth');
+                }
               },
               child: const Text('로그아웃', style: TextStyle(color: Colors.red)),
             ),

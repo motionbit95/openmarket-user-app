@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/models/address_model.dart';
+import '../../../shared/services/address_service.dart';
+import '../../../shared/providers/auth_provider.dart';
 
-class AddressFormPage extends StatefulWidget {
+class AddressFormPage extends ConsumerStatefulWidget {
   final String? addressId;
 
   const AddressFormPage({
@@ -12,10 +16,11 @@ class AddressFormPage extends StatefulWidget {
   });
 
   @override
-  State<AddressFormPage> createState() => _AddressFormPageState();
+  ConsumerState<AddressFormPage> createState() => _AddressFormPageState();
 }
 
-class _AddressFormPageState extends State<AddressFormPage> {
+class _AddressFormPageState extends ConsumerState<AddressFormPage> {
+  final AddressService _addressService = AddressService();
   final _formKey = GlobalKey<FormState>();
   final _recipientNameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -52,30 +57,75 @@ class _AddressFormPageState extends State<AddressFormPage> {
   }
 
   Future<void> _loadAddress() async {
-    // Mock data loading for edit mode
-    await Future.delayed(const Duration(milliseconds: 500));
+    if (widget.addressId == null) return;
     
-    setState(() {
-      _recipientNameController.text = '홍길동';
-      _phoneController.text = '010-1234-5678';
-      _zipCodeController.text = '12345';
-      _addressController.text = '서울시 강남구 테헤란로 123';
-      _detailAddressController.text = '456호';
-      _isDefault = true;
-      _isLoading = false;
-    });
+    try {
+      final address = await _addressService.getAddressById(widget.addressId!);
+      
+      if (mounted) {
+        setState(() {
+          _recipientNameController.text = address.recipient;
+          _phoneController.text = address.phone;
+          _zipCodeController.text = address.postcode;
+          _addressController.text = address.address1;
+          _detailAddressController.text = address.address2 ?? '';
+          _isDefault = address.isDefault;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('주소 정보를 불러오는데 실패했습니다: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        context.pop();
+      }
+    }
   }
 
   Future<void> _saveAddress() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final user = ref.read(currentUserProvider);
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('로그인이 필요합니다.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
     setState(() {
       _isSubmitting = true;
     });
 
     try {
-      // Mock save operation
-      await Future.delayed(const Duration(seconds: 1));
+      final address = Address(
+        id: widget.addressId,
+        userId: user.id,
+        recipient: _recipientNameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        postcode: _zipCodeController.text.trim(),
+        address1: _addressController.text.trim(),
+        address2: _detailAddressController.text.trim().isEmpty 
+            ? null 
+            : _detailAddressController.text.trim(),
+        isDefault: _isDefault,
+      );
+
+      if (_isEditMode) {
+        await _addressService.updateAddress(widget.addressId!, address);
+      } else {
+        await _addressService.createAddress(address);
+      }
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
