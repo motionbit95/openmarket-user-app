@@ -384,7 +384,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             ],
           ),
           const Divider(height: 20),
-          _buildInfoRow('결제방법', _order!.paymentMethod.displayName),
+          _buildInfoRow('결제방법', _order!.paymentMethod),
           _buildInfoRow('상품금액', _order!.formattedTotalAmount),
           if (_order!.totalAmount != _order!.finalAmount) ...[
             _buildInfoRow('할인금액', '- ${_formatPrice(_order!.totalAmount - _order!.finalAmount)}'),

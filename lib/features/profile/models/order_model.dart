@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+// Type alias for backward compatibility
+typedef OrderProduct = OrderItem;
+
 enum OrderStatus {
   pending('PENDING', '주문확인중'),
   confirmed('CONFIRMED', '주문확인'),
@@ -144,6 +147,17 @@ class Order {
   String get fullAddress {
     return '$address1${address2?.isNotEmpty == true ? ' $address2' : ''}';
   }
+
+  bool get canCancel {
+    return orderStatus == OrderStatus.pending || 
+           orderStatus == OrderStatus.confirmed;
+  }
+
+  String? get deliveryMemo => null; // Not supported by backend yet
+
+  List<OrderItem> get products => items;
+
+  String get paymentMethod => 'Unknown'; // Not supported by backend yet
 
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(

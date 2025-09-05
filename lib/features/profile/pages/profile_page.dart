@@ -238,6 +238,25 @@ class ProfilePage extends ConsumerWidget {
 
         const SizedBox(height: AppConstants.largePadding),
 
+        _buildMenuSection('약관 및 정책', [
+          _buildMenuItem(
+            icon: Icons.description_outlined,
+            title: '이용약관',
+            onTap: () {
+              context.push('/profile/terms-of-service');
+            },
+          ),
+          _buildMenuItem(
+            icon: Icons.privacy_tip_outlined,
+            title: '개인정보 처리방침',
+            onTap: () {
+              context.push('/profile/privacy-policy');
+            },
+          ),
+        ]),
+
+        const SizedBox(height: AppConstants.largePadding),
+
         // Logout Button
         SizedBox(
           width: double.infinity,

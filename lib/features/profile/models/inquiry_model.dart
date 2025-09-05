@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 enum InquiryStatus {
-  pending('PENDING', '답변대기'),
-  replied('REPLIED', '답변완료'),
-  closed('CLOSED', '문의종료');
+  pending('접수', '접수'),
+  processing('처리중', '처리중'),
+  completed('완료', '완료');
 
   const InquiryStatus(this.value, this.displayName);
   final String value;
@@ -113,6 +113,10 @@ class Inquiry {
   String get categoryDisplayName => category.displayName;
 
   bool get hasReply => replies.isNotEmpty;
+  bool get hasAnswer => replies.isNotEmpty;
+  bool get isCompleted => status == InquiryStatus.completed;
+  InquiryStatus get inquiryStatus => status;
+  String? get answer => replies.isNotEmpty ? replies.first.content : null;
 
   String get formattedDate {
     return '${createdAt.year}.${createdAt.month.toString().padLeft(2, '0')}.${createdAt.day.toString().padLeft(2, '0')}';
@@ -122,25 +126,38 @@ class Inquiry {
     return '${createdAt.year}.${createdAt.month.toString().padLeft(2, '0')}.${createdAt.day.toString().padLeft(2, '0')} ${createdAt.hour.toString().padLeft(2, '0')}:${createdAt.minute.toString().padLeft(2, '0')}';
   }
 
+  String get formattedCreatedAt {
+    return '${createdAt.year}.${createdAt.month.toString().padLeft(2, '0')}.${createdAt.day.toString().padLeft(2, '0')} ${createdAt.hour.toString().padLeft(2, '0')}:${createdAt.minute.toString().padLeft(2, '0')}';
+  }
+
+  String get formattedUpdatedAt {
+    return '${updatedAt.year}.${updatedAt.month.toString().padLeft(2, '0')}.${updatedAt.day.toString().padLeft(2, '0')} ${updatedAt.hour.toString().padLeft(2, '0')}:${updatedAt.minute.toString().padLeft(2, '0')}';
+  }
+
   factory Inquiry.fromJson(Map<String, dynamic> json) {
     return Inquiry(
       id: json['id']?.toString() ?? '',
-      userId: json['userId']?.toString() ?? '',
+      userId: json['senderId']?.toString() ?? '', // Backend uses 'senderId'
       title: json['title']?.toString() ?? '',
       content: json['content']?.toString() ?? '',
-      category: InquiryCategory.fromString(json['category']?.toString() ?? ''),
+      category: InquiryCategory.general, // Backend doesn't have category, use default
       status: InquiryStatus.fromString(json['status']?.toString() ?? ''),
-      email: json['email']?.toString(),
+      email: json['senderInfo']?['email']?.toString(),
       phone: json['phone']?.toString(),
       isSecret: json['isSecret'] ?? false,
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
-      replies: (json['replies'] as List<dynamic>?)
-          ?.map((reply) => InquiryReply.fromJson(reply))
-          .toList() ?? [],
-      attachments: (json['attachments'] as List<dynamic>?)
-          ?.map((attachment) => attachment.toString())
-          .toList() ?? [],
+      replies: json['answer'] != null ? [
+        InquiryReply(
+          id: '1',
+          inquiryId: json['id']?.toString() ?? '',
+          adminId: 'admin',
+          adminName: '관리자',
+          content: json['answer']?.toString() ?? '',
+          createdAt: DateTime.tryParse(json['answeredAt']?.toString() ?? '') ?? DateTime.now(),
+        )
+      ] : [],
+      attachments: [],
     );
   }
 
@@ -165,6 +182,55 @@ class Inquiry {
   @override
   String toString() {
     return jsonEncode(toJson());
+  }
+}
+
+class InquiryAttachment {
+  final String id;
+  final String fileName;
+  final String fileUrl;
+  final int fileSize;
+  final String fileType;
+
+  InquiryAttachment({
+    required this.id,
+    required this.fileName,
+    required this.fileUrl,
+    required this.fileSize,
+    required this.fileType,
+  });
+
+  String get name => fileName;
+  String get formattedSize => formattedFileSize;
+
+  String get formattedFileSize {
+    if (fileSize < 1024) {
+      return '${fileSize}B';
+    } else if (fileSize < 1024 * 1024) {
+      return '${(fileSize / 1024).toStringAsFixed(1)}KB';
+    } else {
+      return '${(fileSize / (1024 * 1024)).toStringAsFixed(1)}MB';
+    }
+  }
+
+  factory InquiryAttachment.fromJson(Map<String, dynamic> json) {
+    return InquiryAttachment(
+      id: json['id']?.toString() ?? '',
+      fileName: json['fileName']?.toString() ?? '',
+      fileUrl: json['fileUrl']?.toString() ?? '',
+      fileSize: json['fileSize'] ?? 0,
+      fileType: json['fileType']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'fileName': fileName,
+      'fileUrl': fileUrl,
+      'fileSize': fileSize,
+      'fileType': fileType,
+    };
   }
 }
 

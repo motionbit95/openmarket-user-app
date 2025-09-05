@@ -91,6 +91,15 @@ class InquiryService {
     }
   }
 
+  Future<List<InquiryAttachment>> getInquiryAttachments(String inquiryId) async {
+    try {
+      // Backend doesn't have attachments, return empty list
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
   Future<List<InquiryCategory>> getInquiryCategories() async {
     try {
       // Return predefined categories

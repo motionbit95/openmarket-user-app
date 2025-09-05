@@ -19,7 +19,7 @@ class _InquiryListPageState extends State<InquiryListPage> {
   String? _error;
 
   // TODO: Get userId from auth service
-  final String _userId = 'user123';
+  final String _userId = '1'; // Temporary test user ID
 
   @override
   void initState() {
@@ -315,11 +315,11 @@ class _InquiryListPageState extends State<InquiryListPage> {
       case InquiryStatus.pending:
         color = Colors.orange;
         break;
-      case InquiryStatus.replied:
-        color = Colors.green;
+      case InquiryStatus.processing:
+        color = Colors.blue;
         break;
-      case InquiryStatus.closed:
-        color = Colors.grey;
+      case InquiryStatus.completed:
+        color = Colors.green;
         break;
     }
 

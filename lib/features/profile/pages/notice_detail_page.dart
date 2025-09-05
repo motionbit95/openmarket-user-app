@@ -162,7 +162,7 @@ class _NoticeDetailPageState extends State<NoticeDetailPage> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  _notice!.type,
+                  _notice!.type.displayName,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppTheme.primaryColor,
                     fontWeight: FontWeight.w500,

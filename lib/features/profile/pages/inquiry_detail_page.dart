@@ -536,7 +536,7 @@ class _InquiryDetailPageState extends State<InquiryDetailPage> {
   Widget _buildStatusChip(InquiryStatus status) {
     Color color;
     switch (status) {
-      case InquiryStatus.received:
+      case InquiryStatus.pending:
         color = Colors.orange;
         break;
       case InquiryStatus.processing:

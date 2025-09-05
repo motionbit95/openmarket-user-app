@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/home/pages/home_page.dart';
 import '../../features/search/pages/search_page.dart';
-import '../../features/category/pages/category_page.dart';
 import '../../features/category/pages/category_search_page.dart';
 import '../../features/notifications/pages/notifications_page.dart';
 import '../../features/profile/pages/profile_page.dart';
@@ -21,7 +20,11 @@ import '../../features/profile/pages/order_list_page.dart';
 import '../../features/profile/pages/wishlist_page.dart';
 import '../../features/profile/pages/faq_page.dart';
 import '../../features/profile/pages/inquiry_list_page.dart';
+import '../../features/profile/pages/inquiry_create_page.dart';
+import '../../features/profile/pages/inquiry_detail_page.dart';
 import '../../features/profile/pages/notice_list_page.dart';
+import '../../features/profile/pages/terms_of_service_page.dart';
+import '../../features/profile/pages/privacy_policy_page.dart';
 import '../../shared/widgets/main_layout.dart';
 
 class AppRoutes {
@@ -59,7 +62,10 @@ class AppRoutes {
   static const String wishlist = '/profile/wishlist';
   static const String faq = '/profile/faq';
   static const String inquiry = '/profile/inquiry';
+  static const String inquiryCreate = '/profile/inquiry/create';
   static const String notice = '/profile/notice';
+  static const String termsOfService = '/profile/terms-of-service';
+  static const String privacyPolicy = '/profile/privacy-policy';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -194,8 +200,27 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const InquiryListPage(),
     ),
     GoRoute(
+      path: AppRoutes.inquiryCreate,
+      builder: (context, state) => const InquiryCreatePage(),
+    ),
+    GoRoute(
+      path: '/profile/inquiry/:inquiryId',
+      builder: (context, state) {
+        final inquiryId = state.pathParameters['inquiryId']!;
+        return InquiryDetailPage(inquiryId: inquiryId);
+      },
+    ),
+    GoRoute(
       path: AppRoutes.notice,
       builder: (context, state) => const NoticeListPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.termsOfService,
+      builder: (context, state) => const TermsOfServicePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.privacyPolicy,
+      builder: (context, state) => const PrivacyPolicyPage(),
     ),
   ],
   

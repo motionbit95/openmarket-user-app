@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
 import '../services/inquiry_service.dart';
+import '../models/inquiry_model.dart';
 
 class InquiryCreatePage extends StatefulWidget {
   const InquiryCreatePage({super.key});
@@ -37,11 +38,14 @@ class _InquiryCreatePageState extends State<InquiryCreatePage> {
     });
 
     try {
-      await _inquiryService.createInquiry(
-        senderId: _userId,
+      final request = CreateInquiryRequest(
+        userId: _userId,
         title: _titleController.text.trim(),
         content: _contentController.text.trim(),
+        category: InquiryCategory.general,
       );
+      
+      await _inquiryService.createInquiry(request);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

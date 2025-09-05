@@ -152,4 +152,13 @@ class NoticeService {
   String formatNoticeDateTime(DateTime date) {
     return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
+
+  Future<List<String>> getNoticeAttachments(String noticeId) async {
+    try {
+      // Backend doesn't have attachments, return empty list
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
 }
