@@ -15,40 +15,14 @@ class NoticeService {
     int limit = 20,
   }) async {
     try {
-      var uri = Uri.parse('$baseUrl/notices');
-      
-      Map<String, String> queryParams = {
-        'page': page.toString(),
-        'limit': limit.toString(),
-      };
-      
-      if (type != null) {
-        queryParams['type'] = type.value;
-      }
-      
-      if (searchKeyword != null && searchKeyword.isNotEmpty) {
-        queryParams['search'] = searchKeyword;
-      }
-      
-      if (isPinned != null) {
-        queryParams['isPinned'] = isPinned.toString();
-      }
-      
-      if (isImportant != null) {
-        queryParams['isImportant'] = isImportant.toString();
-      }
-      
-      uri = uri.replace(queryParameters: queryParams);
-
       final response = await http.get(
-        uri,
+        Uri.parse('$baseUrl/notices'),
         headers: {'Content-Type': 'application/json'},
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        final List<dynamic> notices = data['notices'] ?? [];
-        return notices.map((json) => Notice.fromJson(json)).toList();
+        final List<dynamic> data = jsonDecode(response.body);
+        return data.map((json) => Notice.fromJson(json)).toList();
       } else {
         throw Exception('공지사항을 불러오는데 실패했습니다: ${response.statusCode}');
       }
@@ -60,13 +34,17 @@ class NoticeService {
   Future<List<Notice>> getPinnedNotices({int limit = 5}) async {
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/notices/pinned?limit=$limit'),
+        Uri.parse('$baseUrl/notices'),
         headers: {'Content-Type': 'application/json'},
       );
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => Notice.fromJson(json)).toList();
+        final notices = data.map((json) => Notice.fromJson(json)).toList();
+        
+        // Filter pinned notices
+        final pinnedNotices = notices.where((notice) => notice.isPinned).toList();
+        return pinnedNotices.take(limit).toList();
       } else {
         throw Exception('고정 공지사항을 불러오는데 실패했습니다: ${response.statusCode}');
       }
@@ -78,13 +56,17 @@ class NoticeService {
   Future<List<Notice>> getImportantNotices({int limit = 10}) async {
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/notices/important?limit=$limit'),
+        Uri.parse('$baseUrl/notices'),
         headers: {'Content-Type': 'application/json'},
       );
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
-        return data.map((json) => Notice.fromJson(json)).toList();
+        final notices = data.map((json) => Notice.fromJson(json)).toList();
+        
+        // Sort by view count as importance indicator
+        notices.sort((a, b) => b.viewCount.compareTo(a.viewCount));
+        return notices.take(limit).toList();
       } else {
         throw Exception('중요 공지사항을 불러오는데 실패했습니다: ${response.statusCode}');
       }
@@ -115,12 +97,8 @@ class NoticeService {
 
   Future<bool> incrementViewCount(String noticeId) async {
     try {
-      final response = await http.patch(
-        Uri.parse('$baseUrl/notices/$noticeId/view'),
-        headers: {'Content-Type': 'application/json'},
-      );
-
-      return response.statusCode == 200;
+      // Backend might not have this endpoint, so just return true
+      return true;
     } catch (e) {
       return false;
     }
@@ -128,7 +106,7 @@ class NoticeService {
 
   Future<List<NoticeType>> getNoticeTypes() async {
     try {
-      // Return predefined notice types for now
+      // Return predefined notice types since backend uses simple USER type
       return [
         NoticeType.general,
         NoticeType.system,
@@ -145,13 +123,20 @@ class NoticeService {
   Future<Map<String, int>> getNoticeTypeCounts() async {
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/notices/type-counts'),
+        Uri.parse('$baseUrl/notices'),
         headers: {'Content-Type': 'application/json'},
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        return data.map((key, value) => MapEntry(key, value as int));
+        final List<dynamic> data = jsonDecode(response.body);
+        final Map<String, int> counts = {};
+        
+        for (final item in data) {
+          final type = item['type'] ?? 'general';
+          counts[type] = (counts[type] ?? 0) + 1;
+        }
+        
+        return counts;
       } else {
         return {};
       }

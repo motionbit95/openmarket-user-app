@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import '../../../shared/widgets/custom_app_bar.dart';
+import '../../../core/theme/app_theme.dart';
+
+class PrivacyPolicyPage extends StatelessWidget {
+  const PrivacyPolicyPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: CustomAppBar(
+        title: '개인정보 처리방침',
+        showBackButton: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '오픈마켓 개인정보 처리방침',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primaryColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '시행일자: 2025년 1월 1일',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 24),
+            _buildSection(
+              context,
+              '1. 개인정보의 처리 목적',
+              '오픈마켓은 다음의 목적을 위하여 개인정보를 처리합니다. 처리하고 있는 개인정보는 다음의 목적 이외의 용도로는 이용되지 않으며, 이용 목적이 변경되는 경우에는 개인정보보호법 제18조에 따라 별도의 동의를 받는 등 필요한 조치를 이행할 예정입니다.\n\n'
+                  '가. 홈페이지 회원가입 및 관리\n'
+                  '회원 가입의사 확인, 회원제 서비스 제공에 따른 본인 식별·인증, 회원자격 유지·관리, 서비스 부정이용 방지, 만14세 미만 아동의 개인정보 처리시 법정대리인의 동의여부 확인, 각종 고지·통지, 고충처리 목적으로 개인정보를 처리합니다.\n\n'
+                  '나. 재화 또는 서비스 제공\n'
+                  '물품배송, 서비스 제공, 계약서·청구서 발송, 콘텐츠 제공, 맞춤서비스 제공, 본인인증, 연령인증, 요금결제·정산을 목적으로 개인정보를 처리합니다.',
+            ),
+            _buildSection(
+              context,
+              '2. 개인정보의 처리 및 보유 기간',
+              '① 오픈마켓은 법령에 따른 개인정보 보유·이용기간 또는 정보주체로부터 개인정보를 수집 시에 동의받은 개인정보 보유·이용기간 내에서 개인정보를 처리·보유합니다.\n\n'
+                  '② 각각의 개인정보 처리 및 보유 기간은 다음과 같습니다:\n'
+                  '- 홈페이지 회원가입 및 관리 : 서비스 이용계약 또는 회원가입 해지시까지\n'
+                  '- 재화 또는 서비스 제공 : 재화·서비스 공급완료 및 요금결제·정산 완료시까지\n'
+                  '- 전자상거래에서의 계약·청약철회 등에 관한 기록: 5년\n'
+                  '- 전자상거래에서의 대금결제 및 재화 등의 공급에 관한 기록: 5년\n'
+                  '- 전자상거래에서의 소비자의 불만 또는 분쟁처리에 관한 기록: 3년',
+            ),
+            _buildSection(
+              context,
+              '3. 정보주체와 법정대리인의 권리·의무 및 그 행사방법',
+              '① 정보주체는 오픈마켓에 대해 언제든지 개인정보 열람·정정·삭제·처리정지 요구 등의 권리를 행사할 수 있습니다.\n\n'
+                  '② 제1항에 따른 권리 행사는 개인정보보호법 시행령 제41조제1항에 따라 서면, 전자우편, 모사전송(FAX) 등을 통하여 하실 수 있으며 오픈마켓은 이에 대해 지체 없이 조치하겠습니다.\n\n'
+                  '③ 제1항에 따른 권리 행사는 정보주체의 법정대리인이나 위임을 받은 자 등 대리인을 통하여 하실 수 있습니다. 이 경우 개인정보보호법 시행규칙 별지 제11호 서식에 따른 위임장을 제출하셔야 합니다.',
+            ),
+            _buildSection(
+              context,
+              '4. 처리하는 개인정보의 항목 작성',
+              '① 오픈마켓은 다음의 개인정보 항목을 처리하고 있습니다:\n\n'
+                  '1) 홈페이지 회원가입 및 관리\n'
+                  '- 필수항목: 이메일, 비밀번호, 이름, 휴대전화번호\n'
+                  '- 선택항목: 생년월일, 성별, 주소\n\n'
+                  '2) 재화 또는 서비스 제공\n'
+                  '- 필수항목: 이름, 휴대전화번호, 이메일, 주소, 결제정보\n'
+                  '- 선택항목: 없음\n\n'
+                  '3) 인터넷 서비스 이용과정에서 아래 개인정보 항목이 자동으로 생성되어 수집될 수 있습니다:\n'
+                  'IP주소, 쿠키, MAC주소, 서비스 이용 기록, 방문 기록, 불량 이용 기록 등',
+            ),
+            _buildSection(
+              context,
+              '5. 개인정보의 파기',
+              '① 오픈마켓은 개인정보 보유기간의 경과, 처리목적 달성 등 개인정보가 불필요하게 되었을 때에는 지체없이 해당 개인정보를 파기합니다.\n\n'
+                  '② 정보주체로부터 동의받은 개인정보 보유기간이 경과하거나 처리목적이 달성되었음에도 불구하고 다른 법령에 따라 개인정보를 계속 보존하여야 하는 경우에는, 해당 개인정보를 별도의 데이터베이스(DB)로 옮기거나 보관장소를 달리하여 보존합니다.\n\n'
+                  '③ 개인정보 파기의 절차 및 방법은 다음과 같습니다:\n'
+                  '- 파기절차: 파기 사유가 발생한 개인정보를 선정하고, 개인정보 보호책임자의 승인을 받아 개인정보를 파기합니다.\n'
+                  '- 파기방법: 전자적 파일 형태의 정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제하며, 종이에 출력된 개인정보는 분쇄기로 분쇄하거나 소각을 통하여 파기합니다.',
+            ),
+            _buildSection(
+              context,
+              '6. 개인정보의 안전성 확보 조치',
+              '오픈마켓은 개인정보보호법 제29조에 따라 다음과 같이 안전성 확보에 필요한 기술적/관리적 및 물리적 조치를 하고 있습니다:\n\n'
+                  '1. 정기적인 자체 감사 실시\n'
+                  '개인정보 취급 관련 안정성 확보를 위해 정기적(분기 1회)으로 자체 감사를 실시하고 있습니다.\n\n'
+                  '2. 개인정보 취급 직원의 최소화 및 교육\n'
+                  '개인정보를 취급하는 직원을 지정하고 담당자에 한정시켜 최소화하여 개인정보를 관리하는 대책을 시행하고 있습니다.\n\n'
+                  '3. 내부관리계획의 수립 및 시행\n'
+                  '개인정보의 안전한 처리를 위하여 내부관리계획을 수립하고 시행하고 있습니다.\n\n'
+                  '4. 해킹 등에 대비한 기술적 대책\n'
+                  '해킹이나 컴퓨터 바이러스 등에 의한 개인정보 유출 및 훼손을 막기 위하여 보안프로그램을 설치하고 주기적인 갱신·점검을 하며 외부로부터 접근이 통제된 구역에 시스템을 설치하고 기술적/물리적으로 감시 및 차단하고 있습니다.',
+            ),
+            _buildSection(
+              context,
+              '7. 개인정보 보호책임자',
+              '① 오픈마켓은 개인정보 처리에 관한 업무를 총괄해서 책임지고, 개인정보 처리와 관련한 정보주체의 불만처리 및 피해구제 등을 위하여 아래와 같이 개인정보 보호책임자를 지정하고 있습니다:\n\n'
+                  '개인정보 보호책임자\n'
+                  '성명: 홍길동\n'
+                  '직책: 개인정보보호팀장\n'
+                  '전화번호: 1588-0000\n'
+                  '이메일: privacy@openmarket.co.kr\n\n'
+                  '② 정보주체께서는 오픈마켓의 서비스(또는 사업)을 이용하시면서 발생한 모든 개인정보 보호 관련 문의, 불만처리, 피해구제 등에 관한 사항을 개인정보 보호책임자 및 담당부서로 문의하실 수 있습니다.',
+            ),
+            _buildSection(
+              context,
+              '8. 개인정보 처리방침 변경',
+              '① 이 개인정보처리방침은 시행일로부터 적용되며, 법령 및 방침에 따른 변경내용의 추가, 삭제 및 정정이 있는 경우에는 변경사항의 시행 7일 전부터 공지사항을 통하여 고지할 것입니다.',
+            ),
+            const SizedBox(height: 24),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '개인정보 관련 문의',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '개인정보 처리방침에 관한 문의나 개인정보 관련 민원이 있으시면 아래로 연락해 주시기 바랍니다.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.email_outlined,
+                        size: 18,
+                        color: AppTheme.primaryColor,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'privacy@openmarket.co.kr',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppTheme.primaryColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.phone_outlined,
+                        size: 18,
+                        color: AppTheme.primaryColor,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '1588-0000',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppTheme.primaryColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSection(BuildContext context, String title, String content) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppTheme.primaryColor,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          content,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            height: 1.6,
+            color: Colors.grey[700],
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+}

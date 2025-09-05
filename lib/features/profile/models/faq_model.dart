@@ -24,26 +24,25 @@ class FAQ {
   factory FAQ.fromJson(Map<String, dynamic> json) {
     return FAQ(
       id: json['id']?.toString() ?? '',
-      category: json['category']?.toString() ?? '',
-      question: json['question']?.toString() ?? '',
-      answer: json['answer']?.toString() ?? '',
-      viewCount: json['viewCount'] ?? 0,
-      isPopular: json['isPopular'] ?? false,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
+      category: json['type']?.toString() ?? 'GENERAL',
+      question: json['title']?.toString() ?? '',
+      answer: json['content']?.toString() ?? '',
+      viewCount: json['view_count'] ?? 0,
+      isPopular: (json['view_count'] ?? 0) > 100, // Consider popular if more than 100 views
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'category': category,
-      'question': question,
-      'answer': answer,
-      'viewCount': viewCount,
-      'isPopular': isPopular,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt.toIso8601String(),
+      'type': category,
+      'title': question,
+      'content': answer,
+      'view_count': viewCount,
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
     };
   }
 

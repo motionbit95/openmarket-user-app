@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 enum NoticeType {
-  general('GENERAL', '일반공지'),
-  system('SYSTEM', '시스템공지'),
-  event('EVENT', '이벤트'),
-  maintenance('MAINTENANCE', '점검공지'),
-  update('UPDATE', '업데이트'),
-  policy('POLICY', '정책변경');
+  general('general', '일반공지'),
+  system('system', '시스템공지'),
+  event('event', '이벤트'),
+  maintenance('maintenance', '점검공지'),
+  update('update', '업데이트'),
+  policy('policy', '정책변경'),
+  user('USER', '사용자공지'); // Backend uses 'USER' type
 
   const NoticeType(this.value, this.displayName);
   final String value;
@@ -14,25 +15,8 @@ enum NoticeType {
 
   static NoticeType fromString(String value) {
     return NoticeType.values.firstWhere(
-      (type) => type.value == value,
-      orElse: () => NoticeType.general,
-    );
-  }
-}
-
-enum NoticeStatus {
-  active('ACTIVE', '게시중'),
-  inactive('INACTIVE', '게시종료'),
-  scheduled('SCHEDULED', '게시예정');
-
-  const NoticeStatus(this.value, this.displayName);
-  final String value;
-  final String displayName;
-
-  static NoticeStatus fromString(String value) {
-    return NoticeStatus.values.firstWhere(
-      (status) => status.value == value,
-      orElse: () => NoticeStatus.active,
+      (type) => type.value.toLowerCase() == value.toLowerCase(),
+      orElse: () => NoticeType.user,
     );
   }
 }
@@ -88,56 +72,37 @@ class Notice {
   final String title;
   final String content;
   final NoticeType type;
-  final NoticeStatus status;
   final bool isPinned;
-  final bool isImportant;
   final int viewCount;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final DateTime? publishedAt;
-  final DateTime? expiredAt;
   final List<NoticeAttachment> attachments;
-  final String? thumbnailUrl;
 
   Notice({
     required this.id,
     required this.title,
     required this.content,
     required this.type,
-    required this.status,
     this.isPinned = false,
-    this.isImportant = false,
     this.viewCount = 0,
     required this.createdAt,
     required this.updatedAt,
-    this.publishedAt,
-    this.expiredAt,
     this.attachments = const [],
-    this.thumbnailUrl,
   });
 
   String get typeDisplayName => type.displayName;
-  String get statusDisplayName => status.displayName;
+  
+  // For compatibility, always return false since backend doesn't have this
+  bool get isImportant => false;
 
   bool get hasAttachments => attachments.isNotEmpty;
-  bool get hasThumbnail => thumbnailUrl != null && thumbnailUrl!.isNotEmpty;
 
   String get formattedDate {
-    final date = publishedAt ?? createdAt;
-    return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')}';
+    return '${createdAt.year}.${createdAt.month.toString().padLeft(2, '0')}.${createdAt.day.toString().padLeft(2, '0')}';
   }
 
   String get formattedDateTime {
-    final date = publishedAt ?? createdAt;
-    return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
-
-  bool get isActive {
-    final now = DateTime.now();
-    if (status != NoticeStatus.active) return false;
-    if (publishedAt != null && publishedAt!.isAfter(now)) return false;
-    if (expiredAt != null && expiredAt!.isBefore(now)) return false;
-    return true;
+    return '${createdAt.year}.${createdAt.month.toString().padLeft(2, '0')}.${createdAt.day.toString().padLeft(2, '0')} ${createdAt.hour.toString().padLeft(2, '0')}:${createdAt.minute.toString().padLeft(2, '0')}';
   }
 
   factory Notice.fromJson(Map<String, dynamic> json) {
@@ -145,23 +110,14 @@ class Notice {
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       content: json['content']?.toString() ?? '',
-      type: NoticeType.fromString(json['type']?.toString() ?? ''),
-      status: NoticeStatus.fromString(json['status']?.toString() ?? ''),
-      isPinned: json['isPinned'] ?? false,
-      isImportant: json['isImportant'] ?? false,
-      viewCount: json['viewCount'] ?? 0,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
-      publishedAt: json['publishedAt'] != null
-          ? DateTime.tryParse(json['publishedAt'].toString())
-          : null,
-      expiredAt: json['expiredAt'] != null
-          ? DateTime.tryParse(json['expiredAt'].toString())
-          : null,
+      type: NoticeType.fromString(json['type']?.toString() ?? 'USER'),
+      isPinned: json['is_pinned'] ?? false,
+      viewCount: json['view_count'] ?? 0,
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '') ?? DateTime.now(),
       attachments: (json['attachments'] as List<dynamic>?)
           ?.map((attachment) => NoticeAttachment.fromJson(attachment))
           .toList() ?? [],
-      thumbnailUrl: json['thumbnailUrl']?.toString(),
     );
   }
 
@@ -171,16 +127,11 @@ class Notice {
       'title': title,
       'content': content,
       'type': type.value,
-      'status': status.value,
-      'isPinned': isPinned,
-      'isImportant': isImportant,
-      'viewCount': viewCount,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt.toIso8601String(),
-      'publishedAt': publishedAt?.toIso8601String(),
-      'expiredAt': expiredAt?.toIso8601String(),
+      'is_pinned': isPinned,
+      'view_count': viewCount,
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
       'attachments': attachments.map((attachment) => attachment.toJson()).toList(),
-      'thumbnailUrl': thumbnailUrl,
     };
   }
 
