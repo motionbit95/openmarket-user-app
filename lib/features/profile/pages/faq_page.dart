@@ -12,10 +12,10 @@ class FaqPage extends StatefulWidget {
 }
 
 class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
-  final FaqService _faqService = FaqService();
-  List<Faq> _faqs = [];
-  List<Faq> _filteredFaqs = [];
-  Map<FaqType, List<Faq>> _groupedFaqs = {};
+  final FAQService _faqService = FAQService();
+  List<FAQ> _faqs = [];
+  List<FAQ> _filteredFaqs = [];
+  List<FAQCategory> _categories = [];
   bool _isLoading = true;
   String? _error;
   String _searchQuery = '';
@@ -23,41 +23,21 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
   
-  // All 탭을 포함한 탭 목록
-  final List<FaqType?> _tabTypes = [
-    null, // 전체
-    FaqType.general,
-    FaqType.order,
-    FaqType.delivery,
-    FaqType.refund,
-    FaqType.product,
-    FaqType.account,
-    FaqType.etc,
-  ];
-
-  final List<String> _tabLabels = [
-    '전체',
-    '일반',
-    '주문/결제',
-    '배송',
-    '취소/환불',
-    '상품',
-    '계정',
-    '기타',
-  ];
+  final List<String?> _tabCategories = [];
+  final List<String> _tabLabels = [];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabTypes.length, vsync: this);
-    _tabController.addListener(_onTabChanged);
-    _loadFaqs();
+    _loadCategories();
   }
 
   @override
   void dispose() {
-    _tabController.removeListener(_onTabChanged);
-    _tabController.dispose();
+    if (_tabController.length > 0) {
+      _tabController.removeListener(_onTabChanged);
+      _tabController.dispose();
+    }
     _searchController.dispose();
     super.dispose();
   }
@@ -68,6 +48,36 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
     }
   }
 
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await _faqService.getFAQCategories();
+      
+      setState(() {
+        _categories = categories;
+        _tabCategories.clear();
+        _tabLabels.clear();
+        
+        _tabCategories.add(null); // 전체
+        _tabLabels.add('전체');
+        
+        for (final category in categories) {
+          _tabCategories.add(category.id);
+          _tabLabels.add(category.name);
+        }
+        
+        _tabController = TabController(length: _tabCategories.length, vsync: this);
+        _tabController.addListener(_onTabChanged);
+      });
+      
+      _loadFaqs();
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
+
   Future<void> _loadFaqs() async {
     try {
       setState(() {
@@ -75,15 +85,20 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
         _error = null;
       });
 
-      final faqs = await _faqService.getUserFaqs();
+      final selectedCategory = _tabCategories.isNotEmpty && _tabController.index < _tabCategories.length
+          ? _tabCategories[_tabController.index] 
+          : null;
+      
+      final faqs = await _faqService.getAllFAQs(
+        category: selectedCategory,
+        searchKeyword: _searchQuery.isNotEmpty ? _searchQuery : null,
+      );
       
       setState(() {
         _faqs = faqs;
-        _groupedFaqs = _faqService.groupFaqsByType(faqs);
+        _filteredFaqs = faqs;
         _isLoading = false;
       });
-      
-      _filterFaqs();
     } catch (e) {
       setState(() {
         _error = e.toString();
@@ -93,22 +108,7 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
   }
 
   void _filterFaqs() {
-    setState(() {
-      List<Faq> faqs = _faqs;
-      
-      // 탭 필터링
-      final selectedType = _tabTypes[_tabController.index];
-      if (selectedType != null) {
-        faqs = faqs.where((faq) => faq.faqType == selectedType).toList();
-      }
-      
-      // 검색 필터링
-      if (_searchQuery.isNotEmpty) {
-        faqs = _faqService.searchFaqs(faqs, _searchQuery);
-      }
-      
-      _filteredFaqs = faqs;
-    });
+    _loadFaqs();
   }
 
   void _onSearchChanged(String query) {
@@ -158,14 +158,15 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
                   ),
                 ),
               ),
-              TabBar(
-                controller: _tabController,
-                isScrollable: true,
-                tabs: _tabLabels.map((label) => Tab(text: label)).toList(),
-                labelColor: AppTheme.primaryColor,
-                unselectedLabelColor: Colors.grey[600],
-                indicatorColor: AppTheme.primaryColor,
-              ),
+              if (_tabCategories.isNotEmpty)
+                TabBar(
+                  controller: _tabController,
+                  isScrollable: true,
+                  tabs: _tabLabels.map((label) => Tab(text: label)).toList(),
+                  labelColor: AppTheme.primaryColor,
+                  unselectedLabelColor: Colors.grey[600],
+                  indicatorColor: AppTheme.primaryColor,
+                ),
             ],
           ),
         ),
@@ -208,7 +209,7 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: _loadFaqs,
+              onPressed: _loadCategories,
               child: const Text('다시 시도'),
             ),
           ],
@@ -250,7 +251,7 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
     }
 
     return RefreshIndicator(
-      onRefresh: _loadFaqs,
+      onRefresh: _loadCategories,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: _filteredFaqs.length,
@@ -263,39 +264,63 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildFaqCard(Faq faq) {
+  Widget _buildFaqCard(FAQ faq) {
     return Card(
       elevation: 2,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          onExpansionChanged: (expanded) {
+            if (expanded) {
+              _faqService.incrementViewCount(faq.id);
+            }
+          },
           leading: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             decoration: BoxDecoration(
-              color: _getFaqTypeColor(faq.faqType).withOpacity(0.1),
+              color: AppTheme.primaryColor.withOpacity(0.1),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              faq.faqType.displayName,
+              faq.category,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: _getFaqTypeColor(faq.faqType),
+                color: AppTheme.primaryColor,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
           title: Text(
-            faq.title,
+            faq.question,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              faq.formattedDate,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[500],
-              ),
+            child: Row(
+              children: [
+                Text(
+                  '${faq.createdAt.year}.${faq.createdAt.month.toString().padLeft(2, '0')}.${faq.createdAt.day.toString().padLeft(2, '0')}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey[500],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '조회 ${faq.viewCount}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey[400],
+                  ),
+                ),
+                if (faq.isPopular) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.star,
+                    size: 16,
+                    color: Colors.amber,
+                  ),
+                ],
+              ],
             ),
           ),
           children: [
@@ -330,7 +355,7 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
                     ),
                     const SizedBox(height: 8),
                     SelectableText(
-                      faq.content,
+                      faq.answer,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         height: 1.5,
                       ),
@@ -343,24 +368,5 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
         ),
       ),
     );
-  }
-
-  Color _getFaqTypeColor(FaqType type) {
-    switch (type) {
-      case FaqType.general:
-        return Colors.blue;
-      case FaqType.order:
-        return Colors.green;
-      case FaqType.delivery:
-        return Colors.orange;
-      case FaqType.refund:
-        return Colors.red;
-      case FaqType.product:
-        return Colors.purple;
-      case FaqType.account:
-        return Colors.teal;
-      case FaqType.etc:
-        return Colors.grey;
-    }
   }
 }

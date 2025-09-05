@@ -12,16 +12,53 @@ class NoticeListPage extends StatefulWidget {
   State<NoticeListPage> createState() => _NoticeListPageState();
 }
 
-class _NoticeListPageState extends State<NoticeListPage> {
+class _NoticeListPageState extends State<NoticeListPage> with TickerProviderStateMixin {
   final NoticeService _noticeService = NoticeService();
   List<Notice> _notices = [];
+  List<Notice> _pinnedNotices = [];
   bool _isLoading = true;
   String? _error;
+  
+  late TabController _tabController;
+  final List<NoticeType?> _tabTypes = [
+    null, // 전체
+    NoticeType.general,
+    NoticeType.system,
+    NoticeType.event,
+    NoticeType.maintenance,
+    NoticeType.update,
+    NoticeType.policy,
+  ];
+
+  final List<String> _tabLabels = [
+    '전체',
+    '일반공지',
+    '시스템',
+    '이벤트',
+    '점검',
+    '업데이트',
+    '정책',
+  ];
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: _tabTypes.length, vsync: this);
+    _tabController.addListener(_onTabChanged);
     _loadNotices();
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _onTabChanged() {
+    if (!_tabController.indexIsChanging) {
+      _loadNotices();
+    }
   }
 
   Future<void> _loadNotices() async {
@@ -31,10 +68,22 @@ class _NoticeListPageState extends State<NoticeListPage> {
         _error = null;
       });
 
-      final notices = await _noticeService.getUserNotices();
+      final selectedType = _tabTypes[_tabController.index];
+      
+      // Load notices based on selected tab
+      final notices = await _noticeService.getAllNotices(
+        type: selectedType,
+      );
+      
+      // Load pinned notices separately if on "전체" tab
+      List<Notice> pinnedNotices = [];
+      if (selectedType == null) {
+        pinnedNotices = await _noticeService.getPinnedNotices();
+      }
       
       setState(() {
         _notices = notices;
+        _pinnedNotices = pinnedNotices;
         _isLoading = false;
       });
     } catch (e) {
@@ -51,6 +100,14 @@ class _NoticeListPageState extends State<NoticeListPage> {
       appBar: CustomAppBar(
         title: '공지사항',
         showBackButton: true,
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabs: _tabLabels.map((label) => Tab(text: label)).toList(),
+          labelColor: AppTheme.primaryColor,
+          unselectedLabelColor: Colors.grey[600],
+          indicatorColor: AppTheme.primaryColor,
+        ),
       ),
       body: _buildBody(),
     );
@@ -98,7 +155,7 @@ class _NoticeListPageState extends State<NoticeListPage> {
       );
     }
 
-    if (_notices.isEmpty) {
+    if (_notices.isEmpty && _pinnedNotices.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -124,21 +181,28 @@ class _NoticeListPageState extends State<NoticeListPage> {
       onRefresh: _loadNotices,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: _notices.length,
+        itemCount: _pinnedNotices.length + _notices.length,
         separatorBuilder: (context, index) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          final notice = _notices[index];
-          return _buildNoticeCard(notice);
+          if (index < _pinnedNotices.length) {
+            final notice = _pinnedNotices[index];
+            return _buildNoticeCard(notice, isPinned: true);
+          } else {
+            final notice = _notices[index - _pinnedNotices.length];
+            return _buildNoticeCard(notice);
+          }
         },
       ),
     );
   }
 
-  Widget _buildNoticeCard(Notice notice) {
+  Widget _buildNoticeCard(Notice notice, {bool isPinned = false}) {
     return Card(
-      elevation: 2,
+      elevation: isPinned ? 3 : 2,
+      color: isPinned ? AppTheme.primaryColor.withOpacity(0.05) : null,
       child: InkWell(
         onTap: () {
+          _noticeService.incrementViewCount(notice.id);
           context.push('/profile/notices/${notice.id}');
         },
         borderRadius: BorderRadius.circular(8),
@@ -157,6 +221,14 @@ class _NoticeListPageState extends State<NoticeListPage> {
                     ),
                     const SizedBox(width: 4),
                   ],
+                  if (notice.isImportant) ...[
+                    Icon(
+                      Icons.priority_high,
+                      size: 16,
+                      color: Colors.red,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
                   Expanded(
                     child: Text(
                       notice.title,
@@ -168,6 +240,21 @@ class _NoticeListPageState extends State<NoticeListPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: _getTypeColor(notice.type).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      notice.typeDisplayName,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: _getTypeColor(notice.type),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Icon(
                     Icons.arrow_forward_ios,
                     size: 16,
@@ -187,27 +274,45 @@ class _NoticeListPageState extends State<NoticeListPage> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      notice.type,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppTheme.primaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                  Icon(
+                    Icons.schedule,
+                    size: 14,
+                    color: Colors.grey[500],
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 4),
                   Text(
-                    _formatDate(notice.createdAt),
+                    notice.formattedDate,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey[500],
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Icon(
+                    Icons.visibility,
+                    size: 14,
+                    color: Colors.grey[500],
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${notice.viewCount}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[500],
+                    ),
+                  ),
+                  if (notice.hasAttachments) ...[
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.attach_file,
+                      size: 14,
+                      color: Colors.grey[500],
+                    ),
+                    Text(
+                      '첨부 ${notice.attachments.length}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[500],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -217,18 +322,20 @@ class _NoticeListPageState extends State<NoticeListPage> {
     );
   }
 
-  String _formatDate(DateTime date) {
-    final now = DateTime.now();
-    final difference = now.difference(date);
-
-    if (difference.inDays == 0) {
-      return '오늘';
-    } else if (difference.inDays == 1) {
-      return '어제';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}일 전';
-    } else {
-      return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')}';
+  Color _getTypeColor(NoticeType type) {
+    switch (type) {
+      case NoticeType.general:
+        return Colors.blue;
+      case NoticeType.system:
+        return Colors.red;
+      case NoticeType.event:
+        return Colors.purple;
+      case NoticeType.maintenance:
+        return Colors.orange;
+      case NoticeType.update:
+        return Colors.green;
+      case NoticeType.policy:
+        return Colors.grey;
     }
   }
 }

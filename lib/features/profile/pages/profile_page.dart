@@ -74,14 +74,6 @@ class ProfilePage extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
 
-          Text(
-            '다양한 혜택과 서비스를 이용해보세요',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-          ),
           const SizedBox(height: 48),
 
           // Login Button
@@ -166,14 +158,14 @@ class ProfilePage extends ConsumerWidget {
             icon: Icons.shopping_bag_outlined,
             title: '주문내역',
             onTap: () {
-              _showFeatureComingSoon(context, '주문내역');
+              context.push('/profile/orders');
             },
           ),
           _buildMenuItem(
             icon: Icons.favorite_outline,
             title: '찜한 상품',
             onTap: () {
-              _showFeatureComingSoon(context, '찜한 상품');
+              context.push('/profile/wishlist');
             },
           ),
           _buildMenuItem(
@@ -199,21 +191,21 @@ class ProfilePage extends ConsumerWidget {
             icon: Icons.help_outline,
             title: '자주 묻는 질문',
             onTap: () {
-              _showFeatureComingSoon(context, '자주 묻는 질문');
+              context.push('/profile/faq');
             },
           ),
           _buildMenuItem(
             icon: Icons.contact_support_outlined,
             title: '문의하기',
             onTap: () {
-              _showFeatureComingSoon(context, '문의하기');
+              context.push('/profile/inquiry');
             },
           ),
           _buildMenuItem(
             icon: Icons.announcement_outlined,
             title: '공지사항',
             onTap: () {
-              _showFeatureComingSoon(context, '공지사항');
+              context.push('/profile/notice');
             },
           ),
         ]),
@@ -239,7 +231,7 @@ class ProfilePage extends ConsumerWidget {
             icon: Icons.security,
             title: '보안 설정',
             onTap: () {
-              _showFeatureComingSoon(context, '보안 설정');
+              context.push('/profile/password-change');
             },
           ),
         ]),

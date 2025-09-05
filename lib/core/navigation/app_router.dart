@@ -17,6 +17,11 @@ import '../../features/profile/pages/profile_edit_page.dart';
 import '../../features/profile/pages/password_change_page.dart';
 import '../../features/profile/pages/address_list_page.dart';
 import '../../features/profile/pages/address_form_page.dart';
+import '../../features/profile/pages/order_list_page.dart';
+import '../../features/profile/pages/wishlist_page.dart';
+import '../../features/profile/pages/faq_page.dart';
+import '../../features/profile/pages/inquiry_list_page.dart';
+import '../../features/profile/pages/notice_list_page.dart';
 import '../../shared/widgets/main_layout.dart';
 
 class AppRoutes {
@@ -46,10 +51,15 @@ class AppRoutes {
   
   // Profile routes
   static const String profileEdit = '/profile/edit';
-  static const String passwordChange = '/profile/password';
+  static const String passwordChange = '/profile/password-change';
   static const String addressList = '/profile/addresses';
   static const String addressAdd = '/profile/addresses/add';
   static const String addressEdit = '/profile/addresses/edit';
+  static const String orders = '/profile/orders';
+  static const String wishlist = '/profile/wishlist';
+  static const String faq = '/profile/faq';
+  static const String inquiry = '/profile/inquiry';
+  static const String notice = '/profile/notice';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -164,6 +174,28 @@ final GoRouter appRouter = GoRouter(
         final addressId = state.pathParameters['addressId']!;
         return AddressFormPage(addressId: addressId);
       },
+    ),
+    
+    // Additional profile pages
+    GoRoute(
+      path: AppRoutes.orders,
+      builder: (context, state) => const OrderListPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.wishlist,
+      builder: (context, state) => const WishlistPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.faq,
+      builder: (context, state) => const FaqPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.inquiry,
+      builder: (context, state) => const InquiryListPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.notice,
+      builder: (context, state) => const NoticeListPage(),
     ),
   ],
   

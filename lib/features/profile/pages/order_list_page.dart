@@ -301,11 +301,11 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
                       color: Colors.grey[200],
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: order.products.isNotEmpty && order.products.first.imageUrl != null
+                    child: order.items.isNotEmpty && order.items.first.imageUrl != null
                         ? ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.network(
-                              order.products.first.imageUrl!,
+                              order.items.first.imageUrl!,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
                                 return const Icon(
@@ -326,7 +326,9 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          order.productSummary,
+                          order.items.isNotEmpty 
+                              ? '${order.items.first.productName}${order.items.length > 1 ? ' 외 ${order.items.length - 1}건' : ''}'
+                              : '주문상품',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -356,7 +358,7 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    order.paymentMethod.displayName,
+                    '결제완료',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey[600],
                     ),
@@ -377,7 +379,7 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
                     ),
                   ),
                   const Spacer(),
-                  if (order.canCancel)
+                  if (order.orderStatus == OrderStatus.pending || order.orderStatus == OrderStatus.confirmed)
                     TextButton(
                       onPressed: () => _cancelOrder(order),
                       style: TextButton.styleFrom(

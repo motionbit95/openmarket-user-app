@@ -188,21 +188,34 @@ class _InquiryListPageState extends State<InquiryListPage> {
             children: [
               Row(
                 children: [
-                  Expanded(
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: _getCategoryColor(inquiry.category).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                     child: Text(
-                      inquiry.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      inquiry.categoryDisplayName,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: _getCategoryColor(inquiry.category),
+                        fontWeight: FontWeight.w500,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  _buildStatusChip(inquiry.inquiryStatus),
+                  const Spacer(),
+                  _buildStatusChip(inquiry.status),
                 ],
               ),
               const SizedBox(height: 8),
+              Text(
+                inquiry.title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 6),
               Text(
                 inquiry.content,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -221,12 +234,12 @@ class _InquiryListPageState extends State<InquiryListPage> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    inquiry.formattedCreatedAt,
+                    inquiry.formattedDate,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey[500],
                     ),
                   ),
-                  if (inquiry.hasAttachments) ...[
+                  if (inquiry.attachments.isNotEmpty) ...[
                     const SizedBox(width: 12),
                     Icon(
                       Icons.attach_file,
@@ -240,8 +253,22 @@ class _InquiryListPageState extends State<InquiryListPage> {
                       ),
                     ),
                   ],
+                  if (inquiry.isSecret) ...[
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.lock,
+                      size: 14,
+                      color: Colors.grey[500],
+                    ),
+                    Text(
+                      '비공개',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[500],
+                      ),
+                    ),
+                  ],
                   const Spacer(),
-                  if (inquiry.hasAnswer)
+                  if (inquiry.hasReply)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
@@ -267,6 +294,7 @@ class _InquiryListPageState extends State<InquiryListPage> {
                         ],
                       ),
                     ),
+                  const SizedBox(width: 8),
                   Icon(
                     Icons.arrow_forward_ios,
                     size: 16,
@@ -284,14 +312,14 @@ class _InquiryListPageState extends State<InquiryListPage> {
   Widget _buildStatusChip(InquiryStatus status) {
     Color color;
     switch (status) {
-      case InquiryStatus.received:
+      case InquiryStatus.pending:
         color = Colors.orange;
         break;
-      case InquiryStatus.processing:
-        color = Colors.blue;
-        break;
-      case InquiryStatus.completed:
+      case InquiryStatus.replied:
         color = Colors.green;
+        break;
+      case InquiryStatus.closed:
+        color = Colors.grey;
         break;
     }
 
@@ -309,5 +337,24 @@ class _InquiryListPageState extends State<InquiryListPage> {
         ),
       ),
     );
+  }
+
+  Color _getCategoryColor(InquiryCategory category) {
+    switch (category) {
+      case InquiryCategory.general:
+        return Colors.blue;
+      case InquiryCategory.product:
+        return Colors.purple;
+      case InquiryCategory.order:
+        return Colors.green;
+      case InquiryCategory.payment:
+        return Colors.orange;
+      case InquiryCategory.account:
+        return Colors.teal;
+      case InquiryCategory.technical:
+        return Colors.red;
+      case InquiryCategory.other:
+        return Colors.grey;
+    }
   }
 }

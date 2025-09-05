@@ -45,6 +45,7 @@ dependencies:
   
   # HTTP & API
   dio: ^5.7.0
+  http: ^1.2.2
   pretty_dio_logger: ^1.4.0
   json_annotation: ^4.9.0
   
