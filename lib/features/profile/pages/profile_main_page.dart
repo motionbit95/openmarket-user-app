@@ -131,10 +131,22 @@ class ProfileMainPage extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _buildQuickActionItem(
-          '쿠폰',
-          () => context.push('/profile/coupons'),
-          fullWidth: true,
+        Row(
+          children: [
+            Expanded(
+              child: _buildQuickActionItem(
+                '쿠폰함',
+                () => context.push('/profile/coupons'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildQuickActionItem(
+                '최근본상품',
+                () => context.push('/profile/recently-viewed'),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -215,6 +227,7 @@ class ProfileMainPage extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         _buildSimpleMenuItem('배송 주소록 관리', () => context.push('/profile/addresses')),
+        _buildSimpleMenuItem('알림설정', () => context.push('/profile/notification-settings')),
         _buildSimpleMenuItem('마일리지 포인트', () => context.push('/profile/points')),
         _buildSimpleMenuItem('문의내역', () => context.push('/profile/inquiry-history')),
       ],

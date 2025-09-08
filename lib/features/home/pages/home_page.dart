@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/product_provider.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../../../features/cart/providers/cart_provider.dart';
+import '../../../features/profile/providers/recently_viewed_provider.dart' as recently_viewed;
 import '../../../shared/widgets/responsive_layout.dart';
 import '../widgets/home_banner.dart';
 import '../widgets/home_category_grid.dart';
@@ -51,22 +53,52 @@ class _HomePageState extends ConsumerState<HomePage> {
 
               const SizedBox(height: AppConstants.largePadding),
 
-              // 개인화 추천 상품
+              // 최근 본 상품
               Consumer(
                 builder: (context, ref, child) {
-                  final personalizedProducts = ref.watch(
-                    personalizedProductsProvider,
-                  );
-                  final isLoading = ref
-                      .watch(productProvider)
-                      .isLoadingPersonalized;
+                  final authState = ref.watch(authProvider);
+                  
+                  // 로그인하지 않은 경우 빈 상품 목록으로 즉시 렌더링
+                  if (!authState.isLoggedIn) {
+                    return ProductSection(
+                      title: '👀 최근 본 상품',
+                      subtitle: '로그인 후 상품 조회 기록을 확인하세요',
+                      products: const [],
+                      isLoading: false,
+                      showViewAllButton: false,
+                    );
+                  }
 
-                  return ProductSection(
-                    title: '🎯 맞춤 추천',
-                    subtitle: '당신을 위한 특별한 상품들',
-                    products: personalizedProducts,
-                    isLoading: isLoading,
-                    onViewAll: () => _navigateToSearch(context, '맞춤추천'),
+                  // 로그인한 사용자만 provider 사용
+                  final recentlyViewedAsync = ref.watch(recently_viewed.recentlyViewedNotifierProvider);
+
+                  return recentlyViewedAsync.when(
+                    data: (products) {
+                      return ProductSection(
+                        title: '👀 최근 본 상품',
+                        subtitle: products.isEmpty ? '상품을 둘러보고 기록을 만들어보세요' : '다시 보고 싶은 상품들',
+                        products: products.take(10).toList(),
+                        isLoading: false,
+                        onViewAll: products.isNotEmpty 
+                          ? () => context.push('/profile/recently-viewed')
+                          : null,
+                        showViewAllButton: products.length > 4,
+                      );
+                    },
+                    loading: () => ProductSection(
+                      title: '👀 최근 본 상품',
+                      subtitle: '불러오는 중...',
+                      products: const [],
+                      isLoading: true,
+                      showViewAllButton: false,
+                    ),
+                    error: (_, __) => ProductSection(
+                      title: '👀 최근 본 상품',
+                      subtitle: '상품을 둘러보고 기록을 만들어보세요',
+                      products: const [],
+                      isLoading: false,
+                      showViewAllButton: false,
+                    ),
                   );
                 },
               ),

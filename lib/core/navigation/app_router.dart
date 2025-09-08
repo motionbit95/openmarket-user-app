@@ -25,6 +25,9 @@ import '../../features/profile/pages/inquiry_detail_page.dart';
 import '../../features/profile/pages/notice_list_page.dart';
 import '../../features/profile/pages/terms_of_service_page.dart';
 import '../../features/profile/pages/privacy_policy_page.dart';
+import '../../features/profile/pages/recently_viewed_page.dart';
+import '../../features/profile/pages/coupon_wallet_page.dart';
+import '../../features/profile/pages/notification_settings_page.dart';
 import '../../shared/widgets/main_layout.dart';
 
 class AppRoutes {
@@ -66,6 +69,9 @@ class AppRoutes {
   static const String notice = '/profile/notice';
   static const String termsOfService = '/profile/terms-of-service';
   static const String privacyPolicy = '/profile/privacy-policy';
+  static const String recentlyViewed = '/profile/recently-viewed';
+  static const String coupons = '/profile/coupons';
+  static const String notificationSettings = '/profile/notification-settings';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -221,6 +227,18 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.privacyPolicy,
       builder: (context, state) => const PrivacyPolicyPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.recentlyViewed,
+      builder: (context, state) => const RecentlyViewedPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.coupons,
+      builder: (context, state) => const CouponWalletPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.notificationSettings,
+      builder: (context, state) => const NotificationSettingsPage(),
     ),
   ],
   

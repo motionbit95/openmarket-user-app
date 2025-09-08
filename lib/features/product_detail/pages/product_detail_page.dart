@@ -18,6 +18,7 @@ import '../widgets/product_detail_bottom_bar.dart';
 import '../widgets/product_inquiry_section.dart';
 import '../widgets/product_option_selector.dart';
 import '../widgets/product_option_bottom_sheet.dart';
+import '../../profile/providers/recently_viewed_provider.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
@@ -37,14 +38,58 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Map<String, String> _selectedOptions = {};
   bool _isShippingExpanded = false;
   bool _isNoticesExpanded = false;
-
   @override
   void initState() {
     super.initState();
     // 최근 본 상품에 기록
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(productServiceProvider).recordRecentlyViewed(widget.productId);
+      _recordRecentlyViewed();
     });
+  }
+
+  Future<void> _recordRecentlyViewed() async {
+    try {
+      // 로그인 상태 확인
+      final authState = ref.read(authProvider);
+      if (authState.user?.id == null) {
+        return;
+      }
+
+      // 1초 후에 상품 정보를 확인하여 기록 (데이터 로딩 대기)
+      await Future.delayed(const Duration(seconds: 1));
+      
+      final productAsync = ref.read(productDetailProvider(widget.productId));
+      if (productAsync.hasValue) {
+        final product = productAsync.value!;
+        await _recordProductView(product);
+      }
+    } catch (e) {
+      // Handle error silently
+    }
+  }
+
+  Future<void> _recordProductView(Product product) async {
+    try {
+      // 로그인 상태 확인
+      final authState = ref.read(authProvider);
+      if (authState.user?.id == null) {
+        return; // 로그인하지 않은 사용자는 기록하지 않음
+      }
+
+      final notifier = ref.read(recentlyViewedNotifierProvider.notifier);
+      await notifier.addProduct(
+        product.id,
+        product.displayName,
+        product.prices?.salePrice ?? 0,
+        originalPrice: product.prices?.originalPrice,
+        imageUrl: product.imageUrls.isNotEmpty ? product.imageUrls.first : null,
+        categoryName: product.categoryCode,
+        isAvailable: product.isAvailable,
+      );
+      
+    } catch (e) {
+      // Handle error silently
+    }
   }
 
   @override

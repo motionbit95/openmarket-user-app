@@ -31,8 +31,8 @@ class TokenManager {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(AppConstants.authTokenKey, token);
     
-    // Schedule automatic refresh
-    _scheduleTokenRefresh(token);
+    // 자동 새로고침 스케줄링 비활성화 (무한 루프 방지)
+    // _scheduleTokenRefresh(token);
   }
   
   /// Clear the stored token
@@ -86,7 +86,13 @@ class TokenManager {
       
       final newToken = response.data['token'] as String?;
       if (newToken != null) {
-        await setToken(newToken);
+        // 새 토큰 저장 시 자동 refresh 스케줄링 방지 (무한 루프 방지)
+        _currentToken = newToken;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(AppConstants.authTokenKey, newToken);
+        
+        // 자동 스케줄링 완전 비활성화
+        // _scheduleTokenRefresh(newToken);
         return newToken;
       }
       return null;
@@ -135,9 +141,10 @@ class TokenManager {
     final token = await getToken();
     if (token == null) return null;
     
-    if (isTokenExpired(token)) {
-      return await refreshToken();
-    }
+    // 자동 토큰 새로고침 비활성화 (무한 루프 방지)
+    // if (isTokenExpired(token)) {
+    //   return await refreshToken();
+    // }
     
     return token;
   }
@@ -146,11 +153,13 @@ class TokenManager {
   Future<void> initialize() async {
     final token = await getToken();
     if (token != null) {
-      if (isTokenExpired(token)) {
-        await refreshToken();
-      } else {
-        _scheduleTokenRefresh(token);
-      }
+      // 임시로 자동 새로고침 비활성화 (무한 루프 방지)
+      // if (isTokenExpired(token)) {
+      //   await refreshToken();
+      // } else {
+      //   _scheduleTokenRefresh(token);
+      // }
+      print('TokenManager initialized with existing token');
     }
   }
 }

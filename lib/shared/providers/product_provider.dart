@@ -102,62 +102,41 @@ class ProductNotifier extends StateNotifier<ProductState> {
 
   // 인기 상품 로드
   Future<void> loadPopularProducts() async {
-    try {
-      state = state.copyWith(isLoadingPopular: true, error: null);
-      
-      final products = await _productService.getPopularProducts();
-      final availableProducts = products.where((product) => product.isAvailable).toList();
-      
-      state = state.copyWith(
-        popularProducts: availableProducts,
-        isLoadingPopular: false,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoadingPopular: false,
-        error: e.toString(),
-      );
-    }
+    state = state.copyWith(isLoadingPopular: true, error: null);
+    
+    final products = await _productService.getPopularProducts();
+    final availableProducts = products.where((product) => product.isAvailable).toList();
+    
+    state = state.copyWith(
+      popularProducts: availableProducts,
+      isLoadingPopular: false,
+    );
   }
 
   // 신상품 로드
   Future<void> loadNewProducts() async {
-    try {
-      state = state.copyWith(isLoadingNew: true, error: null);
-      
-      final products = await _productService.getNewProducts();
-      final availableProducts = products.where((product) => product.isAvailable).toList();
-      
-      state = state.copyWith(
-        newProducts: availableProducts,
-        isLoadingNew: false,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoadingNew: false,
-        error: e.toString(),
-      );
-    }
+    state = state.copyWith(isLoadingNew: true, error: null);
+    
+    final products = await _productService.getNewProducts();
+    final availableProducts = products.where((product) => product.isAvailable).toList();
+    
+    state = state.copyWith(
+      newProducts: availableProducts,
+      isLoadingNew: false,
+    );
   }
 
   // 할인 상품 로드
   Future<void> loadDiscountedProducts() async {
-    try {
-      state = state.copyWith(isLoadingDiscounted: true, error: null);
-      
-      final products = await _productService.getDiscountedProducts();
-      final availableProducts = products.where((product) => product.isAvailable).toList();
-      
-      state = state.copyWith(
-        discountedProducts: availableProducts,
-        isLoadingDiscounted: false,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoadingDiscounted: false,
-        error: e.toString(),
-      );
-    }
+    state = state.copyWith(isLoadingDiscounted: true, error: null);
+    
+    final products = await _productService.getDiscountedProducts();
+    final availableProducts = products.where((product) => product.isAvailable).toList();
+    
+    state = state.copyWith(
+      discountedProducts: availableProducts,
+      isLoadingDiscounted: false,
+    );
   }
 
   // 모든 홈 화면 데이터 로드

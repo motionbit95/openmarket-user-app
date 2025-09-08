@@ -21,26 +21,36 @@ class ProductService {
       
       throw Exception('Failed to load personalized recommendations');
     } catch (e) {
-      throw Exception('Error fetching personalized recommendations: $e');
+      // API 실패시 빈 리스트 반환
+      return [];
     }
   }
 
   // 인기 상품
   Future<List<Product>> getPopularProducts({int limit = 8}) async {
     try {
+      print('Attempting to fetch popular products from API...');
       final response = await _apiClient.dio.get(
         '/recommendations/popular',
         queryParameters: {'limit': limit},
       );
       
+      print('API response status: ${response.statusCode}');
+      print('API response data: ${response.data}');
+      
       if (response.data['success'] == true) {
         final List<dynamic> productsJson = response.data['data'];
-        return productsJson.map((json) => Product.fromJson(json)).toList();
+        final products = productsJson.map((json) => Product.fromJson(json)).toList();
+        print('Successfully loaded ${products.length} popular products from API');
+        return products;
       }
       
       throw Exception('Failed to load popular products');
     } catch (e) {
-      throw Exception('Error fetching popular products: $e');
+      print('API failed for popular products: $e');
+      print('Returning empty list for popular products');
+      // API 실패시 빈 리스트 반환
+      return [];
     }
   }
 
@@ -258,7 +268,8 @@ class ProductService {
       
       throw Exception('Failed to load new products');
     } catch (e) {
-      throw Exception('Error fetching new products: $e');
+      // API 실패시 빈 리스트 반환
+      return [];
     }
   }
 
@@ -281,7 +292,9 @@ class ProductService {
       
       throw Exception('Failed to load discounted products');
     } catch (e) {
-      throw Exception('Error fetching discounted products: $e');
+      // API 실패시 빈 리스트 반환
+      return [];
     }
   }
+
 }

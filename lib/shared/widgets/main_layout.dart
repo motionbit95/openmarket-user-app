@@ -55,27 +55,51 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   ];
 
   void _onItemTapped(int index) {
-    if (index != _selectedIndex) {
-      setState(() {
-        _selectedIndex = index;
-      });
-      context.go(_navItems[index].route);
+    if (index >= 0 && index < _navItems.length) {
+      final route = _navItems[index].route;
+      final currentLocation = GoRouterState.of(context).uri.path;
+      
+      // 홈 경로는 항상 이동 허용
+      if (route == '/') {
+        context.go(route);
+        return;
+      }
+      
+      // 현재 경로와 다른 경우에만 이동
+      if (currentLocation != route && !currentLocation.startsWith(route)) {
+        context.go(route);
+      }
     }
   }
 
   int _getCurrentIndex(String location) {
+    // 정확한 매칭을 먼저 시도
     for (int i = 0; i < _navItems.length; i++) {
       if (location == _navItems[i].route) {
         return i;
       }
     }
+    
+    // 부분 매칭으로 시도 (하위 경로 포함)
+    for (int i = 0; i < _navItems.length; i++) {
+      final route = _navItems[i].route;
+      if (route != '/' && location.startsWith(route)) {
+        return i;
+      }
+    }
+    
+    // 홈 경로 특별 처리 ('/'는 다른 경로에 포함될 수 있으므로)
+    if (location == '/' || location == '/home') {
+      return 0;
+    }
+    
     return 0; // Default to home
   }
 
   @override
   Widget build(BuildContext context) {
     final currentLocation = GoRouterState.of(context).uri.path;
-    _selectedIndex = _getCurrentIndex(currentLocation);
+    final currentIndex = _getCurrentIndex(currentLocation);
 
     return ResponsiveScaffold(
       body: widget.child,
@@ -91,7 +115,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
-          currentIndex: _selectedIndex,
+          currentIndex: currentIndex,
           onTap: _onItemTapped,
           elevation: 0,
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,

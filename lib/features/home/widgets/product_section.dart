@@ -11,6 +11,7 @@ class ProductSection extends StatelessWidget {
   final bool isLoading;
   final VoidCallback? onViewAll;
   final bool showDiscountOnly;
+  final bool showViewAllButton;
 
   const ProductSection({
     super.key,
@@ -20,6 +21,7 @@ class ProductSection extends StatelessWidget {
     this.isLoading = false,
     this.onViewAll,
     this.showDiscountOnly = false,
+    this.showViewAllButton = true,
   });
 
   @override
@@ -87,7 +89,7 @@ class ProductSection extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (onViewAll != null && !isLoading && products.isNotEmpty)
+                if (onViewAll != null && showViewAllButton && !isLoading && products.isNotEmpty)
                   Container(
                     decoration: BoxDecoration(
                       color: AppTheme.primaryColor.withValues(alpha: 0.08),
@@ -157,26 +159,25 @@ class ProductSection extends StatelessWidget {
   }
 
   Widget _buildLoadingIndicator() {
-    return SizedBox(
-      height: 260,
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
-        scrollDirection: Axis.horizontal,
-        itemCount: 3,
-        itemBuilder: (context, index) {
-          return Container(
-            width: 160,
-            margin: const EdgeInsets.only(right: 12),
-            child: _buildShimmerCard(),
-          );
-        },
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 16,
+          childAspectRatio: 0.75,
+        ),
+        itemCount: 6, // 3행 x 2열
+        itemBuilder: (context, index) => _buildShimmerCard(),
       ),
     );
   }
 
   Widget _buildShimmerCard() {
     return Container(
-      height: 260,
       decoration: BoxDecoration(
         color: Colors.grey[200],
         borderRadius: BorderRadius.circular(16),
@@ -237,6 +238,9 @@ class ProductSection extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    // 최근 본 상품 섹션인지 확인
+    final isRecentlyViewed = title.contains('최근 본 상품');
+    
     return Container(
       height: 200,
       margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
@@ -251,20 +255,20 @@ class ProductSection extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.shopping_bag_outlined,
+            isRecentlyViewed ? Icons.history : Icons.shopping_bag_outlined,
             size: 48,
             color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 12),
           Text(
-            '상품이 없습니다',
+            isRecentlyViewed ? '최근 본 상품이 없습니다' : '상품이 없습니다',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: AppTheme.textSecondary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            '곧 새로운 상품을 준비할 예정입니다',
+            isRecentlyViewed ? '상품을 둘러보고 나만의 쇼핑 기록을 만들어보세요' : '곧 새로운 상품을 준비할 예정입니다',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: AppTheme.textLight,
             ),

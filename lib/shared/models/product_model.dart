@@ -136,6 +136,15 @@ class Product {
   bool get isAvailable => displayStatus == 'DISPLAYED' && isInStock;
   
   String get productName => displayName;
+  
+  // 이미지 URL 리스트 getter 추가
+  List<String> get imageUrls {
+    if (images?.isNotEmpty == true) {
+      return images!.map((img) => img.url).toList();
+    }
+    return [];
+  }
+  
   String? get mainImage {
     if (images?.isNotEmpty == true) {
       // 메인 이미지 우선 반환
