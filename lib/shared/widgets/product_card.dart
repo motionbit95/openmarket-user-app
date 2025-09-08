@@ -6,6 +6,7 @@ import '../models/product_model.dart';
 class ProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback? onTap;
+  final Function(String)? onWishlistToggle;
   final bool showDiscount;
   final bool showRating;
   final ProductCardStyle style;
@@ -15,6 +16,7 @@ class ProductCard extends StatefulWidget {
     super.key,
     required this.product,
     this.onTap,
+    this.onWishlistToggle,
     this.showDiscount = true,
     this.showRating = true,
     this.style = ProductCardStyle.standard,
@@ -331,7 +333,10 @@ class _ProductCardState extends State<ProductCard>
               _wishlistAnimationController.forward().then((_) {
                 _wishlistAnimationController.reverse();
               });
-              // TODO: 찜 목록 API 연동
+              // Wishlist functionality - to be integrated with backend API
+              if (widget.onWishlistToggle != null) {
+                widget.onWishlistToggle!(widget.product.id);
+              }
               _showWishlistFeedback();
             },
             onTapDown: (details) {}, // 이벤트 분리용
@@ -765,8 +770,9 @@ class _HorizontalProductCardState extends State<HorizontalProductCard>
 class ListProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback? onTap;
+  final Function(String)? onWishlistToggle;
 
-  const ListProductCard({super.key, required this.product, this.onTap});
+  const ListProductCard({super.key, required this.product, this.onTap, this.onWishlistToggle});
 
   @override
   State<ListProductCard> createState() => _ListProductCardState();
@@ -980,7 +986,10 @@ class _ListProductCardState extends State<ListProductCard>
                           _wishlistAnimationController.forward().then((_) {
                             _wishlistAnimationController.reverse();
                           });
-                          // TODO: 찜 목록 API 연동
+                          // Wishlist functionality - to be integrated with backend API
+              if (widget.onWishlistToggle != null) {
+                widget.onWishlistToggle!(widget.product.id);
+              }
                           _showWishlistFeedback();
                         },
                         child: Container(
@@ -1168,6 +1177,7 @@ class _ListProductCardState extends State<ListProductCard>
 class ResponsiveProductCard extends StatefulWidget {
   final Product product;
   final VoidCallback? onTap;
+  final Function(String)? onWishlistToggle;
   final bool showDiscount;
   final bool showRating;
   final bool showWishlist;
@@ -1176,6 +1186,7 @@ class ResponsiveProductCard extends StatefulWidget {
     super.key,
     required this.product,
     this.onTap,
+    this.onWishlistToggle,
     this.showDiscount = true,
     this.showRating = true,
     this.showWishlist = true,
@@ -1416,7 +1427,10 @@ class _ResponsiveProductCardState extends State<ResponsiveProductCard>
               _wishlistAnimationController.forward().then((_) {
                 _wishlistAnimationController.reverse();
               });
-              // TODO: 찜 목록 API 연동
+              // Wishlist functionality - to be integrated with backend API
+              if (widget.onWishlistToggle != null) {
+                widget.onWishlistToggle!(widget.product.id);
+              }
               _showWishlistFeedback();
             },
             onTapDown: (details) {}, // 이벤트 분리용

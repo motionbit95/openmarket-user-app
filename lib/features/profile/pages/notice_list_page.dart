@@ -148,7 +148,7 @@ class _NoticeListPageState extends State<NoticeListPage> {
   Widget _buildNoticeCard(Notice notice, {bool isPinned = false}) {
     return Card(
       elevation: isPinned ? 3 : 2,
-      color: isPinned ? AppTheme.primaryColor.withOpacity(0.05) : null,
+      color: isPinned ? AppTheme.primaryColor.withValues(alpha: 0.05) : null,
       child: InkWell(
         onTap: () {
           _noticeService.incrementViewCount(notice.id);
@@ -185,7 +185,7 @@ class _NoticeListPageState extends State<NoticeListPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _getTypeColor(notice.type).withOpacity(0.1),
+                      color: _getTypeColor(notice.type).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -312,7 +312,7 @@ class _NoticeListPageState extends State<NoticeListPage> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: _getTypeColor(notice.type).withOpacity(0.1),
+                                color: _getTypeColor(notice.type).withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(

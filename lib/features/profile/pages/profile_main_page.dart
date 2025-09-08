@@ -21,10 +21,8 @@ class ProfileMainPage extends ConsumerWidget {
         colorScheme: ThemeData.light().colorScheme.copyWith(
           primary: AppTheme.primaryColor,
           secondary: AppTheme.primaryColor,
-          background: const Color(0xFFF7F7F7),
-          surface: Colors.white,
+          surface: const Color(0xFFF7F7F7),
           onSurface: Colors.black,
-          onBackground: Colors.black,
           onPrimary: Colors.white,
           onSecondary: Colors.white,
         ),
@@ -40,7 +38,7 @@ class ProfileMainPage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildUserInfoSection(context),
+              _buildUserInfoSection(context, ref, user),
               const SizedBox(height: 32),
               _buildShoppingQuickActions(context),
               const SizedBox(height: 32),
@@ -57,7 +55,7 @@ class ProfileMainPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildUserInfoSection(BuildContext context) {
+  Widget _buildUserInfoSection(BuildContext context, WidgetRef ref, user) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -65,7 +63,7 @@ class ProfileMainPage extends ConsumerWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),

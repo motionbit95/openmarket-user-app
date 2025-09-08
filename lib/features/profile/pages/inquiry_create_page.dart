@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../services/inquiry_service.dart';
 import '../models/inquiry_model.dart';
 
-class InquiryCreatePage extends StatefulWidget {
+class InquiryCreatePage extends ConsumerStatefulWidget {
   const InquiryCreatePage({super.key});
 
   @override
-  State<InquiryCreatePage> createState() => _InquiryCreatePageState();
+  ConsumerState<InquiryCreatePage> createState() => _InquiryCreatePageState();
 }
 
-class _InquiryCreatePageState extends State<InquiryCreatePage> {
+class _InquiryCreatePageState extends ConsumerState<InquiryCreatePage> {
   final InquiryService _inquiryService = InquiryService();
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
@@ -20,8 +22,7 @@ class _InquiryCreatePageState extends State<InquiryCreatePage> {
   
   bool _isSubmitting = false;
   
-  // TODO: Get userId from auth service
-  final String _userId = '123';
+  String get _userId => ref.read(authProvider).user?.id ?? '';
 
   @override
   void dispose() {
@@ -153,10 +154,10 @@ class _InquiryCreatePageState extends State<InquiryCreatePage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.05),
+        color: Colors.blue.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.blue.withOpacity(0.2),
+          color: Colors.blue.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -203,7 +204,7 @@ class _InquiryCreatePageState extends State<InquiryCreatePage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -309,7 +310,7 @@ class _InquiryCreatePageState extends State<InquiryCreatePage> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

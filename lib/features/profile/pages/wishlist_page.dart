@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../models/wishlist_model.dart';
 import '../services/wishlist_service.dart';
 
-class WishlistPage extends StatefulWidget {
+class WishlistPage extends ConsumerStatefulWidget {
   const WishlistPage({super.key});
 
   @override
-  State<WishlistPage> createState() => _WishlistPageState();
+  ConsumerState<WishlistPage> createState() => _WishlistPageState();
 }
 
-class _WishlistPageState extends State<WishlistPage> {
+class _WishlistPageState extends ConsumerState<WishlistPage> {
   final WishlistService _wishlistService = WishlistService();
   List<WishlistProduct> _wishlistProducts = [];
   bool _isLoading = true;
@@ -20,8 +22,7 @@ class _WishlistPageState extends State<WishlistPage> {
   bool _isSelectionMode = false;
   Set<String> _selectedProducts = {};
 
-  // TODO: Get userId from auth service
-  final String _userId = 'user123';
+  String get _userId => ref.read(authProvider).user?.id ?? '';
 
   @override
   void initState() {
@@ -444,7 +445,7 @@ class _WishlistPageState extends State<WishlistPage> {
                   height: 32,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                   child: IconButton(
                     padding: EdgeInsets.zero,
@@ -480,7 +481,7 @@ class _WishlistPageState extends State<WishlistPage> {
                 width: double.infinity,
                 height: double.infinity,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.6),
+                  color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Center(
@@ -507,7 +508,7 @@ class _WishlistPageState extends State<WishlistPage> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

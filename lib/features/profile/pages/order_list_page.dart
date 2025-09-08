@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
 
-class OrderListPage extends StatefulWidget {
+class OrderListPage extends ConsumerStatefulWidget {
   const OrderListPage({super.key});
 
   @override
-  State<OrderListPage> createState() => _OrderListPageState();
+  ConsumerState<OrderListPage> createState() => _OrderListPageState();
 }
 
-class _OrderListPageState extends State<OrderListPage> with TickerProviderStateMixin {
+class _OrderListPageState extends ConsumerState<OrderListPage> with TickerProviderStateMixin {
   final OrderService _orderService = OrderService();
   List<Order> _orders = [];
   List<Order> _filteredOrders = [];
@@ -40,8 +42,7 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
     '취소/환불',
   ];
 
-  // TODO: Get userId from auth service
-  final String _userId = 'user123';
+  String get _userId => ref.read(authProvider).user?.id ?? '';
 
   @override
   void initState() {
@@ -367,7 +368,7 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _getPaymentStatusColor(order.paymentStatus).withOpacity(0.1),
+                      color: _getPaymentStatusColor(order.paymentStatus).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -403,7 +404,7 @@ class _OrderListPageState extends State<OrderListPage> with TickerProviderStateM
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: _getStatusColor(status).withOpacity(0.1),
+        color: _getStatusColor(status).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(

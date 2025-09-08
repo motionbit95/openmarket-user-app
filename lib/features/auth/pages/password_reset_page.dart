@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/custom_button.dart';
+import '../../../shared/providers/auth_provider.dart';
 
 class PasswordResetPage extends ConsumerStatefulWidget {
   const PasswordResetPage({super.key});
@@ -55,11 +56,13 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
     });
 
     try {
-      // TODO: Implement password reset email API
-      // await ref.read(authServiceProvider).sendPasswordResetCode(_emailController.text.trim());
+      final success = await ref.read(authProvider.notifier).sendPasswordResetCode(
+        _emailController.text.trim()
+      );
       
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 1));
+      if (!success) {
+        throw Exception('비밀번호 재설정 코드 발송에 실패했습니다.');
+      }
       
       setState(() {
         _currentStep = PasswordResetStep.verification;
@@ -95,16 +98,11 @@ class _PasswordResetPageState extends ConsumerState<PasswordResetPage> {
     });
 
     try {
-      // TODO: Implement password reset with verification
-      // final success = await ref.read(authServiceProvider).resetPassword(
-      //   _emailController.text.trim(),
-      //   _verificationCodeController.text.trim(),
-      //   _newPasswordController.text,
-      // );
-      
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 1));
-      const success = true; // Simulate success
+      final success = await ref.read(authProvider.notifier).resetPassword(
+        _emailController.text.trim(),
+        _verificationCodeController.text.trim(),
+        _newPasswordController.text,
+      );
       
       if (success) {
         setState(() {

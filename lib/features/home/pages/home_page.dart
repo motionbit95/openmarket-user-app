@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/product_provider.dart';
-import '../../../shared/models/product_model.dart';
 import '../../../features/cart/providers/cart_provider.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 import '../widgets/home_banner.dart';

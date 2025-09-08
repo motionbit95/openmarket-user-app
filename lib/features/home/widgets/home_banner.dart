@@ -112,13 +112,13 @@ class _HomeBannerState extends State<HomeBanner> {
         gradient: LinearGradient(
           colors: [
             banner.backgroundColor,
-            banner.backgroundColor.withOpacity(0.85),
+            banner.backgroundColor.withValues(alpha: 0.85),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1),
         // boxShadow 제거됨
       ),
       child: Stack(
@@ -131,7 +131,7 @@ class _HomeBannerState extends State<HomeBanner> {
               width: 140,
               height: 140,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
             ),
@@ -143,7 +143,7 @@ class _HomeBannerState extends State<HomeBanner> {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.04),
+                color: Colors.white.withValues(alpha: 0.04),
                 shape: BoxShape.circle,
               ),
             ),
@@ -155,7 +155,7 @@ class _HomeBannerState extends State<HomeBanner> {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.06),
+                color: Colors.white.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
             ),
@@ -175,7 +175,7 @@ class _HomeBannerState extends State<HomeBanner> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: banner.textColor.withOpacity(0.15),
+                    color: banner.textColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -208,7 +208,7 @@ class _HomeBannerState extends State<HomeBanner> {
                   banner.description,
                   style: AppTheme.bodyMedium.copyWith(
                     fontSize: 13,
-                    color: banner.textColor.withOpacity(0.9),
+                    color: banner.textColor.withValues(alpha: 0.9),
                     letterSpacing: 0.1,
                   ),
                   maxLines: 1,
@@ -221,10 +221,10 @@ class _HomeBannerState extends State<HomeBanner> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: banner.textColor.withOpacity(0.15),
+                    color: banner.textColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: banner.textColor.withOpacity(0.25),
+                      color: banner.textColor.withValues(alpha: 0.25),
                       width: 0.5,
                     ),
                     // boxShadow 제거됨
@@ -273,7 +273,7 @@ class _HomeBannerState extends State<HomeBanner> {
           decoration: BoxDecoration(
             color: _currentPage == index
                 ? Colors.white
-                : Colors.white.withOpacity(0.4),
+                : Colors.white.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(3),
           ),
         );

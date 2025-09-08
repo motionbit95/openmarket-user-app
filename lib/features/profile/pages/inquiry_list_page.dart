@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../models/inquiry_model.dart';
 import '../services/inquiry_service.dart';
 
-class InquiryListPage extends StatefulWidget {
+class InquiryListPage extends ConsumerStatefulWidget {
   const InquiryListPage({super.key});
 
   @override
-  State<InquiryListPage> createState() => _InquiryListPageState();
+  ConsumerState<InquiryListPage> createState() => _InquiryListPageState();
 }
 
-class _InquiryListPageState extends State<InquiryListPage> {
+class _InquiryListPageState extends ConsumerState<InquiryListPage> {
   final InquiryService _inquiryService = InquiryService();
   List<Inquiry> _inquiries = [];
   bool _isLoading = true;
   String? _error;
 
-  // TODO: Get userId from auth service
-  final String _userId = '1'; // Temporary test user ID
+  String get _userId => ref.read(authProvider).user?.id ?? '';
 
   @override
   void initState() {
@@ -191,7 +192,7 @@ class _InquiryListPageState extends State<InquiryListPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                     decoration: BoxDecoration(
-                      color: _getCategoryColor(inquiry.category).withOpacity(0.1),
+                      color: _getCategoryColor(inquiry.category).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -272,7 +273,7 @@ class _InquiryListPageState extends State<InquiryListPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.1),
+                        color: Colors.green.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Row(
@@ -326,7 +327,7 @@ class _InquiryListPageState extends State<InquiryListPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
