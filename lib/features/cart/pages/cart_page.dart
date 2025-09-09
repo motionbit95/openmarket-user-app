@@ -8,6 +8,7 @@ import '../../../shared/models/cart_model.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 import '../providers/cart_provider.dart';
+import '../../payment/pages/order_confirmation_page.dart';
 
 class CartPage extends ConsumerStatefulWidget {
   const CartPage({super.key});
@@ -667,11 +668,13 @@ class _CartPageState extends ConsumerState<CartPage> {
       return;
     }
 
-    // 주문 페이지로 이동 (임시)
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${selectedItems.length}개 상품 주문 페이지로 이동'),
-        backgroundColor: AppTheme.primaryColor,
+    // 주문 페이지로 이동
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrderConfirmationPage(
+          cartItemIds: selectedItems.map((item) => item.id).toList(),
+        ),
       ),
     );
   }

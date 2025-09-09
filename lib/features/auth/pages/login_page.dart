@@ -7,6 +7,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/custom_button.dart';
 import '../../../shared/providers/auth_provider.dart';
+import '../../cart/providers/cart_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -50,6 +51,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       );
       
       if (success && mounted) {
+        // 로그인 성공 시 장바구니 병합
+        try {
+          await ref.read(cartProvider.notifier).mergeCartsOnLogin();
+        } catch (e) {
+          // 장바구니 병합 실패는 조용히 처리 (로그인은 성공)
+          print('장바구니 병합 실패: $e');
+        }
+        
         context.go(AppRoutes.home);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('로그인 성공!')),

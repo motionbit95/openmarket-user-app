@@ -46,12 +46,16 @@ class CartService {
   // 서버 장바구니 조회 (로그인 시)
   Future<Cart> getServerCart() async {
     try {
-      final response = await _apiClient.dio.get('/cart');
+      // 임시 사용자 ID (실제로는 인증 토큰에서 가져와야 함)
+      const userId = '1';
+      final response = await _apiClient.dio.get('/cart/$userId');
       
-      if (response.data['success'] == true) {
-        final items = (response.data['data']['items'] as List<dynamic>)
-            .map((item) => CartItem.fromJson(item as Map<String, dynamic>))
-            .toList();
+      if (response.data != null) {
+        final items = response.data['items'] != null 
+            ? (response.data['items'] as List<dynamic>)
+                .map((item) => CartItem.fromJson(item as Map<String, dynamic>))
+                .toList()
+            : <CartItem>[];
         return Cart.fromItems(items);
       }
       
@@ -172,7 +176,8 @@ class CartService {
   Future<Cart> clearCart() async {
     try {
       // 서버 장바구니 비우기 시도
-      await _apiClient.dio.delete('/cart');
+      const userId = '1';
+      await _apiClient.dio.delete('/cart/all/$userId');
     } catch (e) {
       // 서버 오류는 무시
     }
@@ -190,9 +195,14 @@ class CartService {
     String? skuId,
     Map<String, dynamic>? options,
   }) async {
-    await _apiClient.dio.post('/cart/items', data: {
+    // 임시 사용자 ID
+    const userId = '1';
+    
+    await _apiClient.dio.post('/cart/add', data: {
+      'userId': userId,
       'productId': productId,
       'quantity': quantity,
+      'price': 25000, // 임시 가격 (실제로는 상품 정보에서 가져와야 함)
       if (skuId != null) 'skuId': skuId,
       if (options != null) 'options': options,
     });
@@ -200,14 +210,14 @@ class CartService {
 
   // 서버에서 수량 업데이트 시도
   Future<void> _tryUpdateServerQuantity(String itemId, int quantity) async {
-    await _apiClient.dio.patch('/cart/items/$itemId', data: {
+    await _apiClient.dio.patch('/cart/item/$itemId', data: {
       'quantity': quantity,
     });
   }
 
   // 서버에서 삭제 시도
   Future<void> _tryRemoveFromServer(String itemId) async {
-    await _apiClient.dio.delete('/cart/items/$itemId');
+    await _apiClient.dio.delete('/cart/item/$itemId');
   }
 
   // 로컬과 서버 장바구니 동기화 (로그인 시 호출)

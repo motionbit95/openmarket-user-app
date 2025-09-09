@@ -172,7 +172,7 @@ class ProfilePage extends ConsumerWidget {
             icon: Icons.history,
             title: '최근 본 상품',
             onTap: () {
-              _showFeatureComingSoon(context, '최근 본 상품');
+              context.push('/profile/recently-viewed');
             },
           ),
           _buildMenuItem(

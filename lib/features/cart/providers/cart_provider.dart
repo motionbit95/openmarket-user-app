@@ -114,12 +114,21 @@ class CartNotifier extends StateNotifier<CartState> {
     try {
       state = state.copyWith(isLoading: true, error: null);
       
-      // 서버 장바구니 시도 후 로컬 장바구니로 fallback
+      // 로컬 장바구니 먼저 로드
+      final localCart = await _cartService.getLocalCart();
+      
+      // 서버 장바구니 시도
       Cart cart;
       try {
         cart = await _cartService.getServerCart();
+        
+        // 로컬에 아이템이 있고 서버가 비어있다면 로컬 유지
+        if (localCart.items.isNotEmpty && cart.items.isEmpty) {
+          cart = localCart;
+        }
       } catch (e) {
-        cart = await _cartService.getLocalCart();
+        // 서버 실패시 로컬 장바구니 사용
+        cart = localCart;
       }
       
       state = state.copyWith(
@@ -131,6 +140,35 @@ class CartNotifier extends StateNotifier<CartState> {
         isLoading: false,
         error: error.toString(),
       );
+    }
+  }
+
+  // 로그인 시 장바구니 병합
+  Future<void> mergeCartsOnLogin() async {
+    try {
+      state = state.copyWith(isLoading: true, error: null);
+      
+      // 로컬 장바구니와 서버 장바구니를 병합
+      final localCart = await _cartService.getLocalCart();
+      
+      if (localCart.items.isNotEmpty) {
+        // 로컬 장바구니에 아이템이 있다면 서버에 동기화
+        for (final item in localCart.items) {
+          if (item.product != null) {
+            await _cartService.addToCart(
+              product: item.product!,
+              quantity: item.quantity,
+              skuId: item.skuId,
+            );
+          }
+        }
+      }
+      
+      // 병합 후 장바구니 새로고침
+      await loadCartItems();
+    } catch (error) {
+      // 병합 실패시 로컬 장바구니 유지
+      await loadCartItems();
     }
   }
 

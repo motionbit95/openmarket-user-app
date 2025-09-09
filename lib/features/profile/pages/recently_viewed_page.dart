@@ -98,13 +98,40 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
         final notifier = ref.read(recentlyViewedNotifierProvider.notifier);
         await notifier.refresh();
       },
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: products.length,
-        separatorBuilder: (context, index) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return _buildProductCard(product);
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 화면 너비에 따라 열 개수 결정
+          int crossAxisCount;
+          double childAspectRatio;
+          
+          if (constraints.maxWidth > 1200) {
+            crossAxisCount = 6; // 데스크탑 대형
+            childAspectRatio = 0.8;
+          } else if (constraints.maxWidth > 800) {
+            crossAxisCount = 4; // 데스크탑/태블릿
+            childAspectRatio = 0.75;
+          } else if (constraints.maxWidth > 600) {
+            crossAxisCount = 3; // 태블릿
+            childAspectRatio = 0.7;
+          } else {
+            crossAxisCount = 2; // 모바일
+            childAspectRatio = 0.75;
+          }
+          
+          return GridView.builder(
+            padding: EdgeInsets.all(constraints.maxWidth > 600 ? 16 : 12),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
+              childAspectRatio: childAspectRatio,
+              crossAxisSpacing: constraints.maxWidth > 600 ? 16 : 12,
+              mainAxisSpacing: constraints.maxWidth > 600 ? 16 : 12,
+            ),
+            itemCount: products.length,
+            itemBuilder: (context, index) {
+              final product = products[index];
+              return _buildProductGridCard(product);
+            },
+          );
         },
       ),
     );
@@ -129,146 +156,180 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
     );
   }
 
-  Widget _buildProductCard(Product product) {
-    return Card(
-      elevation: 2,
+  Widget _buildProductGridCard(Product product) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: InkWell(
         onTap: () {
           context.push('/product/${product.id}');
         },
         borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: product.mainImage != null
-                      ? Image.network(
-                          product.mainImage!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: Colors.grey[300],
-                              child: const Icon(Icons.image, color: Colors.grey),
-                            );
-                          },
-                        )
-                      : Container(
-                          color: Colors.grey[300],
-                          child: const Icon(Icons.image, color: Colors.grey),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 이미지와 삭제 버튼
+            Expanded(
+              flex: 5,
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      topRight: Radius.circular(8),
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      height: double.infinity,
+                      child: product.mainImage != null
+                          ? Image.network(
+                              product.mainImage!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: Colors.grey[100],
+                                  child: Icon(Icons.image, color: Colors.grey[400], size: 32),
+                                );
+                              },
+                            )
+                          : Container(
+                              color: Colors.grey[100],
+                              child: Icon(Icons.image, color: Colors.grey[400], size: 32),
+                            ),
+                    ),
+                  ),
+                  // 삭제 버튼
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: GestureDetector(
+                      onTap: () => _removeProduct(product.id),
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.7),
+                          shape: BoxShape.circle,
                         ),
-                ),
+                        child: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // 품절 표시
+                  if (!product.isAvailable)
+                    Positioned(
+                      bottom: 6,
+                      left: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.8),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        child: const Text(
+                          '품절',
+                          style: TextStyle(
+                            fontSize: 9,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
+            ),
+            // 상품 정보
+            Expanded(
+              flex: 3,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // 상품명
                     Text(
                       product.displayName,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
+                        height: 1.3,
+                        color: Colors.black87,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      product.categoryCode,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
+                    const Spacer(),
+                    // 가격 정보
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (product.hasDiscount) ...[
+                          Row(
+                            children: [
+                              if (product.formattedDiscountRate != null)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                  child: Text(
+                                    product.formattedDiscountRate!,
+                                    style: const TextStyle(
+                                      fontSize: 8,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              const SizedBox(width: 3),
+                              Expanded(
+                                child: Text(
+                                  product.formattedPrice,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.grey[500],
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 1),
+                        ],
                         Text(
                           product.formattedFinalPrice,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 13,
                             fontWeight: FontWeight.bold,
+                            color: Colors.black87,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (product.hasDiscount) ...[
-                          const SizedBox(width: 8),
-                          Text(
-                            product.formattedPrice,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey[600],
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          if (product.formattedDiscountRate != null)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.red,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                product.formattedDiscountRate!,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '최근 조회',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        if (!product.isAvailable)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[400],
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              '품절',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
                       ],
                     ),
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: () => _removeProduct(product.id),
-                icon: const Icon(Icons.close),
-                iconSize: 20,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

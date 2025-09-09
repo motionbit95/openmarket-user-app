@@ -135,9 +135,36 @@ class ApiClient {
 }
 
 class AuthInterceptor extends Interceptor {
+  // Test endpoints that don't require authentication
+  final List<String> _testEndpoints = [
+    '/orders',
+    '/orders/direct',
+    '/payment/inicis/request',
+    '/payment/inicis/callback',
+    '/coupons/user/',
+    '/address/user/',
+  ];
+
+  bool _isTestEndpoint(String path) {
+    return _testEndpoints.any((endpoint) => path.startsWith(endpoint));
+  }
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
-    // Add auth token if available
+    // For testing: Skip auth for certain endpoints and add test user ID
+    if (_isTestEndpoint(options.path)) {
+      // Add test user ID to request data if not present
+      if (options.data is Map<String, dynamic>) {
+        final data = options.data as Map<String, dynamic>;
+        if (!data.containsKey('userId')) {
+          data['userId'] = '1'; // Test user ID
+        }
+      }
+      // Skip authentication for test endpoints
+      return super.onRequest(options, handler);
+    }
+
+    // Add auth token if available for other endpoints
     final token = await TokenManager.instance.getValidToken();
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';

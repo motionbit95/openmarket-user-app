@@ -526,6 +526,17 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
   }
 
   Widget _buildConfirmButton(BuildContext context) {
+    // 필수 옵션 검증
+    final missingRequiredOptions = <String>[];
+    for (final option in _availableOptions) {
+      if (option.isRequired && !_selectedOptions.containsKey(option.name)) {
+        missingRequiredOptions.add(option.name);
+      }
+    }
+
+    final hasRequiredOptions = _availableOptions.any((option) => option.isRequired);
+    final isRequiredOptionsMissing = missingRequiredOptions.isNotEmpty;
+
     return Container(
       padding: EdgeInsets.only(
         left: AppConstants.defaultPadding,
@@ -533,43 +544,96 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         bottom: AppConstants.defaultPadding + MediaQuery.of(context).padding.bottom,
         top: 12,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: ElevatedButton(
-          onPressed: widget.product.isInStock ? () {
-            Navigator.of(context).pop();
-            widget.onConfirm(_quantity, _selectedOptions);
-          } : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: widget.isBuyNow ? AppTheme.primaryColor : AppTheme.primaryColor,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: widget.product.isInStock ? 2 : 0,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                widget.isBuyNow ? Icons.flash_on : Icons.shopping_cart_outlined,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                widget.product.isInStock 
-                    ? (widget.isBuyNow ? '바로 구매' : '장바구니 담기')
-                    : '품절',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 필수 옵션 경고 메시지
+          if (isRequiredOptionsMissing) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.errorContainer.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.error.withOpacity(0.3),
                 ),
               ),
-            ],
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Theme.of(context).colorScheme.error,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '필수 옵션을 선택해주세요: ${missingRequiredOptions.join(', ')}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          
+          // 확인 버튼
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton(
+              onPressed: widget.product.isInStock && !isRequiredOptionsMissing ? () {
+                Navigator.of(context).pop();
+                widget.onConfirm(_quantity, _selectedOptions);
+              } : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: !widget.product.isInStock 
+                    ? Colors.grey[400]
+                    : isRequiredOptionsMissing 
+                        ? Colors.grey[400]
+                        : AppTheme.primaryColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: widget.product.isInStock && !isRequiredOptionsMissing ? 2 : 0,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    !widget.product.isInStock 
+                        ? Icons.block
+                        : isRequiredOptionsMissing 
+                            ? Icons.warning_amber_rounded
+                            : (widget.isBuyNow ? Icons.flash_on : Icons.shopping_cart_outlined),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    !widget.product.isInStock 
+                        ? '품절'
+                        : isRequiredOptionsMissing 
+                            ? '필수 옵션 선택'
+                            : (widget.isBuyNow ? '바로 구매' : '장바구니 담기'),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
+
 }
