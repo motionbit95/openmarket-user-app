@@ -83,12 +83,16 @@ class CouponService {
 
   Future<bool> useCoupon(String userId, String couponId, String orderId) async {
     try {
-      // TODO: Implement API call to mark coupon as used
-      // For now, this is a client-side operation that would need backend support
-      // Example: await _apiService.post('/coupons/$couponId/use', data: {'userId': userId, 'orderId': orderId});
+      final response = await _apiService.post(
+        '/coupons/$couponId/use',
+        data: {
+          'user_id': userId,
+          'order_id': orderId,
+          'used_at': DateTime.now().toIso8601String(),
+        },
+      );
       
-      await Future.delayed(const Duration(milliseconds: 300)); // Simulate API call
-      return true;
+      return response.data['success'] ?? false;
     } catch (e) {
       return false;
     }

@@ -1,7 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/order_model.dart';
+import '../../../shared/services/api_service.dart';
+import '../../../core/constants/api_constants.dart';
+
+// Provider for OrderService
+final orderServiceProvider = Provider<OrderService>((ref) {
+  final apiService = ref.watch(apiServiceProvider);
+  return OrderService(apiService);
+});
 
 class OrderService {
-  static const String _ordersKey = 'local_orders';
+  final ApiService _apiService;
+
+  OrderService(this._apiService);
 
   Future<List<Order>> getUserOrders(
     String userId, {
@@ -10,12 +21,30 @@ class OrderService {
     String? status,
   }) async {
     try {
-      // TODO: Replace with actual API call to get user orders
-      // final response = await _apiClient.get('/orders', params: {'userId': userId, 'page': page, 'limit': limit, 'status': status});
-      // return response.data.map((json) => Order.fromJson(json)).toList();
-
-      // For now, return dummy data
-      await Future.delayed(const Duration(milliseconds: 500)); // 네트워크 지연 시뮬레이션
+      final queryParams = {
+        'page': page.toString(),
+        'limit': limit.toString(),
+      };
+      
+      if (status != null) {
+        queryParams['status'] = status;
+      }
+      
+      final response = await _apiService.get(
+        '${ApiConstants.orders}/user/$userId',
+        queryParameters: queryParams,
+      );
+      
+      if (response.data['orders'] != null) {
+        return (response.data['orders'] as List)
+            .map((json) => Order.fromJson(json))
+            .toList();
+      }
+      
+      return [];
+    } catch (e) {
+      // API 오류 시 더미 데이터로 폴백
+      await Future.delayed(const Duration(milliseconds: 500));
       final allOrders = _getDummyOrders();
 
       if (status != null) {

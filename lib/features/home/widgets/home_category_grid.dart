@@ -161,8 +161,8 @@ class HomeCategoryGrid extends StatelessWidget {
 
   void _onCategoryTap(BuildContext context, CategoryData category) {
     if (category.id == 'more') {
-      // 전체 카테고리 검색 페이지로 이동
-      context.push('/search');
+      // 전체 카테고리 선택 페이지로 이동
+      context.push('/category');
     } else {
       // 선택한 카테고리로 검색 페이지 이동
       context.push('/search?category=${category.id}');

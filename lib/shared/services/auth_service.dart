@@ -1,5 +1,6 @@
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../../core/constants/api_constants.dart';
 
 class AuthService {
   final ApiService _apiService;
@@ -57,15 +58,27 @@ class AuthService {
 
   /// 비밀번호 재설정 (코드 확인 후)
   Future<bool> resetPassword(String email, String code, String newPassword) async {
-    // 먼저 코드 확인
-    final isCodeValid = await verifyEmailCode(email, code);
-    if (!isCodeValid) {
-      throw Exception('인증 코드가 올바르지 않습니다.');
+    try {
+      final response = await _apiService.post(
+        ApiConstants.resetPassword,
+        data: {
+          'email': email,
+          'verification_code': code,
+          'new_password': newPassword,
+        },
+      );
+      
+      return response.data['success'] ?? false;
+    } catch (e) {
+      if (e.toString().contains('400')) {
+        throw Exception('인증 코드가 올바르지 않거나 만료되었습니다.');
+      } else if (e.toString().contains('404')) {
+        throw Exception('등록되지 않은 이메일입니다.');
+      } else if (e.toString().contains('422')) {
+        throw Exception('비밀번호 형식이 올바르지 않습니다.');
+      }
+      throw Exception('비밀번호 재설정 중 오류가 발생했습니다: ${e.toString()}');
     }
-
-    // TODO: 비밀번호 재설정 API가 있다면 여기에 구현
-    // 현재는 코드 확인만 수행
-    return true;
   }
 
   /// 사용자 정보 조회
@@ -78,5 +91,32 @@ class AuthService {
   Future<User> updateUser(String userId, Map<String, dynamic> data) async {
     final response = await _apiService.put('/users/$userId', data: data);
     return User.fromJson(response.data);
+  }
+
+  /// 비밀번호 변경
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _apiService.put(
+        ApiConstants.changePassword,
+        data: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        },
+      );
+      
+      return response.data['success'] ?? false;
+    } catch (e) {
+      if (e.toString().contains('400')) {
+        throw Exception('현재 비밀번호가 올바르지 않습니다.');
+      } else if (e.toString().contains('422')) {
+        throw Exception('새 비밀번호 형식이 올바르지 않습니다.');
+      } else if (e.toString().contains('401')) {
+        throw Exception('로그인이 필요합니다.');
+      }
+      throw Exception('비밀번호 변경 중 오류가 발생했습니다: ${e.toString()}');
+    }
   }
 }

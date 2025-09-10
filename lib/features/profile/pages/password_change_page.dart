@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/auth_provider.dart';
 
-class PasswordChangePage extends StatefulWidget {
+class PasswordChangePage extends ConsumerStatefulWidget {
   const PasswordChangePage({super.key});
 
   @override
-  State<PasswordChangePage> createState() => _PasswordChangePageState();
+  ConsumerState<PasswordChangePage> createState() => _PasswordChangePageState();
 }
 
-class _PasswordChangePageState extends State<PasswordChangePage> {
+class _PasswordChangePageState extends ConsumerState<PasswordChangePage> {
   final _formKey = GlobalKey<FormState>();
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
@@ -37,10 +39,13 @@ class _PasswordChangePageState extends State<PasswordChangePage> {
     });
 
     try {
-      // TODO: Implement actual password change
-      await Future.delayed(const Duration(seconds: 1));
-      
-      if (mounted) {
+      final authService = ref.read(authServiceProvider);
+      final success = await authService.changePassword(
+        currentPassword: _currentPasswordController.text,
+        newPassword: _newPasswordController.text,
+      );
+
+      if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('비밀번호가 성공적으로 변경되었습니다.'),
@@ -53,7 +58,7 @@ class _PasswordChangePageState extends State<PasswordChangePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('비밀번호 변경에 실패했습니다: $e'),
+            content: Text(e.toString().replaceAll('Exception: ', '')),
             backgroundColor: Colors.red,
           ),
         );

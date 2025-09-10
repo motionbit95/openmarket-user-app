@@ -94,8 +94,8 @@ class CouponSelectionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withOpacity(0.1),
-        border: Border.all(color: AppTheme.primaryColor.withOpacity(0.3)),
+        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -185,7 +185,7 @@ class CouponSelectionCard extends StatelessWidget {
                       if (index == 0) {
                         return ListTile(
                           selected: selectedCoupon == null,
-                          selectedTileColor: Colors.grey.withOpacity(0.1),
+                          selectedTileColor: Colors.grey.withValues(alpha: 0.1),
                           leading: Radio<int>(
                             value: -1,
                             groupValue: selectedCoupon != null

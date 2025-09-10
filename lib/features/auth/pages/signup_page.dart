@@ -30,7 +30,6 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   bool _isEmailVerificationSent = false;
   bool _isEmailVerified = false;
   bool _isTermsAgreed = false;
-  bool _agreeToMarketing = false;
 
   @override
   void initState() {
@@ -44,7 +43,6 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     // 약관 동의 페이지에서 전달받은 마케팅 동의 정보
     final args = GoRouterState.of(context).extra as Map<String, dynamic>?;
     if (args != null) {
-      _agreeToMarketing = args['agreeToMarketing'] ?? false;
     }
   }
 

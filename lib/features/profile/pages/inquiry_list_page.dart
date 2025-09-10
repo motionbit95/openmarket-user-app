@@ -15,7 +15,6 @@ class InquiryListPage extends ConsumerStatefulWidget {
 }
 
 class _InquiryListPageState extends ConsumerState<InquiryListPage> {
-  final InquiryService _inquiryService = InquiryService();
   List<Inquiry> _inquiries = [];
   bool _isLoading = true;
   String? _error;
@@ -35,7 +34,7 @@ class _InquiryListPageState extends ConsumerState<InquiryListPage> {
         _error = null;
       });
 
-      final inquiries = await _inquiryService.getUserInquiries(_userId);
+      final inquiries = await ref.read(inquiryServiceProvider).getUserInquiries(_userId);
       
       setState(() {
         _inquiries = inquiries;

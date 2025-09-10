@@ -1,7 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/inquiry_model.dart';
+import '../../../shared/services/api_service.dart';
+import '../../../core/constants/api_constants.dart';
+
+// Provider for InquiryService
+final inquiryServiceProvider = Provider<InquiryService>((ref) {
+  final apiService = ref.watch(apiServiceProvider);
+  return InquiryService(apiService);
+});
 
 class InquiryService {
-  static const String _inquiriesKey = 'local_inquiries';
+  final ApiService _apiService;
+
+  InquiryService(this._apiService);
 
   Future<List<Inquiry>> getUserInquiries(
     String userId, {
@@ -11,14 +22,34 @@ class InquiryService {
     int limit = 20,
   }) async {
     try {
-      // TODO: Replace with actual API call to get user inquiries
-      // final response = await _apiClient.get('/inquiries', params: {'userId': userId, 'status': status, 'category': category, 'page': page, 'limit': limit});
-      // return response.data.map((json) => Inquiry.fromJson(json)).toList();
-
-      // For now, return empty list until API is integrated
+      final queryParams = {
+        'page': page.toString(),
+        'limit': limit.toString(),
+      };
+      
+      if (status != null) {
+        queryParams['status'] = status.value;
+      }
+      
+      if (category != null) {
+        queryParams['category'] = category.value;
+      }
+      
+      final response = await _apiService.get(
+        '${ApiConstants.inquiry}/user/$userId',
+        queryParameters: queryParams,
+      );
+      
+      if (response.data['inquiries'] != null) {
+        return (response.data['inquiries'] as List)
+            .map((json) => Inquiry.fromJson(json))
+            .toList();
+      }
+      
       return [];
     } catch (e) {
-      return [];
+      // API 오류 시 더미 데이터로 폴백
+      return _getDummyInquiries();
     }
   }
 

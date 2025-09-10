@@ -106,8 +106,15 @@ class CartItem {
   // 재고 부족 여부 (임시로 false 반환, 나중에 실제 구현)
   bool get isOutOfStock => false;
   
-  // 할인 금액 (임시로 0 반환, 나중에 실제 구현)
-  double get totalDiscount => 0.0;
+  // 할인 금액 계산
+  double get totalDiscount {
+    if (product?.prices != null && product!.prices!.discountRate > 0) {
+      final originalTotal = product!.prices!.originalPrice * quantity;
+      final saleTotal = product!.prices!.salePrice * quantity;
+      return originalTotal - saleTotal;
+    }
+    return 0.0;
+  }
 }
 
 @JsonSerializable()
@@ -134,11 +141,23 @@ class Cart {
     final totalAmount = items.fold<double>(0, (sum, item) => sum + item.totalPrice);
     final totalQuantity = items.fold<int>(0, (sum, item) => sum + item.quantity);
     
+    // 할인 계산 로직
+    double totalDiscount = 0;
+    for (final item in items) {
+      if (item.product?.prices != null && item.product!.prices!.discountRate > 0) {
+        final itemOriginalPrice = item.product!.prices!.originalPrice * item.quantity;
+        final itemSalePrice = item.product!.prices!.salePrice * item.quantity;
+        totalDiscount += (itemOriginalPrice - itemSalePrice);
+      }
+    }
+
+    final finalAmount = totalAmount - totalDiscount;
+
     return Cart(
       items: items,
       totalAmount: totalAmount,
-      totalDiscount: 0, // TODO: 할인 계산 로직 구현
-      finalAmount: totalAmount,
+      totalDiscount: totalDiscount,
+      finalAmount: finalAmount,
       totalQuantity: totalQuantity,
     );
   }

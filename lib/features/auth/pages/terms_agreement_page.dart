@@ -183,7 +183,7 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
         ), // 전체동의에만 border
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -372,7 +372,7 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

@@ -6,7 +6,6 @@ import '../../../shared/services/cart_service.dart';
 import '../../../core/network/api_client.dart';
 import '../../../shared/models/payment_models.dart';
 import '../../../core/theme/app_theme.dart';
-import '../widgets/order_summary_card.dart';
 import '../widgets/address_selection_card.dart';
 import '../widgets/coupon_selection_card.dart';
 import '../widgets/delivery_memo_input.dart';
@@ -70,9 +69,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
       setState(() {
         _currentCart = cart;
       });
-      print('카트 데이터 로드 성공: ${cart.items.length}개 항목');
+      if (kDebugMode) print('카트 데이터 로드 성공: ${cart.items.length}개 항목');
     } catch (e) {
-      print('카트 데이터 로드 실패: $e');
+      if (kDebugMode) print('카트 데이터 로드 실패: $e');
       // 실패시 로컬 카트 시도
       try {
         final cartService = CartService(ApiClient());
@@ -80,9 +79,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         setState(() {
           _currentCart = cart;
         });
-        print('로컬 카트 로드 성공: ${cart.items.length}개 항목');
+      if (kDebugMode) print('로컬 카트 로드 성공: ${cart.items.length}개 항목');
       } catch (localError) {
-        print('로컬 카트 로드도 실패: $localError');
+      if (kDebugMode) print('로컬 카트 로드도 실패: $localError');
       }
     }
   }
@@ -251,7 +250,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   spreadRadius: 1,
                   blurRadius: 5,
                   offset: const Offset(0, -3),
@@ -362,7 +361,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -418,7 +417,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -536,7 +535,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -554,8 +553,8 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  AppTheme.primaryColor.withOpacity(0.1),
-                  AppTheme.primaryColor.withOpacity(0.2),
+                  AppTheme.primaryColor.withValues(alpha: 0.1),
+                  AppTheme.primaryColor.withValues(alpha: 0.2),
                 ],
               ),
               borderRadius: BorderRadius.circular(10),
@@ -619,7 +618,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -772,7 +771,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -903,10 +902,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: AppTheme.primaryColor.withOpacity(0.3),
+                    color: AppTheme.primaryColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
@@ -1078,7 +1077,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.1),
+                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -1115,7 +1114,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 3,
             offset: const Offset(0, 1),
@@ -1149,7 +1148,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -1211,10 +1210,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: AppTheme.primaryColor.withOpacity(0.3),
+                    color: AppTheme.primaryColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
@@ -1295,7 +1294,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withOpacity(0.1),
+                    color: AppTheme.primaryColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(

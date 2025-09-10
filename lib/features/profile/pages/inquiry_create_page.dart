@@ -15,7 +15,6 @@ class InquiryCreatePage extends ConsumerStatefulWidget {
 }
 
 class _InquiryCreatePageState extends ConsumerState<InquiryCreatePage> {
-  final InquiryService _inquiryService = InquiryService();
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
@@ -46,7 +45,7 @@ class _InquiryCreatePageState extends ConsumerState<InquiryCreatePage> {
         category: InquiryCategory.general,
       );
       
-      await _inquiryService.createInquiry(request);
+      await ref.read(inquiryServiceProvider).createInquiry(request);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/auth_provider.dart';
 
-class ProfileEditPage extends StatefulWidget {
+class ProfileEditPage extends ConsumerStatefulWidget {
   const ProfileEditPage({super.key});
 
   @override
-  State<ProfileEditPage> createState() => _ProfileEditPageState();
+  ConsumerState<ProfileEditPage> createState() => _ProfileEditPageState();
 }
 
-class _ProfileEditPageState extends State<ProfileEditPage> {
+class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   final _formKey = GlobalKey<FormState>();
   final _userNameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -38,15 +40,37 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       _isLoading = true;
     });
 
-    // TODO: Load actual user profile
-    await Future.delayed(const Duration(milliseconds: 500));
-    
-    setState(() {
-      _userNameController.text = "홍길동";
-      _emailController.text = "user@example.com";
-      _phoneController.text = "010-1234-5678";
-      _isLoading = false;
-    });
+    try {
+      final authState = ref.read(authProvider);
+      if (authState.user != null) {
+        setState(() {
+          _userNameController.text = authState.user!.user_name ?? "";
+          _emailController.text = authState.user!.email;
+          _phoneController.text = authState.user!.phone ?? "";
+          _isLoading = false;
+        });
+      } else {
+        // 사용자 정보가 없을 경우 기본값으로 설정
+        setState(() {
+          _userNameController.text = "";
+          _emailController.text = "";
+          _phoneController.text = "";
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('프로필 로드 실패: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _updateProfile() async {
@@ -57,23 +81,31 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     });
 
     try {
-      // TODO: Implement actual profile update
-      await Future.delayed(const Duration(seconds: 1));
+      final authService = ref.read(authServiceProvider);
+      final authState = ref.read(authProvider);
       
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('프로필이 성공적으로 수정되었습니다.'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        context.pop();
+      if (authState.user != null) {
+        // 프로필 업데이트
+        await ref.read(authProvider.notifier).updateUser({
+          'user_name': _userNameController.text.trim(),
+          'phone': _phoneController.text.trim(),
+        });
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('프로필이 성공적으로 수정되었습니다.'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          context.pop();
+        }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('프로필 수정에 실패했습니다: $e'),
+            content: Text(e.toString().replaceAll('Exception: ', '')),
             backgroundColor: Colors.red,
           ),
         );

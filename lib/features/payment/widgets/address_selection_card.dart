@@ -189,7 +189,7 @@ class AddressSelectionCard extends StatelessWidget {
                           
                           return ListTile(
                             selected: isSelected,
-                            selectedTileColor: Colors.blue.withOpacity(0.1),
+                            selectedTileColor: Colors.blue.withValues(alpha: 0.1),
                             leading: Radio<int>(
                               value: index,
                               groupValue: selectedAddress != null 

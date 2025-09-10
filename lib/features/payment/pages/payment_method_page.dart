@@ -95,7 +95,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.3),
+                  color: Colors.grey.withValues(alpha: 0.3),
                   spreadRadius: 1,
                   blurRadius: 5,
                   offset: const Offset(0, -3),
@@ -157,7 +157,7 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
 
   Widget _buildFinalAmount(Map<String, double> amounts) {
     return Card(
-      color: AppTheme.primaryColor.withOpacity(0.05),
+      color: AppTheme.primaryColor.withValues(alpha: 0.05),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(

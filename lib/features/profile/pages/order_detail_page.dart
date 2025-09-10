@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/order_model.dart';
 import '../services/order_service.dart';
 
-class OrderDetailPage extends StatefulWidget {
+class OrderDetailPage extends ConsumerStatefulWidget {
   final String orderId;
 
   const OrderDetailPage({super.key, required this.orderId});
 
   @override
-  State<OrderDetailPage> createState() => _OrderDetailPageState();
+  ConsumerState<OrderDetailPage> createState() => _OrderDetailPageState();
 }
 
-class _OrderDetailPageState extends State<OrderDetailPage> {
-  final OrderService _orderService = OrderService();
+class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
   Order? _order;
   bool _isLoading = true;
   String? _error;
@@ -34,7 +34,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         _error = null;
       });
 
-      final order = await _orderService.getOrderById(widget.orderId);
+      final order = await ref.read(orderServiceProvider).getOrderById(widget.orderId);
 
       setState(() {
         _order = order;
@@ -55,7 +55,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     if (!confirm) return;
 
     try {
-      await _orderService.cancelOrder(_order!.id, '사용자 취소 요청');
+      await ref.read(orderServiceProvider).cancelOrder(_order!.id, '사용자 취소 요청');
 
       if (mounted) {
         ScaffoldMessenger.of(

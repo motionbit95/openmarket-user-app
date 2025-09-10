@@ -24,10 +24,12 @@ class PaymentFailurePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        _navigateToHome(context);
-        return false;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _navigateToHome(context);
+        }
       },
       child: Scaffold(
         backgroundColor: Colors.white,
@@ -111,7 +113,7 @@ class PaymentFailurePage extends StatelessWidget {
   Widget _buildErrorInfoCard() {
     return Card(
       elevation: 2,
-      color: Colors.red.withOpacity(0.05),
+      color: Colors.red.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -187,7 +189,7 @@ class PaymentFailurePage extends StatelessWidget {
   Widget _buildSolutionGuide() {
     return Card(
       elevation: 2,
-      color: Colors.blue.withOpacity(0.05),
+      color: Colors.blue.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),

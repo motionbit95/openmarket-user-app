@@ -266,6 +266,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
     String? brand,
     double? minPrice,
     double? maxPrice,
+    double? minRating,
+    bool? freeShippingOnly,
+    bool? discountOnly,
     String sortBy = 'latest',
     bool isNewSearch = true,
   }) async {
@@ -294,6 +297,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
         brand: brand,
         minPrice: minPrice,
         maxPrice: maxPrice,
+        minRating: minRating,
+        freeShippingOnly: freeShippingOnly,
+        discountOnly: discountOnly,
         sortBy: sortBy,
         page: page,
       );
@@ -353,6 +359,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
     String? brand,
     double? minPrice,
     double? maxPrice,
+    double? minRating,
+    bool? freeShippingOnly,
+    bool? discountOnly,
   }) async {
     await searchProducts(
       query: state.currentQuery,
@@ -360,6 +369,9 @@ class SearchNotifier extends StateNotifier<SearchState> {
       brand: brand,
       minPrice: minPrice,
       maxPrice: maxPrice,
+      minRating: minRating,
+      freeShippingOnly: freeShippingOnly,
+      discountOnly: discountOnly,
       sortBy: state.sortBy,
       isNewSearch: true,
     );

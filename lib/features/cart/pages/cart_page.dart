@@ -30,7 +30,6 @@ class _CartPageState extends ConsumerState<CartPage> {
   @override
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartProvider);
-    final cartSummary = ref.watch(cartSummaryProvider);
 
     return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,

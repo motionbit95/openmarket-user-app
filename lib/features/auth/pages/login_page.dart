@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -55,7 +56,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           await ref.read(cartProvider.notifier).mergeCartsOnLogin();
         } catch (e) {
           // 장바구니 병합 실패는 조용히 처리 (로그인은 성공)
-          print('장바구니 병합 실패: $e');
+      if (kDebugMode) print('장바구니 병합 실패: $e');
         }
 
         context.go(AppRoutes.home);

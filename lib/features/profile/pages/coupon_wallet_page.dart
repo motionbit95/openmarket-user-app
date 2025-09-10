@@ -198,8 +198,8 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage>
               ? null
               : LinearGradient(
                   colors: [
-                    _getCouponColor(coupon.type).withOpacity(0.1),
-                    _getCouponColor(coupon.type).withOpacity(0.05),
+                    _getCouponColor(coupon.type).withValues(alpha: 0.1),
+                    _getCouponColor(coupon.type).withValues(alpha: 0.05),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -372,7 +372,7 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage>
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.primaryColor.withOpacity(0.3),
+                          color: AppTheme.primaryColor.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -394,7 +394,7 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage>
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
@@ -406,7 +406,7 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage>
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
+                          color: Colors.red.withValues(alpha: 0.1),
                           border: Border.all(color: Colors.red, width: 2),
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -480,9 +480,9 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: Colors.blue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

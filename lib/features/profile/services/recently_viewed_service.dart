@@ -8,12 +8,12 @@ class RecentlyViewedService {
 
   Future<List<RecentlyViewedProduct>> getRecentlyViewedProducts(String userId) async {
     try {
-      print('Getting recently viewed products for user: $userId');
+      if (kDebugMode) print('Getting recently viewed products for user: $userId');
       final prefs = await SharedPreferences.getInstance();
       final recentlyViewedJson = prefs.getString('${_recentlyViewedKey}_$userId');
       
       if (recentlyViewedJson == null) {
-        print('No recently viewed products found for user: $userId');
+      if (kDebugMode) print('No recently viewed products found for user: $userId');
         return [];
       }
       
@@ -21,10 +21,10 @@ class RecentlyViewedService {
       final products = data.map((json) => RecentlyViewedProduct.fromJson(json)).toList();
       
       products.sort((a, b) => b.viewedAt.compareTo(a.viewedAt));
-      print('Found ${products.length} recently viewed products for user: $userId');
+      if (kDebugMode) print('Found ${products.length} recently viewed products for user: $userId');
       return products;
     } catch (e) {
-      print('Error getting recently viewed products: $e');
+      if (kDebugMode) print('Error getting recently viewed products: $e');
       return [];
     }
   }
@@ -42,7 +42,7 @@ class RecentlyViewedService {
     bool isAvailable = true,
   }) async {
     try {
-      print('Adding recently viewed product: $productName for user: $userId');
+      if (kDebugMode) print('Adding recently viewed product: $productName for user: $userId');
       final prefs = await SharedPreferences.getInstance();
       final currentProducts = await getRecentlyViewedProducts(userId);
       

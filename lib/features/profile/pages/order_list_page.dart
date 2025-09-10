@@ -15,7 +15,6 @@ class OrderListPage extends ConsumerStatefulWidget {
 }
 
 class _OrderListPageState extends ConsumerState<OrderListPage> with TickerProviderStateMixin {
-  final OrderService _orderService = OrderService();
   List<Order> _orders = [];
   List<Order> _filteredOrders = [];
   bool _isLoading = true;
@@ -72,7 +71,7 @@ class _OrderListPageState extends ConsumerState<OrderListPage> with TickerProvid
         _error = null;
       });
 
-      final orders = await _orderService.getUserOrders(_userId);
+      final orders = await ref.read(orderServiceProvider).getUserOrders(_userId);
       
       setState(() {
         _orders = orders;
@@ -106,7 +105,7 @@ class _OrderListPageState extends ConsumerState<OrderListPage> with TickerProvid
     if (!confirm) return;
 
     try {
-      await _orderService.cancelOrder(order.id, '사용자 취소 요청');
+      await ref.read(orderServiceProvider).cancelOrder(order.id, '사용자 취소 요청');
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

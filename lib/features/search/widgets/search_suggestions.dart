@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/product_provider.dart';
+import '../providers/search_history_provider.dart';
 
 class SearchSuggestions extends ConsumerWidget {
   final String query;
@@ -17,7 +18,7 @@ class SearchSuggestions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (query.isEmpty) {
-      return _buildInitialState(context);
+      return _buildInitialState(context, ref);
     }
 
     final suggestionsAsync = ref.watch(searchSuggestionsProvider(query));
@@ -39,17 +40,17 @@ class SearchSuggestions extends ConsumerWidget {
     );
   }
 
-  Widget _buildInitialState(BuildContext context) {
+  Widget _buildInitialState(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildPopularSearches(context),
+          _buildPopularSearches(context, ref),
           const SizedBox(height: 32),
-          _buildRecentSearches(context),
+          _buildRecentSearches(context, ref),
           const SizedBox(height: 32),
-          _buildRecommendedKeywords(context),
+          _buildRecommendedKeywords(context, ref),
         ],
       ),
     );
@@ -90,17 +91,27 @@ class SearchSuggestions extends ConsumerWidget {
     );
   }
 
-  Widget _buildPopularSearches(BuildContext context) {
-    final popularSearches = [
-      '아이폰 케이스',
-      '무선 이어폰',
-      '운동화',
-      '백팩',
-      '마스크팩',
-      '블루투스 스피커',
-      '텀블러',
-      '키보드',
-    ];
+  Widget _buildPopularSearches(BuildContext context, WidgetRef ref) {
+    return FutureBuilder<List<String>>(
+      future: ref.read(searchHistoryServiceProvider).getPopularSearches(),
+      builder: (context, snapshot) {
+        final popularSearches = snapshot.data ?? [
+          '아이폰 케이스',
+          '무선 이어폰',
+          '운동화',
+          '백팩',
+          '마스크팩',
+          '블루투스 스피커',
+          '텀블러',
+          '키보드',
+        ];
+
+        return _buildPopularSearchesContent(context, popularSearches);
+      },
+    );
+  }
+
+  Widget _buildPopularSearchesContent(BuildContext context, List<String> popularSearches) {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,13 +185,8 @@ class SearchSuggestions extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecentSearches(BuildContext context) {
-    // 임시 데이터 - 실제로는 SharedPreferences나 데이터베이스에서 가져옴
-    final recentSearches = [
-      '무선마우스',
-      '스마트워치',
-      '노트북 가방',
-    ];
+  Widget _buildRecentSearches(BuildContext context, WidgetRef ref) {
+    final recentSearches = ref.watch(searchHistoryProvider);
 
     if (recentSearches.isEmpty) {
       return const SizedBox.shrink();
@@ -209,8 +215,8 @@ class SearchSuggestions extends ConsumerWidget {
               ],
             ),
             TextButton(
-              onPressed: () {
-                // TODO: Clear recent searches
+              onPressed: () async {
+                await ref.read(searchHistoryProvider.notifier).clearAllSearches();
               },
               child: Text(
                 '전체 삭제',
@@ -226,32 +232,48 @@ class SearchSuggestions extends ConsumerWidget {
           spacing: 8,
           runSpacing: 8,
           children: recentSearches.map((search) {
-            return InkWell(
-              onTap: () => onSuggestionTap(search),
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      search,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            return Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InkWell(
+                    onTap: () => onSuggestionTap(search),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      bottomLeft: Radius.circular(16),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                      child: Text(
+                        search,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () async {
+                      await ref.read(searchHistoryProvider.notifier).removeSearchTerm(search);
+                    },
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(16),
+                      bottomRight: Radius.circular(16),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 8, 12, 8),
+                      child: Icon(
+                        Icons.close,
+                        size: 14,
                         color: AppTheme.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.close,
-                      size: 14,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           }).toList(),
@@ -260,7 +282,7 @@ class SearchSuggestions extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecommendedKeywords(BuildContext context) {
+  Widget _buildRecommendedKeywords(BuildContext context, WidgetRef ref) {
     final recommendedKeywords = [
       '신상품',
       '베스트',

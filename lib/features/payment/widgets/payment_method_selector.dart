@@ -67,7 +67,7 @@ class PaymentMethodSelector extends StatelessWidget {
           }
         },
         selected: isSelected,
-        selectedTileColor: AppTheme.primaryColor.withOpacity(0.05),
+        selectedTileColor: AppTheme.primaryColor.withValues(alpha: 0.05),
         title: Row(
           children: [
             // 결제 수단 아이콘 (실제 앱에서는 이미지 사용)

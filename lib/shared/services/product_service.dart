@@ -29,26 +29,26 @@ class ProductService {
   // 인기 상품
   Future<List<Product>> getPopularProducts({int limit = 8}) async {
     try {
-      print('Attempting to fetch popular products from API...');
+      if (kDebugMode) print('Attempting to fetch popular products from API...');
       final response = await _apiClient.dio.get(
         '/recommendations/popular',
         queryParameters: {'limit': limit},
       );
       
-      print('API response status: ${response.statusCode}');
-      print('API response data: ${response.data}');
+      if (kDebugMode) print('API response status: ${response.statusCode}');
+      if (kDebugMode) print('API response data: ${response.data}');
       
       if (response.data['success'] == true) {
         final List<dynamic> productsJson = response.data['data'];
         final products = productsJson.map((json) => Product.fromJson(json)).toList();
-        print('Successfully loaded ${products.length} popular products from API');
+      if (kDebugMode) print('Successfully loaded ${products.length} popular products from API');
         return products;
       }
       
       throw Exception('Failed to load popular products');
     } catch (e) {
-      print('API failed for popular products: $e');
-      print('Returning empty list for popular products');
+      if (kDebugMode) print('API failed for popular products: $e');
+      if (kDebugMode) print('Returning empty list for popular products');
       // API 실패시 빈 리스트 반환
       return [];
     }
@@ -80,6 +80,9 @@ class ProductService {
     String? brand,
     double? minPrice,
     double? maxPrice,
+    double? minRating,
+    bool? freeShippingOnly,
+    bool? discountOnly,
     String sortBy = 'latest',
     int page = 1,
     int limit = 20,
@@ -96,6 +99,9 @@ class ProductService {
       if (brand != null) queryParameters['brand'] = brand;
       if (minPrice != null) queryParameters['minPrice'] = minPrice;
       if (maxPrice != null) queryParameters['maxPrice'] = maxPrice;
+      if (minRating != null) queryParameters['minRating'] = minRating;
+      if (freeShippingOnly == true) queryParameters['freeShippingOnly'] = true;
+      if (discountOnly == true) queryParameters['discountOnly'] = true;
 
       final response = await _apiClient.dio.get(
         '/search',

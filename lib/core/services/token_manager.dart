@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
 import '../network/api_client.dart';
@@ -157,7 +158,7 @@ class TokenManager {
       // } else {
       //   _scheduleTokenRefresh(token);
       // }
-      print('TokenManager initialized with existing token');
+      if (kDebugMode) print('TokenManager initialized with existing token');
     }
   }
 }

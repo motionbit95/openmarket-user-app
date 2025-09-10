@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/inquiry_model.dart';
 import '../services/inquiry_service.dart';
 
-class InquiryDetailPage extends StatefulWidget {
+class InquiryDetailPage extends ConsumerStatefulWidget {
   final String inquiryId;
 
   const InquiryDetailPage({
@@ -14,11 +15,10 @@ class InquiryDetailPage extends StatefulWidget {
   });
 
   @override
-  State<InquiryDetailPage> createState() => _InquiryDetailPageState();
+  ConsumerState<InquiryDetailPage> createState() => _InquiryDetailPageState();
 }
 
-class _InquiryDetailPageState extends State<InquiryDetailPage> {
-  final InquiryService _inquiryService = InquiryService();
+class _InquiryDetailPageState extends ConsumerState<InquiryDetailPage> {
   Inquiry? _inquiry;
   List<InquiryAttachment> _attachments = [];
   bool _isLoading = true;
@@ -37,8 +37,8 @@ class _InquiryDetailPageState extends State<InquiryDetailPage> {
         _error = null;
       });
 
-      final inquiry = await _inquiryService.getInquiryById(widget.inquiryId);
-      final attachments = await _inquiryService.getInquiryAttachments(widget.inquiryId);
+      final inquiry = await ref.read(inquiryServiceProvider).getInquiryById(widget.inquiryId);
+      final attachments = await ref.read(inquiryServiceProvider).getInquiryAttachments(widget.inquiryId);
       
       setState(() {
         _inquiry = inquiry;
@@ -58,7 +58,7 @@ class _InquiryDetailPageState extends State<InquiryDetailPage> {
     if (!confirm) return;
 
     try {
-      await _inquiryService.deleteInquiry(widget.inquiryId);
+      await ref.read(inquiryServiceProvider).deleteInquiry(widget.inquiryId);
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

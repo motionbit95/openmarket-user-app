@@ -21,6 +21,11 @@ class _SearchFilterBarState extends ConsumerState<SearchFilterBar> {
     FilterOption(value: 'rating', label: '평점순'),
   ];
 
+  // 필터 상태
+  double _minRating = 0.0;
+  RangeValues _priceRange = const RangeValues(0, 1000000);
+  String? _selectedBrand;
+
   @override
   Widget build(BuildContext context) {
     final searchState = ref.watch(searchStateProvider);
@@ -473,11 +478,14 @@ class _SearchFilterBottomSheetState extends ConsumerState<SearchFilterBottomShee
   }
 
   void _applyFilters() {
-    // TODO: 평점과 기타 옵션은 백엔드 API가 지원할 때 추가
+    // 모든 필터 옵션을 API에 전달
     ref.read(searchStateProvider.notifier).applyFilters(
       brand: _selectedBrand,
       minPrice: _priceRange.start,
       maxPrice: _priceRange.end,
+      minRating: _minRating,
+      freeShippingOnly: _freeShippingOnly,
+      discountOnly: _discountOnly,
     );
     
     Navigator.of(context).pop();
