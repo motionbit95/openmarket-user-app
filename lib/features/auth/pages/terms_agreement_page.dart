@@ -19,7 +19,8 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
   bool _agreeToAge = false;
 
   bool get _canProceed => _agreeToTerms && _agreeToPrivacy && _agreeToAge;
-  bool get _allAgreed => _agreeToTerms && _agreeToPrivacy && _agreeToMarketing && _agreeToAge;
+  bool get _allAgreed =>
+      _agreeToTerms && _agreeToPrivacy && _agreeToMarketing && _agreeToAge;
 
   void _toggleAllAgreements(bool? value) {
     setState(() {
@@ -31,27 +32,102 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
   }
 
   void _showTermsDialog(String title, String content) {
-    showDialog(
+    // Use showModalBottomSheet with isScrollControlled for fullscreen modal
+    showModalBottomSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: SizedBox(
-          width: double.maxFinite,
-          height: MediaQuery.of(context).size.height * 0.6,
-          child: SingleChildScrollView(
-            child: Text(
-              content,
-              style: const TextStyle(fontSize: 14, height: 1.5),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('확인'),
-          ),
-        ],
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      builder: (context) {
+        final mediaQuery = MediaQuery.of(context);
+        return SizedBox(
+          height: mediaQuery.size.height * 0.98,
+          child: Column(
+            children: [
+              // Drag handle
+              Padding(
+                padding: const EdgeInsets.only(top: 12, bottom: 8),
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      content,
+                      style: const TextStyle(fontSize: 14, height: 1.5),
+                    ),
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('확인'),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -67,18 +143,13 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
     }
 
     // 동의한 약관 정보와 함께 회원가입 페이지로 이동
-    context.push('/signup', extra: {
-      'agreeToMarketing': _agreeToMarketing,
-    });
+    context.push('/signup', extra: {'agreeToMarketing': _agreeToMarketing});
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: '약관 동의',
-        showBackButton: true,
-      ),
+      appBar: const CustomAppBar(title: '이용약관 동의', showBackButton: true),
       body: Column(
         children: [
           Expanded(
@@ -87,8 +158,8 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildWelcomeSection(),
-                  const SizedBox(height: AppConstants.largePadding),
+                  // 웰컴 섹션 제거됨
+                  // 전체동의 부분에만 border 적용
                   _buildTermsSection(),
                 ],
               ),
@@ -100,76 +171,19 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
     );
   }
 
-  Widget _buildWelcomeSection() {
-    return Container(
-      padding: const EdgeInsets.all(AppConstants.defaultPadding),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppTheme.primaryColor.withValues(alpha: 0.1),
-            AppTheme.primaryColor.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${AppConstants.appName} 가입을 환영합니다!',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '서비스 이용을 위해 약관에 동의해주세요',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildTermsSection() {
     return Container(
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(
+          color: Colors.grey[300]!, // 옅은 회색 border
+          width: 1.5,
+        ), // 전체동의에만 border
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.1),
+            color: Colors.grey.withOpacity(0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -185,9 +199,9 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
             onChanged: _toggleAllAgreements,
             isMain: true,
           ),
-          
+
           const Divider(height: AppConstants.largePadding),
-          
+
           // 필수 약관들
           _buildAgreementItem(
             title: '이용약관 동의',
@@ -199,12 +213,10 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
             },
             isRequired: true,
             hasDetail: true,
-            onDetailTap: () => _showTermsDialog(
-              '이용약관',
-              _getTermsOfServiceContent(),
-            ),
+            onDetailTap: () =>
+                _showTermsDialog('이용약관', _getTermsOfServiceContent()),
           ),
-          
+
           _buildAgreementItem(
             title: '개인정보 수집 및 이용 동의',
             isChecked: _agreeToPrivacy,
@@ -215,12 +227,10 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
             },
             isRequired: true,
             hasDetail: true,
-            onDetailTap: () => _showTermsDialog(
-              '개인정보 수집 및 이용',
-              _getPrivacyPolicyContent(),
-            ),
+            onDetailTap: () =>
+                _showTermsDialog('개인정보 수집 및 이용', _getPrivacyPolicyContent()),
           ),
-          
+
           _buildAgreementItem(
             title: '만 14세 이상입니다',
             isChecked: _agreeToAge,
@@ -232,32 +242,23 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
             isRequired: true,
             subtitle: '만 14세 미만은 서비스 이용이 제한됩니다',
           ),
-          
+
           const SizedBox(height: AppConstants.defaultPadding),
-          
-          // 선택 약관
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey[50],
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: _buildAgreementItem(
-              title: '마케팅 정보 수신 동의',
-              isChecked: _agreeToMarketing,
-              onChanged: (value) {
-                setState(() {
-                  _agreeToMarketing = value ?? false;
-                });
-              },
-              isRequired: false,
-              subtitle: '할인 쿠폰, 이벤트 소식 등을 받아보실 수 있습니다',
-              hasDetail: true,
-              onDetailTap: () => _showTermsDialog(
-                '마케팅 정보 수신',
-                _getMarketingContent(),
-              ),
-            ),
+
+          // 선택 약관 (배경 제거, (선택) 표시)
+          _buildAgreementItem(
+            title: '마케팅 정보 수신 동의 (선택)',
+            isChecked: _agreeToMarketing,
+            onChanged: (value) {
+              setState(() {
+                _agreeToMarketing = value ?? false;
+              });
+            },
+            isRequired: false,
+            subtitle: '할인 쿠폰, 이벤트 소식 등을 받아보실 수 있습니다',
+            hasDetail: true,
+            onDetailTap: () =>
+                _showTermsDialog('마케팅 정보 수신', _getMarketingContent()),
           ),
         ],
       ),
@@ -281,12 +282,33 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Checkbox(
-            value: isChecked,
-            onChanged: onChanged,
-            activeColor: AppTheme.primaryColor,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          // 동그란 체크박스 커스텀
+          Transform.translate(
+            offset: const Offset(0, 2),
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: GestureDetector(
+                onTap: () => onChanged(!isChecked),
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isChecked
+                          ? AppTheme.primaryColor
+                          : Colors.grey[400]!,
+                      width: 2,
+                    ),
+                    color: isChecked ? AppTheme.primaryColor : Colors.white,
+                  ),
+                  child: isChecked
+                      ? const Icon(Icons.check, size: 16, color: Colors.white)
+                      : null,
+                ),
+              ),
+            ),
           ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,58 +317,30 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        title,
+                        isRequired ? '$title (필수)' : title,
                         style: TextStyle(
                           fontSize: isMain ? 16 : 14,
-                          fontWeight: isMain ? FontWeight.bold : FontWeight.w500,
-                          color: isMain 
-                              ? AppTheme.primaryColor 
+                          fontWeight: isMain
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                          color: isMain
+                              ? AppTheme.primaryColor
                               : Colors.black87,
                         ),
                       ),
                     ),
-                    if (isRequired) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.red[50],
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: Colors.red[200]!),
-                        ),
-                        child: Text(
-                          '필수',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.red[600],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                    ],
                     if (hasDetail)
                       InkWell(
                         onTap: onDetailTap,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '보기',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600],
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              Icon(
-                                Icons.chevron_right,
-                                size: 16,
-                                color: Colors.grey[600],
-                              ),
-                            ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
+                          child: Icon(
+                            Icons.chevron_right,
+                            size: 20,
+                            color: Colors.grey[500],
                           ),
                         ),
                       ),
@@ -378,7 +372,7 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.2),
+            color: Colors.grey.withOpacity(0.2),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -401,10 +395,7 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
                   Expanded(
                     child: Text(
                       '필수 약관에 모두 동의하셔야 회원가입을 진행할 수 있습니다',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.orange[700],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.orange[700]),
                     ),
                   ),
                 ],

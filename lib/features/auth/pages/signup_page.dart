@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 
 import '../../../shared/models/user_model.dart';
 import '../../../shared/providers/auth_provider.dart';
@@ -309,75 +310,15 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     }
   }
 
-  Widget _buildTitleSection(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 18),
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(
-              Icons.person_add_alt_1_rounded,
-              color: Theme.of(context).primaryColor,
-              size: 38,
-            ),
-          ),
-        ),
-        Text(
-          '회원가입',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          '간단한 정보로 계정을 만들어보세요',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.6),
-          ),
-        ),
-        const SizedBox(height: 28),
-      ],
-    );
-  }
-
   Widget _buildTextFieldSection(BuildContext context) {
     return Column(
       children: [
-        // Name Field
-        CustomTextField(
-          controller: _nameController,
-          label: '이름',
-          hintText: '이름을 입력하세요',
-          prefixIcon: Icons.person_outlined,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return '이름을 입력해주세요';
-            }
-            if (value.length < 2) {
-              return '이름은 2자 이상이어야 합니다';
-            }
-            return null;
-          },
-        ),
-        const SizedBox(height: 18),
-
         // Email Field with Verification
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
                   child: CustomTextField(
@@ -401,14 +342,19 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                 const SizedBox(width: 12),
                 SizedBox(
                   width: 80,
-                  height: 56,
-                  child: CustomButton(
-                    onPressed: _isEmailVerified ? null : _sendEmailVerification,
-                    isLoading: _isLoading,
-                    type: ButtonType.outlined,
-                    child: Text(
-                      _isEmailVerified ? '완료' : '인증',
-                      style: const TextStyle(fontSize: 13),
+                  height: 48, // 기존 44에서 48로 height를 약간 늘림
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: CustomButton(
+                      onPressed: _isEmailVerified
+                          ? null
+                          : _sendEmailVerification,
+                      isLoading: _isLoading,
+                      type: ButtonType.outlined,
+                      child: Text(
+                        _isEmailVerified ? '완료' : '인증',
+                        style: const TextStyle(fontSize: 14),
+                      ),
                     ),
                   ),
                 ),
@@ -417,7 +363,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
             if (_isEmailVerificationSent && !_isEmailVerified) ...[
               const SizedBox(height: 12),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
                     child: CustomTextField(
@@ -440,12 +386,15 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   const SizedBox(width: 12),
                   SizedBox(
                     width: 80,
-                    height: 56,
-                    child: CustomButton(
-                      onPressed: _verifyEmailCode,
-                      isLoading: _isLoading,
-                      type: ButtonType.elevated,
-                      child: const Text('확인', style: TextStyle(fontSize: 13)),
+                    height: 48, // 이메일 인증 버튼과 동일한 높이
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: CustomButton(
+                        onPressed: _verifyEmailCode,
+                        isLoading: _isLoading,
+                        type: ButtonType.elevated,
+                        child: const Text('확인', style: TextStyle(fontSize: 13)),
+                      ),
                     ),
                   ),
                 ],
@@ -535,18 +484,38 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         ),
         const SizedBox(height: 18),
 
-        // Phone Field (Optional)
+        // Name Field
+        CustomTextField(
+          controller: _nameController,
+          label: '이름',
+          hintText: '이름을 입력하세요',
+          prefixIcon: Icons.person_outlined,
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return '이름을 입력해주세요';
+            }
+            if (value.length < 2) {
+              return '이름은 2자 이상이어야 합니다';
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 18),
+
+        // Phone Field (필수, 인증 없이, 하이픈(-)을 포함하여 입력하도록 안내)
+        // CustomTextField가 inputFormatters를 지원하지 않으므로, 하이픈 포함 입력을 안내하고 validator에서만 포맷 체크.
         CustomTextField(
           controller: _phoneController,
-          label: '휴대폰 번호 (선택)',
-          hintText: '010-1234-5678',
+          label: '휴대폰 번호',
+          hintText: '하이픈(-)을 포함하여 입력해주세요',
           keyboardType: TextInputType.phone,
           prefixIcon: Icons.phone_outlined,
           validator: (value) {
-            if (value != null && value.isNotEmpty) {
-              if (!RegExp(r'^010-\d{4}-\d{4}$').hasMatch(value)) {
-                return '올바른 휴대폰 번호 형식을 입력해주세요 (010-1234-5678)';
-              }
+            if (value == null || value.isEmpty) {
+              return '휴대폰 번호를 입력해주세요';
+            }
+            if (!RegExp(r'^010-\d{4}-\d{4}$').hasMatch(value)) {
+              return '올바른 휴대폰 번호 형식을 입력해주세요 (010-1234-5678)';
             }
             return null;
           },
@@ -555,86 +524,17 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     );
   }
 
-  Widget _buildTermsAndButtonSection(BuildContext context) {
+  Widget _buildButtonSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 24),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-            ),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-          child: Row(
-            children: [
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).primaryColor,
-                size: 24,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '약관 동의 완료',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '이용약관 및 개인정보 처리방침에 동의하셨습니다.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.6),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
         const SizedBox(height: 28),
         CustomButton(
           onPressed: _isLoading ? null : _signup,
           isLoading: _isLoading,
           child: const Text('회원가입'),
         ),
-        const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              '이미 계정이 있나요? ',
-              style: TextStyle(color: Colors.black87, fontSize: 15),
-            ),
-            TextButton(
-              onPressed: () => context.pop(),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 0),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                '로그인',
-                style: TextStyle(
-                  color: Theme.of(context).primaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-          ],
-        ),
+        // 로그인/계정 안내 제거됨
       ],
     );
   }
@@ -645,7 +545,7 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('회원가입'),
+        title: const Text('회원정보 입력'),
         elevation: 0,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black87,
@@ -668,9 +568,8 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildTitleSection(context),
                     _buildTextFieldSection(context),
-                    _buildTermsAndButtonSection(context),
+                    _buildButtonSection(context),
                   ],
                 ),
               ),
