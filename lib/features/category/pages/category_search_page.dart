@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/constants/app_constants.dart';
 import '../../../shared/models/category_model.dart';
 import '../../../shared/widgets/custom_app_bar.dart';
 import '../../../shared/widgets/responsive_layout.dart';

@@ -9,10 +9,7 @@ const double _kMaxMobileWidth = 480.0;
 class ResponsiveLayout extends StatelessWidget {
   final Widget child;
 
-  const ResponsiveLayout({
-    super.key,
-    required this.child,
-  });
+  const ResponsiveLayout({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -20,14 +17,12 @@ class ResponsiveLayout extends StatelessWidget {
       builder: (context, constraints) {
         if (constraints.maxWidth > _kMobileBreakpoint) {
           // 데스크톱: 최대 너비만 제한, 높이는 자유롭게, 상단 정렬
-          return Container(
+          return SizedBox(
             width: double.infinity,
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(
-                constraints: const BoxConstraints(
-                  maxWidth: _kMaxMobileWidth,
-                ),
+                constraints: const BoxConstraints(maxWidth: _kMaxMobileWidth),
                 child: child,
               ),
             ),

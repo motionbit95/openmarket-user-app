@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/cart_model.dart';
 import '../../../shared/models/product_model.dart';
 import '../../../shared/services/cart_service.dart';
-import '../../../core/network/api_client.dart';
 import '../../../shared/providers/product_provider.dart' show apiClientProvider;
 
 // 장바구니 상태

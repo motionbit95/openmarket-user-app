@@ -462,7 +462,7 @@ class _FilterChip extends StatelessWidget {
   final String label;
   final bool isSelected;
 
-  const _FilterChip({required this.label, this.isSelected = false});
+  const _FilterChip({required this.label, required this.isSelected});
 
   @override
   Widget build(BuildContext context) {

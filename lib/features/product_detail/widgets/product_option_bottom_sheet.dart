@@ -539,7 +539,7 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
               ),
               if (_quantity > 1)
                 Text(
-                  '(${widget.product.formattedFinalPrice} × ${_quantity}개)',
+                  '(${widget.product.formattedFinalPrice} × $_quantity개)',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppTheme.textSecondary,
                   ),

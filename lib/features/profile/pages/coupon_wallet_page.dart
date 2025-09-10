@@ -21,7 +21,7 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage>
   List<Coupon> _availableForDownload = []; // 다운로드 가능한 쿠폰
   List<Coupon> _expiredCoupons = [];
 
-  Set<String> _downloadedCouponIds = {}; // 다운로드한 쿠폰 ID 추적
+  final Set<String> _downloadedCouponIds = {}; // 다운로드한 쿠폰 ID 추적
 
   bool _isLoading = true;
   String? _error;

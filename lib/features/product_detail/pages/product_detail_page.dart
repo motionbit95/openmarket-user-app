@@ -471,9 +471,7 @@ ${product.description ?? ''}
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              '${product.displayName} ${_quantity}개가 장바구니에 추가되었습니다',
-            ),
+            content: Text('${product.displayName} $_quantity개가 장바구니에 추가되었습니다'),
             backgroundColor: AppTheme.primaryColor,
             action: SnackBarAction(
               label: '장바구니 보기',
@@ -523,7 +521,7 @@ ${product.description ?? ''}
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${product.productName} ${quantity}개 - 총 ${NumberFormat('#,###원').format((product.finalPrice * quantity).toInt())}',
+                  '${product.productName} $quantity개 - 총 ${NumberFormat('#,###원').format((product.finalPrice * quantity).toInt())}',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -816,15 +814,13 @@ ${product.description ?? ''}
                 children: [
                   const Divider(height: 1),
                   const SizedBox(height: 16),
-                  ...notices
-                      .map(
-                        (notice) => _buildNoticeRow(
-                          context,
-                          notice['name']!,
-                          notice['value']!,
-                        ),
-                      )
-                      .toList(),
+                  ...notices.map(
+                    (notice) => _buildNoticeRow(
+                      context,
+                      notice['name']!,
+                      notice['value']!,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -185,7 +185,7 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
                       topLeft: Radius.circular(8),
                       topRight: Radius.circular(8),
                     ),
-                    child: Container(
+                    child: SizedBox(
                       width: double.infinity,
                       height: double.infinity,
                       child: product.mainImage != null

@@ -8,17 +8,16 @@ import '../../../shared/providers/review_provider.dart';
 class ProductReviewSection extends ConsumerWidget {
   final String productId;
 
-  const ProductReviewSection({
-    super.key,
-    required this.productId,
-  });
+  const ProductReviewSection({super.key, required this.productId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviewsAsync = ref.watch(productReviewsProvider(productId));
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -56,9 +55,9 @@ class ProductReviewSection extends ConsumerWidget {
         TextButton(
           onPressed: () {
             // 모든 리뷰 보기 페이지로 이동
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('모든 리뷰 보기 페이지로 이동')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('모든 리뷰 보기 페이지로 이동')));
           },
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -95,9 +94,9 @@ class ProductReviewSection extends ConsumerWidget {
       children: [
         // 리뷰 통계
         _buildReviewStats(context, reviews),
-        
+
         const SizedBox(height: 20),
-        
+
         // 리뷰 목록
         ...displayReviews.asMap().entries.map((entry) {
           final index = entry.key;
@@ -105,12 +104,11 @@ class ProductReviewSection extends ConsumerWidget {
           return Column(
             children: [
               _buildReviewItem(context, review),
-              if (index < displayReviews.length - 1) 
-                const SizedBox(height: 16),
+              if (index < displayReviews.length - 1) const SizedBox(height: 16),
             ],
           );
-        }).toList(),
-        
+        }),
+
         if (reviews.length > 3) ...[
           const SizedBox(height: 16),
           _buildMoreReviewsButton(context, reviews.length - 3),
@@ -120,8 +118,8 @@ class ProductReviewSection extends ConsumerWidget {
   }
 
   Widget _buildReviewStats(BuildContext context, List<Review> reviews) {
-    final averageRating = reviews.isEmpty 
-        ? 0.0 
+    final averageRating = reviews.isEmpty
+        ? 0.0
         : reviews.map((r) => r.rating).reduce((a, b) => a + b) / reviews.length;
 
     return Container(
@@ -150,8 +148,8 @@ class ProductReviewSection extends ConsumerWidget {
                       index < averageRating.floor()
                           ? Icons.star_rounded
                           : index < averageRating
-                              ? Icons.star_half_rounded
-                              : Icons.star_outline_rounded,
+                          ? Icons.star_half_rounded
+                          : Icons.star_outline_rounded,
                       size: 20,
                       color: AppTheme.accentColor,
                     );
@@ -167,13 +165,10 @@ class ProductReviewSection extends ConsumerWidget {
               ],
             ),
           ),
-          
+
           const SizedBox(width: 20),
-          
-          Expanded(
-            flex: 2,
-            child: _buildRatingDistribution(context, reviews),
-          ),
+
+          Expanded(flex: 2, child: _buildRatingDistribution(context, reviews)),
         ],
       ),
     );
@@ -197,24 +192,28 @@ class ProductReviewSection extends ConsumerWidget {
             children: [
               Text(
                 '$rating',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: LinearProgressIndicator(
                   value: percentage,
-                  backgroundColor: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-                  valueColor: AlwaysStoppedAnimation<Color>(AppTheme.accentColor),
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.outline.withValues(alpha: 0.2),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppTheme.accentColor,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 count.toString(),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
               ),
             ],
           ),
@@ -232,9 +231,13 @@ class ProductReviewSection extends ConsumerWidget {
             // 사용자 아바타
             CircleAvatar(
               radius: 20,
-              backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+              backgroundColor: Theme.of(
+                context,
+              ).primaryColor.withValues(alpha: 0.1),
               child: Text(
-                review.userName.isNotEmpty ? review.userName[0].toUpperCase() : 'U',
+                review.userName.isNotEmpty
+                    ? review.userName[0].toUpperCase()
+                    : 'U',
                 style: TextStyle(
                   color: Theme.of(context).primaryColor,
                   fontWeight: FontWeight.bold,
@@ -242,9 +245,9 @@ class ProductReviewSection extends ConsumerWidget {
                 ),
               ),
             ),
-            
+
             const SizedBox(width: 12),
-            
+
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +265,9 @@ class ProductReviewSection extends ConsumerWidget {
                       Row(
                         children: List.generate(5, (index) {
                           return Icon(
-                            index < review.rating ? Icons.star : Icons.star_outline,
+                            index < review.rating
+                                ? Icons.star
+                                : Icons.star_outline,
                             size: 16,
                             color: AppTheme.accentColor,
                           );
@@ -282,9 +287,9 @@ class ProductReviewSection extends ConsumerWidget {
             ),
           ],
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         if (review.content.isNotEmpty)
           Text(
             review.content,
@@ -293,7 +298,7 @@ class ProductReviewSection extends ConsumerWidget {
               height: 1.5,
             ),
           ),
-        
+
         if (review.images != null && review.images!.isNotEmpty) ...[
           const SizedBox(height: 12),
           SizedBox(
@@ -305,7 +310,9 @@ class ProductReviewSection extends ConsumerWidget {
                 return Container(
                   width: 80,
                   height: 80,
-                  margin: EdgeInsets.only(right: index < review.images!.length - 1 ? 8 : 0),
+                  margin: EdgeInsets.only(
+                    right: index < review.images!.length - 1 ? 8 : 0,
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     image: DecorationImage(
@@ -333,7 +340,7 @@ class ProductReviewSection extends ConsumerWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        '리뷰 ${moreCount}개 더 보기',
+        '리뷰 $moreCount개 더 보기',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: Theme.of(context).primaryColor,
@@ -357,24 +364,24 @@ class ProductReviewSection extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             '아직 리뷰가 없습니다',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           Text(
             '첫 번째 리뷰를 작성해보세요',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textLight,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textLight),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () {
               // 리뷰 작성 페이지로 이동
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('리뷰 작성 페이지로 이동')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('리뷰 작성 페이지로 이동')));
             },
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -417,9 +424,9 @@ class ProductReviewSection extends ConsumerWidget {
           TextButton(
             onPressed: () {
               // 재시도 로직
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('다시 시도합니다')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('다시 시도합니다')));
             },
             child: const Text('다시 시도'),
           ),

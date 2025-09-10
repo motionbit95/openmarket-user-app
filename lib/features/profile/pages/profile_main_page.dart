@@ -153,11 +153,7 @@ class ProfileMainPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildQuickActionItem(
-    String title,
-    VoidCallback onTap, {
-    bool fullWidth = false,
-  }) {
+  Widget _buildQuickActionItem(String title, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(

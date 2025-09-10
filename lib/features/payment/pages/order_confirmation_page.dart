@@ -705,9 +705,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
     final discountAmount = coupon['discount_amount'];
 
     if (discountMode == 'amount') {
-      return '${discountAmount}원';
+      return '$discountAmount원';
     } else {
-      return '${discountAmount}%';
+      return '$discountAmount%';
     }
   }
 

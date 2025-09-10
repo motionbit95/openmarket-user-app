@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/cart_model.dart';
 import '../services/cart_service.dart';
-import '../../core/network/api_client.dart';
 
 class CartProvider extends ChangeNotifier {
   final CartService _cartService;

@@ -209,10 +209,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
     };
 
     _handlePaymentCallback(
-      'http://localhost/callback?' +
-          testCallbackParams.entries
-              .map((e) => '${e.key}=${e.value}')
-              .join('&'),
+      'http://localhost/callback?${testCallbackParams.entries.map((e) => '${e.key}=${e.value}').join('&')}',
     );
   }
 

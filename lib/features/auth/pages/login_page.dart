@@ -20,7 +20,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  
+
   bool _isLoading = false;
   bool _obscurePassword = true;
 
@@ -45,11 +45,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     });
 
     try {
-      final success = await ref.read(authProvider.notifier).login(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
-      
+      final success = await ref
+          .read(authProvider.notifier)
+          .login(_emailController.text.trim(), _passwordController.text);
+
       if (success && mounted) {
         // 로그인 성공 시 장바구니 병합
         try {
@@ -58,11 +57,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           // 장바구니 병합 실패는 조용히 처리 (로그인은 성공)
           print('장바구니 병합 실패: $e');
         }
-        
+
         context.go(AppRoutes.home);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('로그인 성공!')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('로그인 성공!')));
       } else if (mounted) {
         final error = ref.read(authErrorProvider);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -71,9 +70,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('로그인 실패: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('로그인 실패: $e')));
       }
     } finally {
       if (mounted) {
@@ -107,98 +106,99 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                const SizedBox(height: 100),
-                
-                // Email Field
-                CustomTextField(
-                  controller: _emailController,
-                  label: '이메일',
-                  hintText: 'example@email.com',
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Icons.email_outlined,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return '이메일을 입력해주세요';
-                    }
-                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return '올바른 이메일 형식을 입력해주세요';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppConstants.defaultPadding),
-                
-                // Password Field
-                CustomTextField(
-                  controller: _passwordController,
-                  label: '비밀번호',
-                  hintText: '비밀번호를 입력하세요',
-                  obscureText: _obscurePassword,
-                  prefixIcon: Icons.lock_outlined,
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword 
-                        ? Icons.visibility_outlined 
-                        : Icons.visibility_off_outlined),
-                    onPressed: _togglePasswordVisibility,
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return '비밀번호를 입력해주세요';
-                    }
-                    if (value.length < 6) {
-                      return '비밀번호는 6자 이상이어야 합니다';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppConstants.smallPadding),
-                
-                // Forgot Password
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: _goToPasswordReset,
-                    child: Text(
-                      '비밀번호를 잊으셨나요?',
-                      style: TextStyle(
-                        color: Theme.of(context).primaryColor,
+                    const SizedBox(height: 100),
+
+                    // Email Field
+                    CustomTextField(
+                      controller: _emailController,
+                      label: '이메일',
+                      hintText: 'example@email.com',
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: Icons.email_outlined,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '이메일을 입력해주세요';
+                        }
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                          return '올바른 이메일 형식을 입력해주세요';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppConstants.defaultPadding),
+
+                    // Password Field
+                    CustomTextField(
+                      controller: _passwordController,
+                      label: '비밀번호',
+                      hintText: '비밀번호를 입력하세요',
+                      obscureText: _obscurePassword,
+                      prefixIcon: Icons.lock_outlined,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: _togglePasswordVisibility,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '비밀번호를 입력해주세요';
+                        }
+                        if (value.length < 6) {
+                          return '비밀번호는 6자 이상이어야 합니다';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppConstants.smallPadding),
+
+                    // Forgot Password
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _goToPasswordReset,
+                        child: Text(
+                          '비밀번호를 잊으셨나요?',
+                          style: TextStyle(
+                            color: Theme.of(context).primaryColor,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: AppConstants.defaultPadding),
-                
-                // Login Button
-                CustomButton(
-                  onPressed: _isLoading ? null : _login,
-                  isLoading: _isLoading,
-                  child: const Text('로그인'),
-                ),
-                const SizedBox(height: AppConstants.largePadding),
-                
-                // Divider
-                Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        '또는',
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
+                    const SizedBox(height: AppConstants.defaultPadding),
+
+                    // Login Button
+                    CustomButton(
+                      onPressed: _isLoading ? null : _login,
+                      isLoading: _isLoading,
+                      child: const Text('로그인'),
                     ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: AppConstants.largePadding),
-                
-                // Sign Up Button
-                OutlinedButton(
-                  onPressed: _goToSignup,
-                  child: const Text('회원가입'),
-                ),
-                const SizedBox(height: AppConstants.defaultPadding),
-                
+                    const SizedBox(height: AppConstants.largePadding),
+
+                    // Divider
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            '또는',
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: AppConstants.largePadding),
+
+                    // Sign Up Button
+                    OutlinedButton(
+                      onPressed: _goToSignup,
+                      child: const Text('회원가입'),
+                    ),
+                    const SizedBox(height: AppConstants.defaultPadding),
                   ],
                 ),
               ),

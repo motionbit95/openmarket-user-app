@@ -15,7 +15,7 @@ class MainLayout extends ConsumerStatefulWidget {
 }
 
 class _MainLayoutState extends ConsumerState<MainLayout> {
-  int _selectedIndex = 0;
+  final int _selectedIndex = 0;
 
   // Bottom navigation items
   static const List<_BottomNavItem> _navItems = [

@@ -117,7 +117,7 @@ class CartItemCard extends StatelessWidget {
                       ),
                     ),
 
-                    if (item.product.brand != null) ...[
+                    ...[
                       const SizedBox(height: 4),
                       Text(
                         item.product.brand!,

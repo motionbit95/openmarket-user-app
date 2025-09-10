@@ -28,14 +28,14 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
   void initState() {
     super.initState();
     _quantity = widget.initialQuantity;
-    
+
     // 기본 옵션 선택
     for (final option in widget.options) {
       if (option.values.isNotEmpty) {
         _selectedOptions[option.name] = option.values.first.value;
       }
     }
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.onOptionsChanged(_selectedOptions);
       widget.onQuantityChanged(_quantity);
@@ -45,15 +45,14 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppTheme.surfaceColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppTheme.dividerColor,
-          width: 0.5,
-        ),
+        border: Border.all(color: AppTheme.dividerColor, width: 0.5),
         boxShadow: [
           BoxShadow(
             color: AppTheme.shadowColor.withValues(alpha: 0.04),
@@ -85,14 +84,14 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // 옵션들
-          ...widget.options.map((option) => _buildOptionGroup(option)).toList(),
-          
+          ...widget.options.map((option) => _buildOptionGroup(option)),
+
           if (widget.options.isNotEmpty) const SizedBox(height: 16),
-          
+
           // 수량 선택기
           _buildQuantitySelector(),
         ],
@@ -118,7 +117,10 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
               if (option.isRequired)
                 Container(
                   margin: const EdgeInsets.only(left: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.saleColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
@@ -134,9 +136,9 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           // 옵션 값들
           if (option.type == ProductOptionType.dropdown)
             _buildDropdownOption(option)
@@ -162,9 +164,7 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
           value: _selectedOptions[option.name],
           hint: Text(
             '${option.name}을 선택하세요',
-            style: AppTheme.bodyMedium.copyWith(
-              color: AppTheme.textTertiary,
-            ),
+            style: AppTheme.bodyMedium.copyWith(color: AppTheme.textTertiary),
           ),
           isExpanded: true,
           items: option.values.map((value) {
@@ -173,10 +173,7 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      value.value,
-                      style: AppTheme.bodyMedium,
-                    ),
+                    child: Text(value.value, style: AppTheme.bodyMedium),
                   ),
                   if (value.extraPrice > 0)
                     Text(
@@ -188,7 +185,10 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
                   if (!value.isAvailable)
                     Container(
                       margin: const EdgeInsets.only(left: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.textLight.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
@@ -245,15 +245,19 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
             ],
           ),
           selected: isSelected,
-          onSelected: value.isAvailable ? (selected) {
-            if (selected) {
-              setState(() {
-                _selectedOptions[option.name] = value.value;
-              });
-              widget.onOptionsChanged(_selectedOptions);
-            }
-          } : null,
-          backgroundColor: value.isAvailable ? AppTheme.surfaceVariant : AppTheme.textLight.withValues(alpha: 0.1),
+          onSelected: value.isAvailable
+              ? (selected) {
+                  if (selected) {
+                    setState(() {
+                      _selectedOptions[option.name] = value.value;
+                    });
+                    widget.onOptionsChanged(_selectedOptions);
+                  }
+                }
+              : null,
+          backgroundColor: value.isAvailable
+              ? AppTheme.surfaceVariant
+              : AppTheme.textLight.withValues(alpha: 0.1),
           selectedColor: AppTheme.primaryColor,
           checkmarkColor: Colors.white,
           side: BorderSide(
@@ -277,17 +281,24 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
           child: SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: value.isAvailable ? () {
-                setState(() {
-                  _selectedOptions[option.name] = value.value;
-                });
-                widget.onOptionsChanged(_selectedOptions);
-              } : null,
+              onPressed: value.isAvailable
+                  ? () {
+                      setState(() {
+                        _selectedOptions[option.name] = value.value;
+                      });
+                      widget.onOptionsChanged(_selectedOptions);
+                    }
+                  : null,
               style: OutlinedButton.styleFrom(
-                backgroundColor: isSelected ? AppTheme.primaryColor.withValues(alpha: 0.1) : null,
+                backgroundColor: isSelected
+                    ? AppTheme.primaryColor.withValues(alpha: 0.1)
+                    : null,
                 side: BorderSide(
-                  color: isSelected ? AppTheme.primaryColor : 
-                         value.isAvailable ? AppTheme.borderColor : AppTheme.textLight,
+                  color: isSelected
+                      ? AppTheme.primaryColor
+                      : value.isAvailable
+                      ? AppTheme.borderColor
+                      : AppTheme.textLight,
                   width: isSelected ? 2 : 1,
                 ),
                 shape: RoundedRectangleBorder(
@@ -301,9 +312,14 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
                     child: Text(
                       value.value,
                       style: AppTheme.bodyMedium.copyWith(
-                        color: isSelected ? AppTheme.primaryColor :
-                               value.isAvailable ? AppTheme.textPrimary : AppTheme.textLight,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                        color: isSelected
+                            ? AppTheme.primaryColor
+                            : value.isAvailable
+                            ? AppTheme.textPrimary
+                            : AppTheme.textLight,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                     ),
                   ),
@@ -311,13 +327,18 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
                     Text(
                       '+${value.extraPrice.toStringAsFixed(0)}원',
                       style: AppTheme.bodySmall.copyWith(
-                        color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                        color: isSelected
+                            ? AppTheme.primaryColor
+                            : AppTheme.textSecondary,
                       ),
                     ),
                   if (!value.isAvailable)
                     Container(
                       margin: const EdgeInsets.only(left: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.textLight.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
@@ -345,9 +366,7 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
       children: [
         Text(
           '수량',
-          style: AppTheme.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTheme.titleMedium.copyWith(fontWeight: FontWeight.w600),
         ),
         Container(
           decoration: BoxDecoration(
@@ -358,15 +377,20 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
             children: [
               _buildQuantityButton(
                 icon: Icons.remove,
-                onPressed: _quantity > 1 ? () {
-                  setState(() {
-                    _quantity--;
-                  });
-                  widget.onQuantityChanged(_quantity);
-                } : null,
+                onPressed: _quantity > 1
+                    ? () {
+                        setState(() {
+                          _quantity--;
+                        });
+                        widget.onQuantityChanged(_quantity);
+                      }
+                    : null,
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Text(
                   '$_quantity',
                   style: AppTheme.bodyMedium.copyWith(
@@ -376,12 +400,14 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
               ),
               _buildQuantityButton(
                 icon: Icons.add,
-                onPressed: _quantity < 99 ? () {
-                  setState(() {
-                    _quantity++;
-                  });
-                  widget.onQuantityChanged(_quantity);
-                } : null,
+                onPressed: _quantity < 99
+                    ? () {
+                        setState(() {
+                          _quantity++;
+                        });
+                        widget.onQuantityChanged(_quantity);
+                      }
+                    : null,
               ),
             ],
           ),
@@ -404,7 +430,9 @@ class _ProductOptionSelectorState extends State<ProductOptionSelector> {
           child: Icon(
             icon,
             size: 18,
-            color: onPressed != null ? AppTheme.textPrimary : AppTheme.textLight,
+            color: onPressed != null
+                ? AppTheme.textPrimary
+                : AppTheme.textLight,
           ),
         ),
       ),
@@ -427,11 +455,7 @@ class ProductOption {
   });
 }
 
-enum ProductOptionType {
-  dropdown,
-  chips,
-  buttons,
-}
+enum ProductOptionType { dropdown, chips, buttons }
 
 class ProductOptionValue {
   final String value;
