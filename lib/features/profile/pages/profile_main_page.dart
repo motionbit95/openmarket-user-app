@@ -13,7 +13,7 @@ class ProfileMainPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
     final user = authState.user;
-    
+
     // 강제로 라이트 모드 적용
     return Theme(
       data: ThemeData.light().copyWith(
@@ -153,7 +153,11 @@ class ProfileMainPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildQuickActionItem(String title, VoidCallback onTap, {bool fullWidth = false}) {
+  Widget _buildQuickActionItem(
+    String title,
+    VoidCallback onTap, {
+    bool fullWidth = false,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -178,7 +182,7 @@ class ProfileMainPage extends ConsumerWidget {
 
   Widget _buildRecentlyViewedProducts(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -196,16 +200,13 @@ class ProfileMainPage extends ConsumerWidget {
               onPressed: () => context.push('/profile/recently-viewed'),
               child: Text(
                 '전체보기',
-                style: TextStyle(
-                  color: AppTheme.primaryColor,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: AppTheme.primaryColor, fontSize: 14),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        
+
         // 로그인하지 않은 경우
         if (!authState.isLoggedIn)
           Container(
@@ -220,18 +221,11 @@ class ProfileMainPage extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.history,
-                    size: 32,
-                    color: Colors.grey[500],
-                  ),
+                  Icon(Icons.history, size: 32, color: Colors.grey[500]),
                   const SizedBox(height: 8),
                   Text(
                     '로그인 후 최근 본 상품을 확인하세요',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
                   ),
                 ],
               ),
@@ -241,8 +235,10 @@ class ProfileMainPage extends ConsumerWidget {
           // 로그인한 경우 - 실제 데이터
           Consumer(
             builder: (context, ref, child) {
-              final recentlyViewedAsync = ref.watch(recentlyViewedNotifierProvider);
-              
+              final recentlyViewedAsync = ref.watch(
+                recentlyViewedNotifierProvider,
+              );
+
               return recentlyViewedAsync.when(
                 data: (products) {
                   if (products.isEmpty) {
@@ -276,7 +272,7 @@ class ProfileMainPage extends ConsumerWidget {
                       ),
                     );
                   }
-                  
+
                   return SizedBox(
                     height: 120,
                     child: ListView.builder(
@@ -292,7 +288,10 @@ class ProfileMainPage extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey[300]!, width: 1),
+                              border: Border.all(
+                                color: Colors.grey[300]!,
+                                width: 1,
+                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.05),
@@ -314,16 +313,17 @@ class ProfileMainPage extends ConsumerWidget {
                                             product.mainImage!,
                                             fit: BoxFit.cover,
                                             width: double.infinity,
-                                            errorBuilder: (context, error, stackTrace) {
-                                              return Container(
-                                                color: Colors.grey[100],
-                                                child: Icon(
-                                                  Icons.image,
-                                                  color: Colors.grey[400],
-                                                  size: 24,
-                                                ),
-                                              );
-                                            },
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                                  return Container(
+                                                    color: Colors.grey[100],
+                                                    child: Icon(
+                                                      Icons.image,
+                                                      color: Colors.grey[400],
+                                                      size: 24,
+                                                    ),
+                                                  );
+                                                },
                                           )
                                         : Container(
                                             color: Colors.grey[100],
@@ -338,7 +338,8 @@ class ProfileMainPage extends ConsumerWidget {
                                 Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         product.displayName,
@@ -434,10 +435,19 @@ class ProfileMainPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _buildSimpleMenuItem('배송 주소록 관리', () => context.push('/profile/addresses')),
-        _buildSimpleMenuItem('알림설정', () => context.push('/profile/notification-settings')),
+        _buildSimpleMenuItem(
+          '배송 주소록 관리',
+          () => context.push('/profile/addresses'),
+        ),
+        _buildSimpleMenuItem(
+          '알림설정',
+          () => context.push('/profile/notification-settings'),
+        ),
         _buildSimpleMenuItem('마일리지 포인트', () => context.push('/profile/points')),
-        _buildSimpleMenuItem('문의내역', () => context.push('/profile/inquiry-history')),
+        _buildSimpleMenuItem(
+          '문의내역',
+          () => context.push('/profile/inquiry-history'),
+        ),
       ],
     );
   }
@@ -456,9 +466,15 @@ class ProfileMainPage extends ConsumerWidget {
         const SizedBox(height: 16),
         _buildSimpleMenuItem('공지사항', () => context.push('/profile/notices')),
         _buildSimpleMenuItem('자주하는 질문', () => context.push('/profile/faq')),
-        _buildSimpleMenuItem('1:1 문의하기', () => context.push('/profile/inquiry')),
+        _buildSimpleMenuItem(
+          '1:1 문의하기',
+          () => context.push('/profile/inquiry'),
+        ),
         _buildSimpleMenuItem('이용약관', () => context.push('/profile/terms')),
-        _buildSimpleMenuItem('개인정보처리방침', () => context.push('/profile/privacy')),
+        _buildSimpleMenuItem(
+          '개인정보처리방침',
+          () => context.push('/profile/privacy'),
+        ),
       ],
     );
   }
@@ -473,16 +489,9 @@ class ProfileMainPage extends ConsumerWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.black87,
-              ),
+              style: const TextStyle(fontSize: 16, color: Colors.black87),
             ),
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 14,
-              color: Colors.grey,
-            ),
+            const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
           ],
         ),
       ),
@@ -536,10 +545,7 @@ class ProfileMainPage extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   '로그아웃',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.red,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.red),
                 ),
               ),
             ),

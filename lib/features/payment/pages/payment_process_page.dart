@@ -16,10 +16,7 @@ import 'dart:html' as html;
 class PaymentProcessPage extends StatefulWidget {
   final PaymentResponse paymentResponse;
 
-  const PaymentProcessPage({
-    super.key,
-    required this.paymentResponse,
-  });
+  const PaymentProcessPage({super.key, required this.paymentResponse});
 
   @override
   State<PaymentProcessPage> createState() => _PaymentProcessPageState();
@@ -59,7 +56,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
           },
           onNavigationRequest: (NavigationRequest request) {
             // 콜백 URL 감지
-            if (request.url.contains('/payment/callback') || 
+            if (request.url.contains('/payment/callback') ||
                 request.url.contains('callback')) {
               _handlePaymentCallback(request.url);
               return NavigationDecision.prevent;
@@ -80,7 +77,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
 
   void _simulateWebPayment() async {
     if (!kIsWeb) return;
-    
+
     setState(() {
       _isLoading = true;
     });
@@ -89,13 +86,12 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
       // 이니시스 결제 페이지를 새 창으로 열기
       final paymentUrl = widget.paymentResponse.paymentUrl;
       final params = widget.paymentResponse.params;
-      
+
       // 현재 페이지에 숨겨진 폼을 생성해서 POST 요청
       _createAndSubmitForm(paymentUrl, params);
-      
+
       // 결제 완료 확인을 위한 주기적 체크
       _startPaymentPolling();
-      
     } catch (e) {
       setState(() {
         _error = '웹 결제 실행 실패: $e';
@@ -103,20 +99,21 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
       });
     }
   }
-  
+
   void _createAndSubmitForm(String actionUrl, Map<String, dynamic> params) {
     // 기존 폼이 있으면 제거
     final existingForm = html.document.getElementById('payment_form');
     existingForm?.remove();
-    
+
     // 새로운 폼 생성
     final form = html.FormElement()
       ..id = 'payment_form'
       ..method = 'POST'
       ..action = actionUrl
-      ..target = '_blank'  // 새 창에서 열기
+      ..target =
+          '_blank' // 새 창에서 열기
       ..style.display = 'none';
-    
+
     // 폼 필드들 추가
     params.forEach((key, value) {
       final input = html.InputElement()
@@ -125,18 +122,23 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
         ..value = value.toString();
       form.append(input);
     });
-    
+
     // DOM에 폼 추가
     html.document.body?.append(form);
-    
+
     // 폼 제출
     form.submit();
   }
-  
-  String _generateWebPaymentForm(String actionUrl, Map<String, dynamic> params) {
-    final formFields = params.entries.map((entry) {
-      return '<input type="hidden" name="${entry.key}" value="${entry.value}">';
-    }).join('\n');
+
+  String _generateWebPaymentForm(
+    String actionUrl,
+    Map<String, dynamic> params,
+  ) {
+    final formFields = params.entries
+        .map((entry) {
+          return '<input type="hidden" name="${entry.key}" value="${entry.value}">';
+        })
+        .join('\n');
 
     return '''
 <!DOCTYPE html>
@@ -157,7 +159,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
 </html>
     ''';
   }
-  
+
   void _startPaymentPolling() {
     // 결제창 상태 확인을 위한 타이머
     Timer.periodic(const Duration(seconds: 2), (timer) async {
@@ -165,7 +167,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
         // 30초 후에는 자동으로 취소 처리
         if (timer.tick >= 15) {
           timer.cancel();
-          
+
           if (mounted) {
             // 결제 취소로 처리
             Navigator.pushReplacement(
@@ -183,7 +185,6 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
 
         // 실제로는 여기서 백엔드 API를 통해 결제 상태 확인
         // 현재는 사용자가 직접 성공/취소 선택할 수 있도록 UI 제공
-        
       } catch (e) {
         timer.cancel();
         if (mounted) {
@@ -195,7 +196,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
       }
     });
   }
-  
+
   void _handlePaymentSuccess() {
     // 결제 성공 처리
     final testCallbackParams = {
@@ -206,23 +207,22 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
       'P_RMESG1': '결제가 완료되었습니다',
       'P_FN_CD1': 'CARD',
     };
-    
-    _handlePaymentCallback('http://localhost/callback?' + 
-      testCallbackParams.entries
-        .map((e) => '${e.key}=${e.value}')
-        .join('&')
+
+    _handlePaymentCallback(
+      'http://localhost/callback?' +
+          testCallbackParams.entries
+              .map((e) => '${e.key}=${e.value}')
+              .join('&'),
     );
   }
-  
+
   void _handlePaymentCancel() {
     // 결제 취소 처리
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => PaymentFailurePage(
-          errorMessage: '사용자가 결제를 취소했습니다.',
-          order: null,
-        ),
+        builder: (context) =>
+            PaymentFailurePage(errorMessage: '사용자가 결제를 취소했습니다.', order: null),
       ),
     );
   }
@@ -230,17 +230,19 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
   void _loadPaymentPage() {
     // 이니시스 결제 페이지에 POST 요청을 보내기 위한 HTML 생성
     final html = _generatePaymentHtml();
-    
+
     _controller.loadHtmlString(html);
   }
 
   String _generatePaymentHtml() {
     final params = widget.paymentResponse.params;
-    
+
     // 폼 필드들을 동적으로 생성
-    final formFields = params.entries.map((entry) {
-      return '<input type="hidden" name="${entry.key}" value="${entry.value}">';
-    }).join('\n');
+    final formFields = params.entries
+        .map((entry) {
+          return '<input type="hidden" name="${entry.key}" value="${entry.value}">';
+        })
+        .join('\n');
 
     return '''
 <!DOCTYPE html>
@@ -342,9 +344,12 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
       // URL에서 쿼리 파라미터 추출
       final uri = Uri.parse(url);
       final params = Map<String, String>.from(uri.queryParameters);
-      
+
       // 결제 결과 처리
-      final paymentProvider = Provider.of<PaymentProvider>(context, listen: false);
+      final paymentProvider = Provider.of<PaymentProvider>(
+        context,
+        listen: false,
+      );
       await paymentProvider.processPaymentResult(params);
 
       // 결과에 따라 페이지 이동
@@ -363,7 +368,8 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
           context,
           MaterialPageRoute(
             builder: (context) => PaymentFailurePage(
-              errorMessage: paymentProvider.paymentResult?.error ?? '결제에 실패했습니다.',
+              errorMessage:
+                  paymentProvider.paymentResult?.error ?? '결제에 실패했습니다.',
               order: paymentProvider.currentOrder,
             ),
           ),
@@ -375,7 +381,10 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
         MaterialPageRoute(
           builder: (context) => PaymentFailurePage(
             errorMessage: '결제 결과 처리 중 오류가 발생했습니다: $e',
-            order: Provider.of<PaymentProvider>(context, listen: false).currentOrder,
+            order: Provider.of<PaymentProvider>(
+              context,
+              listen: false,
+            ).currentOrder,
           ),
         ),
       );
@@ -424,7 +433,10 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
                       const SizedBox(height: 24),
                       const Text(
                         '결제 페이지 연결 중...',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -436,7 +448,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      if (_isLoading) 
+                      if (_isLoading)
                         Column(
                           children: [
                             const CircularProgressIndicator(),
@@ -488,7 +500,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
               )
             else
               WebViewWidget(controller: _controller),
-            
+
             // 로딩 인디케이터 (모바일용)
             if (_isLoading && !kIsWeb)
               Container(
@@ -499,15 +511,12 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
                     children: [
                       CircularProgressIndicator(),
                       SizedBox(height: 16),
-                      Text(
-                        '결제 페이지 로딩 중...',
-                        style: TextStyle(fontSize: 16),
-                      ),
+                      Text('결제 페이지 로딩 중...', style: TextStyle(fontSize: 16)),
                     ],
                   ),
                 ),
               ),
-            
+
             // 에러 화면
             if (_error != null)
               Container(
@@ -563,7 +572,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
               ),
           ],
         ),
-        
+
         // 하단 결제 정보
         bottomNavigationBar: Container(
           padding: const EdgeInsets.all(16),
@@ -626,9 +635,7 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('결제 취소'),
           ),
         ],

@@ -9,11 +9,8 @@ import '../../../shared/widgets/responsive_layout.dart';
 
 class CategorySearchPage extends ConsumerStatefulWidget {
   final String? selectedCategory;
-  
-  const CategorySearchPage({
-    super.key,
-    this.selectedCategory,
-  });
+
+  const CategorySearchPage({super.key, this.selectedCategory});
 
   @override
   ConsumerState<CategorySearchPage> createState() => _CategorySearchPageState();
@@ -96,10 +93,14 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
             ),
 
             // 선택된 카테고리 표시
-            if (_selectedMainCategoryId != null || _selectedSubCategoryId != null)
+            if (_selectedMainCategoryId != null ||
+                _selectedSubCategoryId != null)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withValues(alpha: 0.05),
                   border: Border(
@@ -133,7 +134,10 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
                           backgroundColor: AppTheme.primaryColor,
                           foregroundColor: Colors.white,
                           minimumSize: const Size(80, 32),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -201,9 +205,13 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
                                 itemCount: mainCategories.length,
                                 itemBuilder: (context, index) {
                                   final category = mainCategories[index];
-                                  final isSelected = _selectedMainCategoryId == category.id;
-                                  
-                                  return _buildMainCategoryItem(category, isSelected);
+                                  final isSelected =
+                                      _selectedMainCategoryId == category.id;
+
+                                  return _buildMainCategoryItem(
+                                    category,
+                                    isSelected,
+                                  );
                                 },
                               ),
                             ),
@@ -254,9 +262,14 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
                                       itemCount: subCategories.length,
                                       itemBuilder: (context, index) {
                                         final category = subCategories[index];
-                                        final isSelected = _selectedSubCategoryId == category.id;
-                                        
-                                        return _buildSubCategoryItem(category, isSelected);
+                                        final isSelected =
+                                            _selectedSubCategoryId ==
+                                            category.id;
+
+                                        return _buildSubCategoryItem(
+                                          category,
+                                          isSelected,
+                                        );
                                       },
                                     ),
                                   ),
@@ -276,8 +289,8 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
 
   Widget _buildMainCategoryItem(Category category, bool isSelected) {
     return Material(
-      color: isSelected 
-          ? AppTheme.primaryColor.withValues(alpha: 0.1) 
+      color: isSelected
+          ? AppTheme.primaryColor.withValues(alpha: 0.1)
           : Colors.transparent,
       child: InkWell(
         onTap: () => _onMainCategorySelected(category),
@@ -297,14 +310,16 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: isSelected 
+                  color: isSelected
                       ? AppTheme.primaryColor.withValues(alpha: 0.15)
                       : AppTheme.surfaceVariant,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   _getCategoryIcon(category.iconName),
-                  color: isSelected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                  color: isSelected
+                      ? AppTheme.primaryColor
+                      : AppTheme.textSecondary,
                   size: 20,
                 ),
               ),
@@ -313,8 +328,12 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
                 child: Text(
                   category.name,
                   style: AppTheme.bodyMedium.copyWith(
-                    color: isSelected ? AppTheme.primaryColor : AppTheme.textPrimary,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                    color: isSelected
+                        ? AppTheme.primaryColor
+                        : AppTheme.textPrimary,
+                    fontWeight: isSelected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                 ),
               ),
@@ -332,8 +351,8 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
 
   Widget _buildSubCategoryItem(Category category, bool isSelected) {
     return Material(
-      color: isSelected 
-          ? AppTheme.accentColor.withValues(alpha: 0.1) 
+      color: isSelected
+          ? AppTheme.accentColor.withValues(alpha: 0.1)
           : Colors.transparent,
       child: InkWell(
         onTap: () => _onSubCategorySelected(category),
@@ -362,17 +381,17 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
                 child: Text(
                   category.name,
                   style: AppTheme.bodyMedium.copyWith(
-                    color: isSelected ? AppTheme.accentColor : AppTheme.textPrimary,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                    color: isSelected
+                        ? AppTheme.accentColor
+                        : AppTheme.textPrimary,
+                    fontWeight: isSelected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                 ),
               ),
               if (isSelected)
-                Icon(
-                  Icons.check,
-                  size: 16,
-                  color: AppTheme.accentColor,
-                ),
+                Icon(Icons.check, size: 16, color: AppTheme.accentColor),
             ],
           ),
         ),
@@ -448,16 +467,20 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
 
   void _onSubCategorySelected(Category category) {
     setState(() {
-      _selectedSubCategoryId = _selectedSubCategoryId == category.id 
-          ? null 
+      _selectedSubCategoryId = _selectedSubCategoryId == category.id
+          ? null
           : category.id;
     });
   }
 
   String _buildBreadcrumb() {
-    final mainCategory = CategoryData.findCategoryById(_selectedMainCategoryId!);
+    final mainCategory = CategoryData.findCategoryById(
+      _selectedMainCategoryId!,
+    );
     if (_selectedSubCategoryId != null) {
-      final subCategory = CategoryData.findCategoryById(_selectedSubCategoryId!);
+      final subCategory = CategoryData.findCategoryById(
+        _selectedSubCategoryId!,
+      );
       return '${mainCategory?.name} > ${subCategory?.name}';
     } else {
       return '${mainCategory?.name}';
@@ -474,7 +497,7 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
 
   IconData _getCategoryIcon(String? iconName) {
     if (iconName == null) return Icons.category;
-    
+
     switch (iconName) {
       case 'restaurant':
         return Icons.restaurant;

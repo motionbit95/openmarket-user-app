@@ -16,7 +16,7 @@ class InquiryService {
       // TODO: Replace with actual API call to get user inquiries
       // final response = await _apiClient.get('/inquiries', params: {'userId': userId, 'status': status, 'category': category, 'page': page, 'limit': limit});
       // return response.data.map((json) => Inquiry.fromJson(json)).toList();
-      
+
       // For now, return empty list until API is integrated
       return [];
     } catch (e) {
@@ -26,7 +26,7 @@ class InquiryService {
 
   List<Inquiry> _getDummyInquiries() {
     final now = DateTime.now();
-    
+
     return [
       Inquiry(
         id: 'inquiry1',
@@ -132,7 +132,9 @@ class InquiryService {
     }
   }
 
-  Future<List<InquiryAttachment>> getInquiryAttachments(String inquiryId) async {
+  Future<List<InquiryAttachment>> getInquiryAttachments(
+    String inquiryId,
+  ) async {
     try {
       // Backend doesn't have attachments, return empty list
       return [];

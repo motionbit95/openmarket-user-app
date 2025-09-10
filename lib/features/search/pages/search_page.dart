@@ -16,11 +16,7 @@ class SearchPage extends ConsumerStatefulWidget {
   final String? initialQuery;
   final String? category;
 
-  const SearchPage({
-    super.key,
-    this.initialQuery,
-    this.category,
-  });
+  const SearchPage({super.key, this.initialQuery, this.category});
 
   @override
   ConsumerState<SearchPage> createState() => _SearchPageState();
@@ -35,7 +31,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   void initState() {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery ?? '');
-    
+
     // 카테고리가 있으면 자동으로 검색 실행
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.category != null || widget.initialQuery != null) {
@@ -54,7 +50,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   @override
   Widget build(BuildContext context) {
     final searchState = ref.watch(searchStateProvider);
-    
+
     return ResponsiveScaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
@@ -84,10 +80,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           // 필터 바
           if (!_isSearching && searchState.searchResults.isNotEmpty)
             const SearchFilterBar(),
-          
+
           // 메인 콘텐츠
           Expanded(
-            child: _isSearching 
+            child: _isSearching
                 ? SearchSuggestions(
                     query: _searchController.text,
                     onSuggestionTap: (suggestion) {
@@ -105,19 +101,19 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
   Widget _buildSearchResults() {
     final searchState = ref.watch(searchStateProvider);
-    
+
     if (searchState.isLoading && searchState.searchResults.isEmpty) {
       return _buildLoadingState();
     }
-    
+
     if (searchState.error != null && searchState.searchResults.isEmpty) {
       return _buildErrorState(searchState.error!);
     }
-    
+
     if (searchState.searchResults.isEmpty && !searchState.isLoading) {
       return _buildEmptyState();
     }
-    
+
     return _buildProductGrid(searchState.searchResults, searchState.isLoading);
   }
 
@@ -125,7 +121,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     return NotificationListener<ScrollNotification>(
       onNotification: (scrollInfo) {
         // 무한 스크롤 로직
-        if (!isLoading && 
+        if (!isLoading &&
             scrollInfo.metrics.pixels == scrollInfo.metrics.maxScrollExtent) {
           ref.read(searchStateProvider.notifier).loadMore();
         }
@@ -138,9 +134,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           children: [
             // 검색 결과 헤더
             _buildSearchHeader(products.length),
-            
+
             const SizedBox(height: 16),
-            
+
             // 상품 그리드 - 반응형
             ProductGrid(
               products: products,
@@ -151,7 +147,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
             ),
-            
+
             // 로딩 카드들 (더 로드할 때)
             if (isLoading && products.isNotEmpty)
               GridView.builder(
@@ -174,21 +170,21 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget _buildSearchHeader(int resultCount) {
     final searchState = ref.watch(searchStateProvider);
     String headerText = '';
-    
+
     if (widget.category != null) {
       headerText = '카테고리: ${_getCategoryName(widget.category!)}';
     } else if (searchState.currentQuery != null) {
       headerText = "'${searchState.currentQuery}' 검색결과";
     }
-    
+
     return Row(
       children: [
         Expanded(
           child: Text(
             headerText,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
         Container(
@@ -249,22 +245,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 12,
-                    color: Colors.grey[300],
-                  ),
+                  Container(height: 12, color: Colors.grey[300]),
                   const SizedBox(height: 8),
-                  Container(
-                    height: 10,
-                    width: 80,
-                    color: Colors.grey[300],
-                  ),
+                  Container(height: 10, width: 80, color: Colors.grey[300]),
                   const Spacer(),
-                  Container(
-                    height: 16,
-                    width: 100,
-                    color: Colors.grey[300],
-                  ),
+                  Container(height: 16, width: 100, color: Colors.grey[300]),
                 ],
               ),
             ),
@@ -279,24 +264,20 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.search_off,
-            size: 64,
-            color: AppTheme.textLight,
-          ),
+          Icon(Icons.search_off, size: 64, color: AppTheme.textLight),
           const SizedBox(height: 16),
           Text(
             '검색 결과가 없습니다',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           Text(
             '다른 검색어로 시도해보세요',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textLight,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textLight),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
@@ -332,9 +313,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           const SizedBox(height: 8),
           Text(
             error,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -351,16 +332,15 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   void _performSearch() {
     final query = _searchController.text.trim();
     if (query.isEmpty && widget.category == null) return;
-    
+
     setState(() {
       _isSearching = false;
     });
     _searchFocusNode.unfocus();
-    
-    ref.read(searchStateProvider.notifier).searchProducts(
-      query: query,
-      category: widget.category,
-    );
+
+    ref
+        .read(searchStateProvider.notifier)
+        .searchProducts(query: query, category: widget.category);
   }
 
   String _getCategoryName(String categoryId) {
@@ -384,7 +364,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         return '축산·계란';
       case 'C-PET-DOG':
         return '강아지용품';
-      
+
       default:
         // 카테고리 코드를 읽기 쉬운 이름으로 변환
         return categoryId
@@ -406,10 +386,7 @@ class _PopularSearchTermsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '인기 검색어',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Text('인기 검색어', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppConstants.defaultPadding),
         Container(
           height: 120,
@@ -417,9 +394,7 @@ class _PopularSearchTermsSection extends StatelessWidget {
             color: Colors.grey[200],
             borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
           ),
-          child: const Center(
-            child: Text('인기 검색어 목록 (구현 예정)'),
-          ),
+          child: const Center(child: Text('인기 검색어 목록 (구현 예정)')),
         ),
       ],
     );
@@ -437,10 +412,7 @@ class _RecentSearchesSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '최근 검색어',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            Text('최근 검색어', style: Theme.of(context).textTheme.titleMedium),
             TextButton(
               onPressed: () {
                 // Clear recent searches
@@ -456,9 +428,7 @@ class _RecentSearchesSection extends StatelessWidget {
             color: Colors.grey[200],
             borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
           ),
-          child: const Center(
-            child: Text('최근 검색어 목록 (구현 예정)'),
-          ),
+          child: const Center(child: Text('최근 검색어 목록 (구현 예정)')),
         ),
       ],
     );
@@ -473,10 +443,7 @@ class _SearchSuggestionsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '추천 검색어',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Text('추천 검색어', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: AppConstants.defaultPadding),
         Container(
           height: 100,
@@ -484,9 +451,7 @@ class _SearchSuggestionsSection extends StatelessWidget {
             color: Colors.grey[200],
             borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
           ),
-          child: const Center(
-            child: Text('추천 검색어 목록 (구현 예정)'),
-          ),
+          child: const Center(child: Text('추천 검색어 목록 (구현 예정)')),
         ),
       ],
     );
@@ -496,11 +461,8 @@ class _SearchSuggestionsSection extends StatelessWidget {
 class _FilterChip extends StatelessWidget {
   final String label;
   final bool isSelected;
-  
-  const _FilterChip({
-    required this.label,
-    this.isSelected = false,
-  });
+
+  const _FilterChip({required this.label, this.isSelected = false});
 
   @override
   Widget build(BuildContext context) {

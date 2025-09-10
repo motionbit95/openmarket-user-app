@@ -19,7 +19,9 @@ class ProductInfoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -33,19 +35,19 @@ class ProductInfoSection extends StatelessWidget {
         children: [
           // 상품명과 브랜드
           _buildProductHeader(context),
-          
+
           const SizedBox(height: 16),
-          
+
           // 평점과 리뷰
           _buildRatingSection(context),
-          
+
           const SizedBox(height: 20),
-          
+
           // 가격 정보
           _buildPriceSection(context),
-          
+
           const SizedBox(height: 20),
-          
+
           // 판매자 정보 (seller 기준)
           _buildSellerInfo(context),
         ],
@@ -75,7 +77,7 @@ class ProductInfoSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        
+
         Text(
           product.productName,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -93,14 +95,16 @@ class ProductInfoSection extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+          color: Theme.of(
+            context,
+          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
           '아직 리뷰가 없습니다',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppTheme.textSecondary,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
         ),
       );
     }
@@ -114,16 +118,16 @@ class ProductInfoSection extends StatelessWidget {
               index < product.rating.floor()
                   ? Icons.star_rounded
                   : index < product.rating
-                      ? Icons.star_half_rounded
-                      : Icons.star_outline_rounded,
+                  ? Icons.star_half_rounded
+                  : Icons.star_outline_rounded,
               size: 20,
               color: AppTheme.accentColor,
             );
           }),
         ),
-        
+
         const SizedBox(width: 8),
-        
+
         Text(
           product.ratingString,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -131,25 +135,25 @@ class ProductInfoSection extends StatelessWidget {
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        
+
         const SizedBox(width: 8),
-        
+
         Text(
           '(${product.reviewCountString}개 리뷰)',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppTheme.textSecondary,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
         ),
-        
+
         const Spacer(),
-        
+
         // 리뷰 보기 버튼
         TextButton(
           onPressed: () {
             // 리뷰 섹션으로 스크롤
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('리뷰 섹션으로 이동')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('리뷰 섹션으로 이동')));
           },
           child: Text(
             '리뷰 보기',
@@ -193,16 +197,20 @@ class ProductInfoSection extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         product.formattedFinalPrice,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.saleColor,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.saleColor,
+                            ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.saleColor,
                     borderRadius: BorderRadius.circular(8),
@@ -229,7 +237,7 @@ class ProductInfoSection extends StatelessWidget {
               ],
             ],
           ),
-          
+
           if (product.hasDiscount) ...[
             const SizedBox(height: 8),
             Text(
@@ -250,7 +258,9 @@ class ProductInfoSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(

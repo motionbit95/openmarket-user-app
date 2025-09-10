@@ -7,11 +7,8 @@ import 'responsive_layout.dart';
 
 class MainLayout extends ConsumerStatefulWidget {
   final Widget child;
-  
-  const MainLayout({
-    super.key,
-    required this.child,
-  });
+
+  const MainLayout({super.key, required this.child});
 
   @override
   ConsumerState<MainLayout> createState() => _MainLayoutState();
@@ -58,13 +55,13 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
     if (index >= 0 && index < _navItems.length) {
       final route = _navItems[index].route;
       final currentLocation = GoRouterState.of(context).uri.path;
-      
+
       // 홈 경로는 항상 이동 허용
       if (route == '/') {
         context.go(route);
         return;
       }
-      
+
       // 현재 경로와 다른 경우에만 이동
       if (currentLocation != route && !currentLocation.startsWith(route)) {
         context.go(route);
@@ -79,7 +76,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
         return i;
       }
     }
-    
+
     // 부분 매칭으로 시도 (하위 경로 포함)
     for (int i = 0; i < _navItems.length; i++) {
       final route = _navItems[i].route;
@@ -87,12 +84,12 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
         return i;
       }
     }
-    
+
     // 홈 경로 특별 처리 ('/'는 다른 경로에 포함될 수 있으므로)
     if (location == '/' || location == '/home') {
       return 0;
     }
-    
+
     return 0; // Default to home
   }
 
@@ -123,11 +120,15 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           unselectedItemColor: Colors.grey[600],
           selectedFontSize: 12,
           unselectedFontSize: 12,
-          items: _navItems.map((item) => BottomNavigationBarItem(
-            icon: Icon(item.icon),
-            activeIcon: Icon(item.activeIcon),
-            label: item.label,
-          )).toList(),
+          items: _navItems
+              .map(
+                (item) => BottomNavigationBarItem(
+                  icon: Icon(item.icon),
+                  activeIcon: Icon(item.activeIcon),
+                  label: item.label,
+                ),
+              )
+              .toList(),
         ),
       ),
     );
@@ -139,7 +140,7 @@ class _BottomNavItem {
   final IconData activeIcon;
   final String label;
   final String route;
-  
+
   const _BottomNavItem({
     required this.icon,
     required this.activeIcon,

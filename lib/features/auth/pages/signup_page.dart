@@ -82,7 +82,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       return;
     }
 
-    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(_emailController.text.trim())) {
+    if (!RegExp(
+      r'^[^@]+@[^@]+\.[^@]+',
+    ).hasMatch(_emailController.text.trim())) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('올바른 이메일 형식을 입력해주세요'),
@@ -99,8 +101,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
 
     try {
       // 실제 API 호출
-      final success = await ref.read(authProvider.notifier).sendEmailVerification(_emailController.text.trim());
-      
+      final success = await ref
+          .read(authProvider.notifier)
+          .sendEmailVerification(_emailController.text.trim());
+
       if (!success) {
         throw Exception(ref.read(authProvider).error ?? '인증코드 발송에 실패했습니다');
       }
@@ -155,10 +159,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
 
     try {
       // 실제 API 호출
-      final isValid = await ref.read(authProvider.notifier).verifyEmailCode(
-        _emailController.text.trim(),
-        _verificationCodeController.text.trim(),
-      );
+      final isValid = await ref
+          .read(authProvider.notifier)
+          .verifyEmailCode(
+            _emailController.text.trim(),
+            _verificationCodeController.text.trim(),
+          );
 
       if (isValid) {
         setState(() {
@@ -250,11 +256,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
 
       if (success && mounted) {
         // 회원가입 성공 후 자동 로그인 시도
-        final loginSuccess = await ref.read(authProvider.notifier).login(
-          _emailController.text.trim(),
-          _passwordController.text,
-        );
-        
+        final loginSuccess = await ref
+            .read(authProvider.notifier)
+            .login(_emailController.text.trim(), _passwordController.text);
+
         if (loginSuccess) {
           context.go('/'); // 홈으로 이동
           ScaffoldMessenger.of(context).showSnackBar(
@@ -336,7 +341,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           '간단한 정보로 계정을 만들어보세요',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
         ),
         const SizedBox(height: 28),
@@ -448,7 +455,11 @@ class _SignupPageState extends ConsumerState<SignupPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.check_circle, color: Theme.of(context).primaryColor, size: 18),
+                  Icon(
+                    Icons.check_circle,
+                    color: Theme.of(context).primaryColor,
+                    size: 18,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '이메일 인증 완료',
@@ -553,7 +564,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
           decoration: BoxDecoration(
             color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.1)),
+            border: Border.all(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
+            ),
           ),
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
           child: Row(
@@ -579,7 +592,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                     Text(
                       '이용약관 및 개인정보 처리방침에 동의하셨습니다.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                   ],

@@ -772,7 +772,12 @@ class ListProductCard extends StatefulWidget {
   final VoidCallback? onTap;
   final Function(String)? onWishlistToggle;
 
-  const ListProductCard({super.key, required this.product, this.onTap, this.onWishlistToggle});
+  const ListProductCard({
+    super.key,
+    required this.product,
+    this.onTap,
+    this.onWishlistToggle,
+  });
 
   @override
   State<ListProductCard> createState() => _ListProductCardState();
@@ -987,9 +992,9 @@ class _ListProductCardState extends State<ListProductCard>
                             _wishlistAnimationController.reverse();
                           });
                           // Wishlist functionality - to be integrated with backend API
-              if (widget.onWishlistToggle != null) {
-                widget.onWishlistToggle!(widget.product.id);
-              }
+                          if (widget.onWishlistToggle != null) {
+                            widget.onWishlistToggle!(widget.product.id);
+                          }
                           _showWishlistFeedback();
                         },
                         child: Container(

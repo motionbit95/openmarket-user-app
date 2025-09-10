@@ -52,8 +52,8 @@ class _CartPageState extends ConsumerState<CartPage> {
       body: cartState.isLoading
           ? _buildLoadingState()
           : cartState.items.isEmpty
-              ? _buildEmptyState()
-              : _buildCartContent(),
+          ? _buildEmptyState()
+          : _buildCartContent(),
       bottomNavigationBar: cartState.items.isNotEmpty
           ? _buildBottomBar(cartState)
           : null,
@@ -61,9 +61,7 @@ class _CartPageState extends ConsumerState<CartPage> {
   }
 
   Widget _buildLoadingState() {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _buildCartContent() {
@@ -77,10 +75,10 @@ class _CartPageState extends ConsumerState<CartPage> {
       children: [
         // 전체선택 체크박스
         _buildSelectAllSection(cartState),
-        
+
         // 무료배송 안내 바
         _buildFreeShippingBanner(),
-        
+
         // 장바구니 아이템 목록
         Expanded(
           child: ListView.builder(
@@ -92,7 +90,7 @@ class _CartPageState extends ConsumerState<CartPage> {
             itemBuilder: (context, index) {
               final item = cartState.items[index];
               final isSelected = cartState.selectedItemIds.contains(item.id);
-              
+
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: _buildCartItemCard(item, isSelected),
@@ -122,9 +120,7 @@ class _CartPageState extends ConsumerState<CartPage> {
           ),
           Text(
             '전체선택 (${cartState.items.length})',
-            style: AppTheme.bodyMedium.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
+            style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.w500),
           ),
           const Spacer(),
           if (cartState.selectedItemIds.isNotEmpty)
@@ -132,9 +128,7 @@ class _CartPageState extends ConsumerState<CartPage> {
               onPressed: () => _showDeleteSelectedDialog(),
               child: Text(
                 '선택삭제',
-                style: AppTheme.bodySmall.copyWith(
-                  color: AppTheme.errorColor,
-                ),
+                style: AppTheme.bodySmall.copyWith(color: AppTheme.errorColor),
               ),
             ),
         ],
@@ -155,17 +149,11 @@ class _CartPageState extends ConsumerState<CartPage> {
         decoration: BoxDecoration(
           color: Colors.green.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Colors.green.withValues(alpha: 0.3),
-          ),
+          border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.local_shipping,
-              color: Colors.green,
-              size: 20,
-            ),
+            Icon(Icons.local_shipping, color: Colors.green, size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -213,9 +201,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                     const TextSpan(text: '무료배송까지 '),
                     TextSpan(
                       text: '${remaining.toStringAsFixed(0)}원',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const TextSpan(text: ' 남았어요!'),
                   ],
@@ -232,7 +218,7 @@ class _CartPageState extends ConsumerState<CartPage> {
 
   Widget _buildBottomBar(CartState cartState) {
     final cartSummary = ref.watch(cartSummaryProvider);
-    
+
     return Container(
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       decoration: BoxDecoration(
@@ -254,15 +240,17 @@ class _CartPageState extends ConsumerState<CartPage> {
           children: [
             // 주문 요약
             _buildSummaryInfo(cartSummary),
-            
+
             const SizedBox(height: 16),
-            
+
             // 주문하기 버튼
             SizedBox(
               width: double.infinity,
               height: 52,
               child: ElevatedButton(
-                onPressed: cartState.selectedItems.isNotEmpty && !cartSummary.hasUnavailableItems
+                onPressed:
+                    cartState.selectedItems.isNotEmpty &&
+                        !cartSummary.hasUnavailableItems
                     ? () => _proceedToOrder()
                     : null,
                 style: ElevatedButton.styleFrom(
@@ -287,7 +275,7 @@ class _CartPageState extends ConsumerState<CartPage> {
       ),
     );
   }
-  
+
   Widget _buildSummaryInfo(CartSummary summary) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -317,11 +305,19 @@ class _CartPageState extends ConsumerState<CartPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('총 결제금액', style: AppTheme.titleMedium.copyWith(fontWeight: FontWeight.w600)),
-              Text(summary.formattedFinalTotal, style: AppTheme.titleMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppTheme.primaryColor,
-              )),
+              Text(
+                '총 결제금액',
+                style: AppTheme.titleMedium.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                summary.formattedFinalTotal,
+                style: AppTheme.titleMedium.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primaryColor,
+                ),
+              ),
             ],
           ),
         ],
@@ -351,9 +347,9 @@ class _CartPageState extends ConsumerState<CartPage> {
             const SizedBox(height: 8),
             Text(
               error,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -388,9 +384,7 @@ class _CartPageState extends ConsumerState<CartPage> {
           const SizedBox(height: 8),
           Text(
             '원하는 상품을 담아보세요',
-            style: AppTheme.bodyMedium.copyWith(
-              color: AppTheme.textLight,
-            ),
+            style: AppTheme.bodyMedium.copyWith(color: AppTheme.textLight),
           ),
           const SizedBox(height: 32),
           ElevatedButton(
@@ -427,10 +421,12 @@ class _CartPageState extends ConsumerState<CartPage> {
               // 체크박스
               Checkbox(
                 value: isSelected,
-                onChanged: (_) => ref.read(cartProvider.notifier).toggleItemSelection(item.id),
+                onChanged: (_) => ref
+                    .read(cartProvider.notifier)
+                    .toggleItemSelection(item.id),
                 activeColor: AppTheme.primaryColor,
               ),
-              
+
               // 상품 이미지
               Container(
                 width: 80,
@@ -453,7 +449,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                       )
                     : _buildImagePlaceholder(item.productName),
               ),
-              
+
               // 상품 정보
               Expanded(
                 child: Column(
@@ -461,19 +457,23 @@ class _CartPageState extends ConsumerState<CartPage> {
                   children: [
                     Text(
                       item.displayName,
-                      style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.w500),
+                      style: AppTheme.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    
+
                     if (item.optionString != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         item.optionString!,
-                        style: AppTheme.bodySmall.copyWith(color: AppTheme.textSecondary),
+                        style: AppTheme.bodySmall.copyWith(
+                          color: AppTheme.textSecondary,
+                        ),
                       ),
                     ],
-                    
+
                     const SizedBox(height: 8),
                     Text(
                       item.formattedTotalPrice,
@@ -485,7 +485,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                   ],
                 ),
               ),
-              
+
               // 삭제 버튼
               IconButton(
                 onPressed: () => _showRemoveItemDialog(item),
@@ -494,9 +494,9 @@ class _CartPageState extends ConsumerState<CartPage> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 12),
-          
+
           // 수량 조절
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -510,33 +510,47 @@ class _CartPageState extends ConsumerState<CartPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      onPressed: item.quantity > 1 ? () {
-                        ref.read(cartProvider.notifier).updateItemQuantity(
-                          itemId: item.id,
-                          quantity: item.quantity - 1,
-                        );
-                      } : null,
+                      onPressed: item.quantity > 1
+                          ? () {
+                              ref
+                                  .read(cartProvider.notifier)
+                                  .updateItemQuantity(
+                                    itemId: item.id,
+                                    quantity: item.quantity - 1,
+                                  );
+                            }
+                          : null,
                       icon: const Icon(Icons.remove),
                       iconSize: 16,
-                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         '${item.quantity}',
-                        style: AppTheme.bodyMedium.copyWith(fontWeight: FontWeight.w500),
+                        style: AppTheme.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                     IconButton(
                       onPressed: () {
-                        ref.read(cartProvider.notifier).updateItemQuantity(
-                          itemId: item.id,
-                          quantity: item.quantity + 1,
-                        );
+                        ref
+                            .read(cartProvider.notifier)
+                            .updateItemQuantity(
+                              itemId: item.id,
+                              quantity: item.quantity + 1,
+                            );
                       },
                       icon: const Icon(Icons.add),
                       iconSize: 16,
-                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                     ),
                   ],
                 ),
@@ -547,10 +561,12 @@ class _CartPageState extends ConsumerState<CartPage> {
       ),
     );
   }
-  
+
   Widget _buildImagePlaceholder(String productName) {
-    final firstChar = productName.isNotEmpty ? productName.substring(0, 1) : '?';
-    
+    final firstChar = productName.isNotEmpty
+        ? productName.substring(0, 1)
+        : '?';
+
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.primaryColor.withValues(alpha: 0.1),
@@ -584,18 +600,13 @@ class _CartPageState extends ConsumerState<CartPage> {
               Navigator.of(context).pop();
               ref.read(cartProvider.notifier).removeItem(item.id);
             },
-            child: Text(
-              '삭제',
-              style: TextStyle(
-                color: AppTheme.errorColor,
-              ),
-            ),
+            child: Text('삭제', style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
     );
   }
-  
+
   void _showClearCartDialog() {
     showDialog(
       context: context,
@@ -605,20 +616,14 @@ class _CartPageState extends ConsumerState<CartPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              '취소',
-              style: TextStyle(color: AppTheme.textSecondary),
-            ),
+            child: Text('취소', style: TextStyle(color: AppTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               ref.read(cartProvider.notifier).clearCart();
             },
-            child: Text(
-              '삭제',
-              style: TextStyle(color: AppTheme.errorColor),
-            ),
+            child: Text('삭제', style: TextStyle(color: AppTheme.errorColor)),
           ),
         ],
       ),
@@ -627,7 +632,7 @@ class _CartPageState extends ConsumerState<CartPage> {
 
   void _showDeleteSelectedDialog() {
     final selectedCount = ref.read(cartProvider).selectedItemIds.length;
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -645,9 +650,7 @@ class _CartPageState extends ConsumerState<CartPage> {
             },
             child: Text(
               '삭제',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-              ),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
         ],
@@ -658,13 +661,11 @@ class _CartPageState extends ConsumerState<CartPage> {
   void _proceedToOrder() {
     final cartState = ref.read(cartProvider);
     final selectedItems = cartState.selectedItems;
-    
+
     if (selectedItems.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('주문할 상품을 선택해주세요'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('주문할 상품을 선택해주세요')));
       return;
     }
 

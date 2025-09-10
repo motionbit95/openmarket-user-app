@@ -47,18 +47,21 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
   @override
   Widget build(BuildContext context) {
     final recentlyViewedAsync = ref.watch(recentlyViewedNotifierProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('최근 본 상품'),
         centerTitle: true,
         actions: [
           recentlyViewedAsync.whenOrNull(
-            data: (products) => products.isNotEmpty ? TextButton(
-              onPressed: _clearAll,
-              child: const Text('전체삭제'),
-            ) : null,
-          ) ?? const SizedBox.shrink(),
+                data: (products) => products.isNotEmpty
+                    ? TextButton(
+                        onPressed: _clearAll,
+                        child: const Text('전체삭제'),
+                      )
+                    : null,
+              ) ??
+              const SizedBox.shrink(),
         ],
       ),
       body: recentlyViewedAsync.when(
@@ -75,18 +78,11 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.history,
-              size: 64,
-              color: Colors.grey,
-            ),
+            Icon(Icons.history, size: 64, color: Colors.grey),
             SizedBox(height: 16),
             Text(
               '최근 본 상품이 없습니다',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
           ],
         ),
@@ -103,7 +99,7 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
           // 화면 너비에 따라 열 개수 결정
           int crossAxisCount;
           double childAspectRatio;
-          
+
           if (constraints.maxWidth > 1200) {
             crossAxisCount = 6; // 데스크탑 대형
             childAspectRatio = 0.8;
@@ -117,7 +113,7 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
             crossAxisCount = 2; // 모바일
             childAspectRatio = 0.75;
           }
-          
+
           return GridView.builder(
             padding: EdgeInsets.all(constraints.maxWidth > 600 ? 16 : 12),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -146,7 +142,9 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () {
-              final notifier = ref.read(recentlyViewedNotifierProvider.notifier);
+              final notifier = ref.read(
+                recentlyViewedNotifierProvider.notifier,
+              );
               notifier.refresh();
             },
             child: const Text('다시 시도'),
@@ -197,13 +195,21 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
                               errorBuilder: (context, error, stackTrace) {
                                 return Container(
                                   color: Colors.grey[100],
-                                  child: Icon(Icons.image, color: Colors.grey[400], size: 32),
+                                  child: Icon(
+                                    Icons.image,
+                                    color: Colors.grey[400],
+                                    size: 32,
+                                  ),
                                 );
                               },
                             )
                           : Container(
                               color: Colors.grey[100],
-                              child: Icon(Icons.image, color: Colors.grey[400], size: 32),
+                              child: Icon(
+                                Icons.image,
+                                color: Colors.grey[400],
+                                size: 32,
+                              ),
                             ),
                     ),
                   ),
@@ -234,7 +240,10 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
                       bottom: 6,
                       left: 6,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.8),
                           borderRadius: BorderRadius.circular(3),
@@ -284,7 +293,10 @@ class _RecentlyViewedPageState extends ConsumerState<RecentlyViewedPage> {
                             children: [
                               if (product.formattedDiscountRate != null)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                    vertical: 1,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.red,
                                     borderRadius: BorderRadius.circular(2),

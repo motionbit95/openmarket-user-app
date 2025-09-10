@@ -10,10 +10,7 @@ import '../services/order_service.dart';
 class OrderDetailPage extends StatefulWidget {
   final String orderId;
 
-  const OrderDetailPage({
-    super.key,
-    required this.orderId,
-  });
+  const OrderDetailPage({super.key, required this.orderId});
 
   @override
   State<OrderDetailPage> createState() => _OrderDetailPageState();
@@ -39,7 +36,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
       });
 
       final order = await _orderService.getOrderById(widget.orderId);
-      
+
       setState(() {
         _order = order;
         _isLoading = false;
@@ -60,18 +57,18 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
     try {
       await _orderService.cancelOrder(_order!.id, '사용자 취소 요청');
-      
+
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('주문이 취소되었습니다.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('주문이 취소되었습니다.')));
         _loadOrderDetail();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('주문 취소에 실패했습니다: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('주문 취소에 실패했습니다: $e')));
       }
     }
   }
@@ -121,9 +118,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_error != null) {
@@ -131,24 +126,20 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
               '주문 정보를 불러오는데 실패했습니다.',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
             ),
             const SizedBox(height: 8),
             Text(
               _error!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[500],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -162,9 +153,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     }
 
     if (_order == null) {
-      return const Center(
-        child: Text('주문 정보를 찾을 수 없습니다.'),
-      );
+      return const Center(child: Text('주문 정보를 찾을 수 없습니다.'));
     }
 
     return SingleChildScrollView(
@@ -209,9 +198,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             children: [
               Text(
                 '주문 정보',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               _buildStatusChip(_order!.orderStatus),
@@ -246,9 +235,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         children: [
           Text(
             '주문 상품 (${_order!.products.length}개)',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const Divider(height: 20),
           ...(_order!.products.asMap().entries.map((entry) {
@@ -290,10 +279,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     },
                   ),
                 )
-              : const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: Colors.grey,
-                ),
+              : const Icon(Icons.shopping_bag_outlined, color: Colors.grey),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -302,18 +288,18 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             children: [
               Text(
                 product.productName,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
               Text(
                 '${product.formattedPrice} × ${product.quantity}개',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.grey[600],
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
               ),
             ],
           ),
@@ -348,9 +334,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         children: [
           Text(
             '배송 정보',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const Divider(height: 20),
           _buildInfoRow('받는사람', _order!.recipient),
@@ -382,9 +368,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             children: [
               Text(
                 '결제 정보',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               _buildPaymentStatusChip(_order!.paymentStatus),
@@ -394,16 +380,19 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           _buildInfoRow('결제방법', _order!.paymentMethod),
           _buildInfoRow('상품금액', _order!.formattedTotalAmount),
           if (_order!.totalAmount != _order!.finalAmount) ...[
-            _buildInfoRow('할인금액', '- ${_formatPrice(_order!.totalAmount - _order!.finalAmount)}'),
+            _buildInfoRow(
+              '할인금액',
+              '- ${_formatPrice(_order!.totalAmount - _order!.finalAmount)}',
+            ),
           ],
           const Divider(height: 16),
           Row(
             children: [
               Text(
                 '최종 결제금액',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               Text(
@@ -430,17 +419,17 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             width: 80,
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -516,7 +505,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   String _formatDateTime(DateTime dateTime) {
     return '${dateTime.year}.${dateTime.month.toString().padLeft(2, '0')}.${dateTime.day.toString().padLeft(2, '0')} '
-           '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+        '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 
   String _formatPrice(double price) {
@@ -524,7 +513,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   Widget _buildTrackingInfo() {
-    if (_order!.orderStatus == OrderStatus.pending || 
+    if (_order!.orderStatus == OrderStatus.pending ||
         _order!.orderStatus == OrderStatus.confirmed ||
         _order!.orderStatus == OrderStatus.cancelled ||
         _order!.orderStatus == OrderStatus.refunded) {
@@ -557,9 +546,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
               const SizedBox(width: 8),
               Text(
                 '배송 추적',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               if (_order!.orderStatus == OrderStatus.shipped)
@@ -602,22 +591,24 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     height: 20,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isCompleted ? AppTheme.primaryColor : Colors.grey[300],
-                      border: isCurrent ? Border.all(color: AppTheme.primaryColor, width: 2) : null,
+                      color: isCompleted
+                          ? AppTheme.primaryColor
+                          : Colors.grey[300],
+                      border: isCurrent
+                          ? Border.all(color: AppTheme.primaryColor, width: 2)
+                          : null,
                     ),
                     child: isCompleted
-                        ? Icon(
-                            Icons.check,
-                            size: 12,
-                            color: Colors.white,
-                          )
+                        ? Icon(Icons.check, size: 12, color: Colors.white)
                         : null,
                   ),
                   if (index < steps.length - 1)
                     Container(
                       width: 2,
                       height: 40,
-                      color: isCompleted ? AppTheme.primaryColor : Colors.grey[300],
+                      color: isCompleted
+                          ? AppTheme.primaryColor
+                          : Colors.grey[300],
                       margin: const EdgeInsets.only(top: 4),
                     ),
                 ],
@@ -630,16 +621,20 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                     Text(
                       step['title']!,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                        color: isCompleted ? AppTheme.primaryColor : Colors.grey[600],
+                        fontWeight: isCurrent
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                        color: isCompleted
+                            ? AppTheme.primaryColor
+                            : Colors.grey[600],
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       step['description']!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.grey[600],
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
                     ),
                     if (isCompleted && step['time'] != null) ...[
                       const SizedBox(height: 4),
@@ -662,42 +657,36 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   List<Map<String, String>> _getTrackingSteps() {
     final steps = <Map<String, String>>[
-      {
-        'title': '상품 준비',
-        'description': '판매자가 상품을 준비하고 있습니다.',
-      },
-      {
-        'title': '상품 발송',
-        'description': '상품이 배송 업체로 전달되었습니다.',
-      },
-      {
-        'title': '배송 중',
-        'description': '상품이 고객님께 배송 중입니다.',
-      },
-      {
-        'title': '배송 완료',
-        'description': '상품이 배송 완료되었습니다.',
-      },
+      {'title': '상품 준비', 'description': '판매자가 상품을 준비하고 있습니다.'},
+      {'title': '상품 발송', 'description': '상품이 배송 업체로 전달되었습니다.'},
+      {'title': '배송 중', 'description': '상품이 고객님께 배송 중입니다.'},
+      {'title': '배송 완료', 'description': '상품이 배송 완료되었습니다.'},
     ];
-    
+
     // 시간 정보 추가
     for (int i = 0; i < steps.length; i++) {
       String? time;
-      
+
       switch (i) {
         case 0: // 상품 준비
           if (_order!.orderStatus.index >= OrderStatus.preparing.index) {
-            time = _formatDateTime(_order!.updatedAt.subtract(const Duration(hours: 12)));
+            time = _formatDateTime(
+              _order!.updatedAt.subtract(const Duration(hours: 12)),
+            );
           }
           break;
         case 1: // 상품 발송
           if (_order!.orderStatus.index >= OrderStatus.shipped.index) {
-            time = _formatDateTime(_order!.updatedAt.subtract(const Duration(hours: 6)));
+            time = _formatDateTime(
+              _order!.updatedAt.subtract(const Duration(hours: 6)),
+            );
           }
           break;
         case 2: // 배송 중
           if (_order!.orderStatus.index >= OrderStatus.shipped.index) {
-            time = _formatDateTime(_order!.updatedAt.subtract(const Duration(hours: 3)));
+            time = _formatDateTime(
+              _order!.updatedAt.subtract(const Duration(hours: 3)),
+            );
           }
           break;
         case 3: // 배송 완료
@@ -706,12 +695,12 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           }
           break;
       }
-      
+
       if (time != null) {
         steps[i]['time'] = time;
       }
     }
-    
+
     return steps;
   }
 
@@ -743,9 +732,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             ),
           ),
         ),
-        
+
         const SizedBox(height: 12),
-        
+
         // 주문 취소 (가능한 경우)
         if (_order!.canCancel) ...[
           SizedBox(
@@ -763,7 +752,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           ),
           const SizedBox(height: 12),
         ],
-        
+
         // 배송완료된 주문에 대한 액션들
         if (_order!.orderStatus == OrderStatus.delivered) ...[
           Row(
@@ -795,7 +784,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
           ),
           const SizedBox(height: 12),
         ],
-        
+
         // 고객센터 문의
         SizedBox(
           width: double.infinity,
@@ -814,9 +803,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
 
   void _copyOrderNumber() {
     Clipboard.setData(ClipboardData(text: _order!.orderNumber));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('주문번호가 복사되었습니다.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('주문번호가 복사되었습니다.')));
   }
 
   void _showTrackingDetails() {
@@ -889,9 +878,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
   }
 
   void _writeReview() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('리뷰 작성 페이지로 이동합니다.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('리뷰 작성 페이지로 이동합니다.')));
     // 실제로는 리뷰 작성 페이지로 이동
   }
 
@@ -951,23 +940,25 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         await launchUrl(phoneUri);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('전화 연결에 실패했습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('전화 연결에 실패했습니다.')));
     }
     Navigator.of(context).pop();
   }
 
   void _sendEmail() async {
     final String subject = '주문 문의 - 주문번호: ${_order!.orderNumber}';
-    final String body = '''
+    final String body =
+        '''
 주문번호: ${_order!.orderNumber}
 주문일자: ${_formatDateTime(_order!.createdAt)}
 문의내용: 
 
 ''';
 
-    final String emailUrl = 'mailto:support@openmarket.com'
+    final String emailUrl =
+        'mailto:support@openmarket.com'
         '?subject=${Uri.encodeComponent(subject)}'
         '&body=${Uri.encodeComponent(body)}';
 
@@ -977,9 +968,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
         await launchUrl(emailUri);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('이메일 앱을 열 수 없습니다.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('이메일 앱을 열 수 없습니다.')));
     }
     Navigator.of(context).pop();
   }

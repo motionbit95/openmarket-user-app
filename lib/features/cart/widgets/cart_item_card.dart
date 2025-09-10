@@ -54,30 +54,26 @@ class CartItemCard extends StatelessWidget {
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: isSelected 
-                          ? Theme.of(context).primaryColor 
+                      color: isSelected
+                          ? Theme.of(context).primaryColor
                           : Colors.transparent,
                       border: Border.all(
-                        color: isSelected 
-                            ? Theme.of(context).primaryColor 
+                        color: isSelected
+                            ? Theme.of(context).primaryColor
                             : AppTheme.textLight,
                         width: 2,
                       ),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: isSelected
-                        ? const Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 16,
-                          )
+                        ? const Icon(Icons.check, color: Colors.white, size: 16)
                         : null,
                   ),
                 ),
               ),
-              
+
               const SizedBox(width: 12),
-              
+
               // 상품 이미지
               GestureDetector(
                 onTap: () => context.push('/product/${item.product.id}'),
@@ -95,17 +91,13 @@ class CartItemCard extends StatelessWidget {
                         : null,
                   ),
                   child: item.product.mainImage == null
-                      ? const Icon(
-                          Icons.image,
-                          color: Colors.grey,
-                          size: 32,
-                        )
+                      ? const Icon(Icons.image, color: Colors.grey, size: 32)
                       : null,
                 ),
               ),
-              
+
               const SizedBox(width: 12),
-              
+
               // 상품 정보
               Expanded(
                 child: Column(
@@ -124,7 +116,7 @@ class CartItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    
+
                     if (item.product.brand != null) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -134,20 +126,25 @@ class CartItemCard extends StatelessWidget {
                         ),
                       ),
                     ],
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // 가격 정보
                     _buildPriceSection(context),
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // 재고 상태
                     if (item.isOutOfStock)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.1),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.error.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -161,7 +158,10 @@ class CartItemCard extends StatelessWidget {
                       )
                     else if (item.quantity > item.product.stock)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.warningColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
@@ -178,32 +178,25 @@ class CartItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               // 삭제 버튼
               IconButton(
                 onPressed: onRemove,
-                icon: Icon(
-                  Icons.close,
-                  size: 20,
-                  color: AppTheme.textLight,
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
-                ),
+                icon: Icon(Icons.close, size: 20, color: AppTheme.textLight),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // 수량 조절 및 총 가격
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // 수량 조절
               _buildQuantityControl(context),
-              
+
               // 총 가격
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -222,8 +215,8 @@ class CartItemCard extends StatelessWidget {
                     item.formattedTotalPrice,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: item.hasDiscount 
-                          ? AppTheme.saleColor 
+                      color: item.hasDiscount
+                          ? AppTheme.saleColor
                           : Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -269,8 +262,8 @@ class CartItemCard extends StatelessWidget {
           item.product.formattedFinalPrice,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: item.hasDiscount 
-                ? AppTheme.saleColor 
+            color: item.hasDiscount
+                ? AppTheme.saleColor
                 : Theme.of(context).colorScheme.onSurface,
           ),
         ),
@@ -289,37 +282,27 @@ class CartItemCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildQuantityButton(
-            context,
-            Icons.remove,
-            () {
-              if (item.quantity > 1) {
-                onQuantityChanged(item.quantity - 1);
-              }
-            },
-            enabled: item.quantity > 1,
-          ),
+          _buildQuantityButton(context, Icons.remove, () {
+            if (item.quantity > 1) {
+              onQuantityChanged(item.quantity - 1);
+            }
+          }, enabled: item.quantity > 1),
           Container(
             width: 50,
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               '${item.quantity}',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
-          _buildQuantityButton(
-            context,
-            Icons.add,
-            () {
-              if (item.quantity < item.product.stock) {
-                onQuantityChanged(item.quantity + 1);
-              }
-            },
-            enabled: item.quantity < item.product.stock,
-          ),
+          _buildQuantityButton(context, Icons.add, () {
+            if (item.quantity < item.product.stock) {
+              onQuantityChanged(item.quantity + 1);
+            }
+          }, enabled: item.quantity < item.product.stock),
         ],
       ),
     );
@@ -328,22 +311,20 @@ class CartItemCard extends StatelessWidget {
   Widget _buildQuantityButton(
     BuildContext context,
     IconData icon,
-    VoidCallback? onPressed,
-    {required bool enabled}
-  ) {
+    VoidCallback? onPressed, {
+    required bool enabled,
+  }) {
     return InkWell(
       onTap: enabled ? onPressed : null,
       borderRadius: BorderRadius.circular(4),
       child: Container(
         width: 32,
         height: 32,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
         child: Icon(
           icon,
           size: 18,
-          color: enabled 
+          color: enabled
               ? Theme.of(context).colorScheme.onSurface
               : AppTheme.textLight,
         ),

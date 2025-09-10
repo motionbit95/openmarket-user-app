@@ -9,17 +9,16 @@ import '../../../shared/widgets/product_card.dart';
 class RelatedProductsSection extends ConsumerWidget {
   final String productId;
 
-  const RelatedProductsSection({
-    super.key,
-    required this.productId,
-  });
+  const RelatedProductsSection({super.key, required this.productId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final relatedProductsAsync = ref.watch(relatedProductsProvider(productId));
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -54,9 +53,9 @@ class RelatedProductsSection extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 '이런 상품은 어떠세요?',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
               ),
             ],
           ),
@@ -94,8 +93,10 @@ class RelatedProductsSection extends ConsumerWidget {
 
   Widget _buildProductsContent(BuildContext context, List<Product> products) {
     // 품절 상품 필터링
-    final availableProducts = products.where((product) => product.isInStock).toList();
-    
+    final availableProducts = products
+        .where((product) => product.isInStock)
+        .toList();
+
     if (availableProducts.isEmpty) {
       return _buildEmptyState(context);
     }
@@ -129,9 +130,9 @@ class RelatedProductsSection extends ConsumerWidget {
       child: OutlinedButton(
         onPressed: () {
           // 연관 상품 전체 목록 페이지로 이동
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('연관 상품 전체 목록으로 이동')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('연관 상품 전체 목록으로 이동')));
         },
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -202,7 +203,7 @@ class RelatedProductsSection extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // 정보 영역
           Expanded(
             child: Padding(
@@ -252,7 +253,9 @@ class RelatedProductsSection extends ConsumerWidget {
       height: 200,
       margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
@@ -269,24 +272,24 @@ class RelatedProductsSection extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             '연관 상품이 없습니다',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppTheme.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           Text(
             '다양한 상품을 둘러보세요',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textLight,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.textLight),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () {
               // 전체 상품 페이지로 이동
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('전체 상품 페이지로 이동')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('전체 상품 페이지로 이동')));
             },
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -303,7 +306,9 @@ class RelatedProductsSection extends ConsumerWidget {
       height: 200,
       margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
@@ -328,9 +333,9 @@ class RelatedProductsSection extends ConsumerWidget {
           TextButton(
             onPressed: () {
               // 재시도 로직 (Consumer에서 ref.refresh 사용 필요)
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('다시 시도합니다')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('다시 시도합니다')));
             },
             child: const Text('다시 시도'),
           ),

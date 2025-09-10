@@ -22,11 +22,8 @@ import '../../profile/providers/recently_viewed_provider.dart';
 
 class ProductDetailPage extends ConsumerStatefulWidget {
   final String productId;
-  
-  const ProductDetailPage({
-    super.key,
-    required this.productId,
-  });
+
+  const ProductDetailPage({super.key, required this.productId});
 
   @override
   ConsumerState<ProductDetailPage> createState() => _ProductDetailPageState();
@@ -57,7 +54,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
       // 1초 후에 상품 정보를 확인하여 기록 (데이터 로딩 대기)
       await Future.delayed(const Duration(seconds: 1));
-      
+
       final productAsync = ref.read(productDetailProvider(widget.productId));
       if (productAsync.hasValue) {
         final product = productAsync.value!;
@@ -86,7 +83,6 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         categoryName: product.categoryCode,
         isAvailable: product.isAvailable,
       );
-      
     } catch (e) {
       // Handle error silently
     }
@@ -112,7 +108,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         slivers: [
           // 커스텀 앱바
           _buildSliverAppBar(context, product),
-          
+
           // 상품 상세 내용
           SliverToBoxAdapter(
             child: Column(
@@ -127,37 +123,37 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
                     });
                   },
                 ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // 상품 상세 설명
                 _buildProductDescription(context, product),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // 배송정보 (Expand)
                 _buildShippingInfoExpand(context, product),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // 상품 고지사항 (Expand)
                 _buildProductNoticesExpand(context, product),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // 리뷰 섹션
                 ProductReviewSection(productId: product.id),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // 상품 문의 섹션
                 ProductInquirySection(productId: product.id),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // 연관 상품 섹션
                 RelatedProductsSection(productId: product.id),
-                
+
                 const SizedBox(height: 100), // 하단 버튼 여백
               ],
             ),
@@ -223,8 +219,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
       ],
       flexibleSpace: FlexibleSpaceBar(
         background: ProductImageGallery(
-          images: product.images?.map((img) => img.url).toList() ?? 
-                  [product.mainImage].whereType<String>().toList(),
+          images:
+              product.images?.map((img) => img.url).toList() ??
+              [product.mainImage].whereType<String>().toList(),
           heroTag: 'product_${product.id}',
         ),
       ),
@@ -233,7 +230,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildProductDescription(BuildContext context, Product product) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
@@ -260,27 +259,36 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
               height: 1.6,
             ),
           ),
-          
+
           if (product.tags != null && product.tags!.isNotEmpty) ...[
             const SizedBox(height: 20),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: product.tags!.map((tag) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(
-                  '#$tag',
-                  style: TextStyle(
-                    color: Theme.of(context).primaryColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              )).toList(),
+              children: product.tags!
+                  .map(
+                    (tag) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).primaryColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '#$tag',
+                        style: TextStyle(
+                          color: Theme.of(context).primaryColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
           ],
         ],
@@ -290,17 +298,13 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildLoadingState() {
     return const ResponsiveScaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 
   Widget _buildErrorState(BuildContext context, Object error) {
     return ResponsiveScaffold(
-      appBar: AppBar(
-        title: const Text('상품 상세'),
-      ),
+      appBar: AppBar(title: const Text('상품 상세')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -318,9 +322,9 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
             const SizedBox(height: 8),
             Text(
               error.toString(),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -338,7 +342,8 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   void _shareProduct(Product product) async {
     try {
-      final shareText = '''
+      final shareText =
+          '''
 ${product.productName}
 
 ${product.hasDiscount ? '할인가: ${product.formattedFinalPrice}' : '가격: ${product.formattedFinalPrice}'}
@@ -346,7 +351,7 @@ ${product.description ?? ''}
 
 오픈마켓에서 확인하세요!
 ''';
-      
+
       // 실제 공유 기능은 share_plus 패키지를 사용하거나 플랫폼별 구현
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -394,7 +399,7 @@ ${product.description ?? ''}
     try {
       // 실제로는 위시리스트 provider를 사용해야 함
       // await ref.read(wishlistProvider.notifier).toggle(product.id);
-      
+
       setState(() {
         _isWished = !_isWished;
       });
@@ -413,7 +418,9 @@ ${product.description ?? ''}
               Text(message),
             ],
           ),
-          backgroundColor: _isWished ? AppTheme.saleColor : AppTheme.textSecondary,
+          backgroundColor: _isWished
+              ? AppTheme.saleColor
+              : AppTheme.textSecondary,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -451,18 +458,22 @@ ${product.description ?? ''}
       );
 
       // 장바구니에 상품 추가
-      await ref.read(cartProvider.notifier).addToCart(
-        product: product,
-        quantity: _quantity,
-        options: _selectedOptions.isNotEmpty ? _selectedOptions : null,
-      );
+      await ref
+          .read(cartProvider.notifier)
+          .addToCart(
+            product: product,
+            quantity: _quantity,
+            options: _selectedOptions.isNotEmpty ? _selectedOptions : null,
+          );
 
       // 성공 메시지
       if (mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${product.displayName} ${_quantity}개가 장바구니에 추가되었습니다'),
+            content: Text(
+              '${product.displayName} ${_quantity}개가 장바구니에 추가되었습니다',
+            ),
             backgroundColor: AppTheme.primaryColor,
             action: SnackBarAction(
               label: '장바구니 보기',
@@ -493,13 +504,17 @@ ${product.description ?? ''}
     }
   }
 
-  void _buyNow(Product product, int quantity, Map<String, String> options) async {
+  void _buyNow(
+    Product product,
+    int quantity,
+    Map<String, String> options,
+  ) async {
     try {
       // 실제로는 주문 페이지로 네비게이션
       // context.push('/order', extra: {
       //   'products': [{'product': product, 'quantity': quantity, 'options': options}]
       // });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -521,9 +536,9 @@ ${product.description ?? ''}
             textColor: Colors.white,
             onPressed: () {
               // 실제 주문 처리 또는 주문 페이지로 이동
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('주문 페이지로 이동')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('주문 페이지로 이동')));
             },
           ),
         ),
@@ -561,7 +576,7 @@ ${product.description ?? ''}
       ),
     );
   }
-  
+
   Widget _buildPurchaseOptions(Product product) {
     // 샘플 옵션 데이터 생성 (실제로는 API에서 가져와야 함)
     final List<ProductOption> options = [
@@ -593,7 +608,9 @@ ${product.description ?? ''}
     // 기본 상품인 경우 옵션이 없으면 수량만 표시
     if (options.isEmpty) {
       return Container(
-        margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+        margin: const EdgeInsets.symmetric(
+          horizontal: AppConstants.defaultPadding,
+        ),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppTheme.surfaceColor,
@@ -610,11 +627,13 @@ ${product.description ?? ''}
             Row(
               children: [
                 IconButton(
-                  onPressed: _quantity > 1 ? () {
-                    setState(() {
-                      _quantity--;
-                    });
-                  } : null,
+                  onPressed: _quantity > 1
+                      ? () {
+                          setState(() {
+                            _quantity--;
+                          });
+                        }
+                      : null,
                   icon: const Icon(Icons.remove),
                 ),
                 Text('$_quantity', style: AppTheme.bodyMedium),
@@ -651,7 +670,9 @@ ${product.description ?? ''}
 
   Widget _buildShippingInfoExpand(BuildContext context, Product product) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -707,15 +728,19 @@ ${product.description ?? ''}
                   const Divider(height: 1),
                   const SizedBox(height: 16),
                   _buildShippingDetailRow(context, '배송 방법', '택배'),
-                  _buildShippingDetailRow(context, '배송비', product.freeShipping == true ? '무료' : '조건부 무료 (32,506원 이상)'),
+                  _buildShippingDetailRow(
+                    context,
+                    '배송비',
+                    product.freeShipping == true ? '무료' : '조건부 무료 (32,506원 이상)',
+                  ),
                   _buildShippingDetailRow(context, '배송 시간', '당일발송'),
                   _buildShippingDetailRow(context, '출발지', '서울시 강남구'),
                   _buildShippingDetailRow(context, '도서산간', '배송 가능'),
                 ],
               ),
             ),
-            crossFadeState: _isShippingExpanded 
-                ? CrossFadeState.showSecond 
+            crossFadeState: _isShippingExpanded
+                ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
             duration: const Duration(milliseconds: 300),
           ),
@@ -734,7 +759,9 @@ ${product.description ?? ''}
     ];
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppConstants.defaultPadding),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppConstants.defaultPadding,
+      ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -789,14 +816,20 @@ ${product.description ?? ''}
                 children: [
                   const Divider(height: 1),
                   const SizedBox(height: 16),
-                  ...notices.map((notice) => 
-                    _buildNoticeRow(context, notice['name']!, notice['value']!)
-                  ).toList(),
+                  ...notices
+                      .map(
+                        (notice) => _buildNoticeRow(
+                          context,
+                          notice['name']!,
+                          notice['value']!,
+                        ),
+                      )
+                      .toList(),
                 ],
               ),
             ),
-            crossFadeState: _isNoticesExpanded 
-                ? CrossFadeState.showSecond 
+            crossFadeState: _isNoticesExpanded
+                ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
             duration: const Duration(milliseconds: 300),
           ),
@@ -805,7 +838,11 @@ ${product.description ?? ''}
     );
   }
 
-  Widget _buildShippingDetailRow(BuildContext context, String label, String value) {
+  Widget _buildShippingDetailRow(
+    BuildContext context,
+    String label,
+    String value,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -815,9 +852,9 @@ ${product.description ?? ''}
             width: 70,
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
             ),
           ),
           Expanded(
@@ -844,9 +881,9 @@ ${product.description ?? ''}
             width: 90,
             child: Text(
               name,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppTheme.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppTheme.textSecondary),
             ),
           ),
           Expanded(
@@ -863,4 +900,3 @@ ${product.description ?? ''}
     );
   }
 }
-

@@ -34,10 +34,10 @@ class _NoticeListPageState extends State<NoticeListPage> {
 
       // Load all notices
       final notices = await _noticeService.getAllNotices();
-      
+
       // Load pinned notices separately
       final pinnedNotices = await _noticeService.getPinnedNotices();
-      
+
       setState(() {
         _notices = notices;
         _pinnedNotices = pinnedNotices;
@@ -54,19 +54,14 @@ class _NoticeListPageState extends State<NoticeListPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(
-        title: '공지사항',
-        showBackButton: true,
-      ),
+      appBar: CustomAppBar(title: '공지사항', showBackButton: true),
       body: _buildBody(),
     );
   }
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_error != null) {
@@ -74,31 +69,24 @@ class _NoticeListPageState extends State<NoticeListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
               '공지사항을 불러오는데 실패했습니다.',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
             ),
             const SizedBox(height: 8),
             Text(
               _error!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[500],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _loadNotices,
-              child: const Text('다시 시도'),
-            ),
+            ElevatedButton(onPressed: _loadNotices, child: const Text('다시 시도')),
           ],
         ),
       );
@@ -109,17 +97,13 @@ class _NoticeListPageState extends State<NoticeListPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.campaign_outlined,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.campaign_outlined, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
               '등록된 공지사항이 없습니다.',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
             ),
           ],
         ),
@@ -183,7 +167,10 @@ class _NoticeListPageState extends State<NoticeListPage> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: _getTypeColor(notice.type).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -207,52 +194,40 @@ class _NoticeListPageState extends State<NoticeListPage> {
               const SizedBox(height: 8),
               Text(
                 notice.content,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey[600],
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(
-                    Icons.schedule,
-                    size: 14,
-                    color: Colors.grey[500],
-                  ),
+                  Icon(Icons.schedule, size: 14, color: Colors.grey[500]),
                   const SizedBox(width: 4),
                   Text(
                     notice.formattedDate,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[500],
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
                   ),
                   const SizedBox(width: 12),
-                  Icon(
-                    Icons.visibility,
-                    size: 14,
-                    color: Colors.grey[500],
-                  ),
+                  Icon(Icons.visibility, size: 14, color: Colors.grey[500]),
                   const SizedBox(width: 4),
                   Text(
                     '${notice.viewCount}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[500],
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
                   ),
                   if (notice.hasAttachments) ...[
                     const SizedBox(width: 12),
-                    Icon(
-                      Icons.attach_file,
-                      size: 14,
-                      color: Colors.grey[500],
-                    ),
+                    Icon(Icons.attach_file, size: 14, color: Colors.grey[500]),
                     Text(
                       '첨부 ${notice.attachments.length}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.grey[500],
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
                     ),
                   ],
                 ],
@@ -310,17 +285,23 @@ class _NoticeListPageState extends State<NoticeListPage> {
                               const SizedBox(width: 4),
                             ],
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: _getTypeColor(notice.type).withValues(alpha: 0.1),
+                                color: _getTypeColor(
+                                  notice.type,
+                                ).withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 notice.typeDisplayName,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: _getTypeColor(notice.type),
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: _getTypeColor(notice.type),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                               ),
                             ),
                           ],
@@ -328,25 +309,22 @@ class _NoticeListPageState extends State<NoticeListPage> {
                         const SizedBox(height: 8),
                         Text(
                           notice.title,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Row(
                           children: [
                             Text(
                               notice.formattedDateTime,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.grey[500],
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.grey[500]),
                             ),
                             const SizedBox(width: 12),
                             Text(
                               '조회 ${notice.viewCount}',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.grey[500],
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.grey[500]),
                             ),
                           ],
                         ),
@@ -370,9 +348,9 @@ class _NoticeListPageState extends State<NoticeListPage> {
                   children: [
                     Text(
                       notice.content,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        height: 1.6,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyLarge?.copyWith(height: 1.6),
                     ),
                     if (notice.hasAttachments) ...[
                       const SizedBox(height: 24),
@@ -380,43 +358,46 @@ class _NoticeListPageState extends State<NoticeListPage> {
                       const SizedBox(height: 16),
                       Text(
                         '첨부파일',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
-                      ...notice.attachments.map((attachment) => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: InkWell(
-                          onTap: () {
-                            // Handle attachment download
-                          },
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.attach_file,
-                                size: 20,
-                                color: AppTheme.primaryColor,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  attachment.fileName,
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppTheme.primaryColor,
+                      ...notice.attachments.map(
+                        (attachment) => Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: InkWell(
+                            onTap: () {
+                              // Handle attachment download
+                            },
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.attach_file,
+                                  size: 20,
+                                  color: AppTheme.primaryColor,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    attachment.fileName,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: AppTheme.primaryColor,
+                                        ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                attachment.formattedFileSize,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Colors.grey[500],
+                                Text(
+                                  attachment.formattedFileSize,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: Colors.grey[500]),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      )),
+                      ),
                     ],
                   ],
                 ),

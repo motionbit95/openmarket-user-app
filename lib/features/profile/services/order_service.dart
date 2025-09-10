@@ -5,7 +5,8 @@ import '../models/order_model.dart';
 class OrderService {
   static const String _ordersKey = 'local_orders';
 
-  Future<List<Order>> getUserOrders(String userId, {
+  Future<List<Order>> getUserOrders(
+    String userId, {
     int page = 1,
     int limit = 20,
     String? status,
@@ -14,19 +15,21 @@ class OrderService {
       // TODO: Replace with actual API call to get user orders
       // final response = await _apiClient.get('/orders', params: {'userId': userId, 'page': page, 'limit': limit, 'status': status});
       // return response.data.map((json) => Order.fromJson(json)).toList();
-      
+
       // For now, return dummy data
       await Future.delayed(const Duration(milliseconds: 500)); // 네트워크 지연 시뮬레이션
       final allOrders = _getDummyOrders();
-      
+
       if (status != null) {
         final orderStatus = OrderStatus.values.firstWhere(
           (s) => s.value == status,
           orElse: () => OrderStatus.pending,
         );
-        return allOrders.where((order) => order.orderStatus == orderStatus).toList();
+        return allOrders
+            .where((order) => order.orderStatus == orderStatus)
+            .toList();
       }
-      
+
       return allOrders;
     } catch (e) {
       throw Exception('주문 목록을 불러오는데 실패했습니다: $e');
@@ -35,7 +38,7 @@ class OrderService {
 
   List<Order> _getDummyOrders() {
     final now = DateTime.now();
-    
+
     return [
       Order(
         id: 'order1',
@@ -224,12 +227,12 @@ class OrderService {
     try {
       final orders = _getDummyOrders();
       final counts = <String, int>{};
-      
+
       for (final order in orders) {
         final status = order.orderStatus.toString();
         counts[status] = (counts[status] ?? 0) + 1;
       }
-      
+
       return counts;
     } catch (e) {
       return {};

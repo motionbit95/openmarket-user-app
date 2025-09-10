@@ -19,10 +19,10 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
   bool _isLoading = true;
   String? _error;
   String _searchQuery = '';
-  
+
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
-  
+
   final List<String?> _tabCategories = [];
   final List<String> _tabLabels = [];
 
@@ -51,24 +51,27 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
   Future<void> _loadCategories() async {
     try {
       final categories = await _faqService.getFAQCategories();
-      
+
       setState(() {
         _categories = categories;
         _tabCategories.clear();
         _tabLabels.clear();
-        
+
         _tabCategories.add(null); // 전체
         _tabLabels.add('전체');
-        
+
         for (final category in categories) {
           _tabCategories.add(category.id);
           _tabLabels.add(category.name);
         }
-        
-        _tabController = TabController(length: _tabCategories.length, vsync: this);
+
+        _tabController = TabController(
+          length: _tabCategories.length,
+          vsync: this,
+        );
         _tabController.addListener(_onTabChanged);
       });
-      
+
       _loadFaqs();
     } catch (e) {
       setState(() {
@@ -85,15 +88,17 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
         _error = null;
       });
 
-      final selectedCategory = _tabCategories.isNotEmpty && _tabController.index < _tabCategories.length
-          ? _tabCategories[_tabController.index] 
+      final selectedCategory =
+          _tabCategories.isNotEmpty &&
+              _tabController.index < _tabCategories.length
+          ? _tabCategories[_tabController.index]
           : null;
-      
+
       final faqs = await _faqService.getAllFAQs(
         category: selectedCategory,
         searchKeyword: _searchQuery.isNotEmpty ? _searchQuery : null,
       );
-      
+
       setState(() {
         _faqs = faqs;
         _filteredFaqs = faqs;
@@ -177,9 +182,7 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_error != null) {
@@ -187,24 +190,20 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.error_outline, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
               'FAQ를 불러오는데 실패했습니다.',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
             ),
             const SizedBox(height: 8),
             Text(
               _error!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[500],
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -222,27 +221,21 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.help_outline,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.help_outline, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              _searchQuery.isNotEmpty
-                  ? '검색 결과가 없습니다.'
-                  : 'FAQ가 없습니다.',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.grey[600],
-              ),
+              _searchQuery.isNotEmpty ? '검색 결과가 없습니다.' : 'FAQ가 없습니다.',
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
             ),
             if (_searchQuery.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 '"$_searchQuery" 에 대한 검색 결과가 없습니다.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey[500],
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.grey[500]),
               ),
             ],
           ],
@@ -291,9 +284,9 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
           ),
           title: Text(
             faq.question,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -301,24 +294,20 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
               children: [
                 Text(
                   '${faq.createdAt.year}.${faq.createdAt.month.toString().padLeft(2, '0')}.${faq.createdAt.day.toString().padLeft(2, '0')}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[500],
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Colors.grey[500]),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '조회 ${faq.viewCount}',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[400],
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Colors.grey[400]),
                 ),
                 if (faq.isPopular) ...[
                   const SizedBox(width: 8),
-                  Icon(
-                    Icons.star,
-                    size: 16,
-                    color: Colors.amber,
-                  ),
+                  Icon(Icons.star, size: 16, color: Colors.amber),
                 ],
               ],
             ),
@@ -346,19 +335,20 @@ class _FaqPageState extends State<FaqPage> with TickerProviderStateMixin {
                         const SizedBox(width: 6),
                         Text(
                           '답변',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: AppTheme.primaryColor,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: AppTheme.primaryColor,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     SelectableText(
                       faq.answer,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        height: 1.5,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(height: 1.5),
                     ),
                   ],
                 ),

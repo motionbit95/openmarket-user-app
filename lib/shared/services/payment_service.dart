@@ -106,7 +106,14 @@ class PaymentService {
       return Order.fromJson(response.data['order'] ?? response.data);
     } catch (e) {
       // API 실패시 테스트용 더미 주문 생성
-      return _createDummyDirectOrder(productId, skuId, quantity, addressId, deliveryMemo, couponId);
+      return _createDummyDirectOrder(
+        productId,
+        skuId,
+        quantity,
+        addressId,
+        deliveryMemo,
+        couponId,
+      );
     }
   }
 
@@ -253,7 +260,7 @@ class PaymentService {
   ) {
     final now = DateTime.now();
     final orderNumber = 'ORD${now.millisecondsSinceEpoch}';
-    
+
     return Order(
       id: '86', // 실제 존재하는 주문 ID 사용
       orderNumber: orderNumber,
@@ -272,14 +279,18 @@ class PaymentService {
       paymentStatus: 'PENDING',
       paymentMethod: 'CARD',
       createdAt: now,
-      orderItems: cartItemIds.map((itemId) => OrderItem(
-        id: 'item_$itemId',
-        productId: 'product_$itemId',
-        quantity: 1,
-        unitPrice: 25000,
-        totalPrice: 25000,
-        productName: '테스트 상품 $itemId',
-      )).toList(),
+      orderItems: cartItemIds
+          .map(
+            (itemId) => OrderItem(
+              id: 'item_$itemId',
+              productId: 'product_$itemId',
+              quantity: 1,
+              unitPrice: 25000,
+              totalPrice: 25000,
+              productName: '테스트 상품 $itemId',
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -299,7 +310,7 @@ class PaymentService {
     final discountAmount = couponId != null ? 5000.0 : 0.0;
     final deliveryFee = 3000.0;
     final finalAmount = totalPrice - discountAmount + deliveryFee;
-    
+
     return Order(
       id: '86', // 실제 존재하는 주문 ID 사용
       orderNumber: orderNumber,

@@ -20,13 +20,14 @@ class ProductOptionBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<ProductOptionBottomSheet> createState() => _ProductOptionBottomSheetState();
+  State<ProductOptionBottomSheet> createState() =>
+      _ProductOptionBottomSheetState();
 }
 
 class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
   int _quantity = 1;
   final Map<String, String> _selectedOptions = {};
-  
+
   // 샘플 옵션 데이터 (실제로는 API에서 가져와야 함)
   late List<ProductOption> _availableOptions;
 
@@ -40,8 +41,9 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
   void _initializeOptions() {
     // 카테고리별로 다른 옵션 제공
     _availableOptions = [];
-    
-    if (widget.product.categoryCode.contains('CLOTHING') || widget.product.categoryCode.contains('SHOES')) {
+
+    if (widget.product.categoryCode.contains('CLOTHING') ||
+        widget.product.categoryCode.contains('SHOES')) {
       // 의류/신발류 옵션
       _availableOptions.addAll([
         ProductOption(
@@ -94,7 +96,8 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
           ],
         ),
       ]);
-    } else if (widget.product.categoryCode.contains('HOME') || widget.product.categoryCode.contains('KITCHEN')) {
+    } else if (widget.product.categoryCode.contains('HOME') ||
+        widget.product.categoryCode.contains('KITCHEN')) {
       // 홈/주방용품 옵션
       _availableOptions.addAll([
         ProductOption(
@@ -109,7 +112,7 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         ),
       ]);
     }
-    
+
     // 공통 옵션 - 배송 관련
     if (_availableOptions.isNotEmpty) {
       _availableOptions.add(
@@ -165,9 +168,9 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         children: [
           Text(
             widget.isBuyNow ? '바로 구매' : '장바구니 담기',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -212,7 +215,7 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
                   ),
           ),
           const SizedBox(width: 12),
-          
+
           // 상품 정보
           Expanded(
             child: Column(
@@ -231,7 +234,10 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppTheme.saleColor,
                           borderRadius: BorderRadius.circular(4),
@@ -279,7 +285,9 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         vertical: 12,
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         border: Border.symmetric(
           horizontal: BorderSide(
             color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
@@ -291,14 +299,16 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         children: [
           Text(
             '수량',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           Container(
             decoration: BoxDecoration(
               border: Border.all(
-                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+                color: Theme.of(
+                  context,
+                ).colorScheme.outline.withValues(alpha: 0.3),
               ),
               borderRadius: BorderRadius.circular(8),
             ),
@@ -306,14 +316,19 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  onPressed: _quantity > 1 ? () {
-                    setState(() {
-                      _quantity--;
-                    });
-                  } : null,
+                  onPressed: _quantity > 1
+                      ? () {
+                          setState(() {
+                            _quantity--;
+                          });
+                        }
+                      : null,
                   icon: const Icon(Icons.remove),
                   iconSize: 20,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
                 ),
                 Container(
                   width: 60,
@@ -326,14 +341,19 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
                   ),
                 ),
                 IconButton(
-                  onPressed: _quantity < (widget.product.stock ?? 99) ? () {
-                    setState(() {
-                      _quantity++;
-                    });
-                  } : null,
+                  onPressed: _quantity < (widget.product.stock ?? 99)
+                      ? () {
+                          setState(() {
+                            _quantity++;
+                          });
+                        }
+                      : null,
                   icon: const Icon(Icons.add),
                   iconSize: 20,
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
                 ),
               ],
             ),
@@ -350,7 +370,9 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         vertical: 16,
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         border: Border.symmetric(
           horizontal: BorderSide(
             color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
@@ -383,7 +405,8 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
               ),
               const SizedBox(height: 8),
               _buildOptionValues(context, option),
-              if (_availableOptions.indexOf(option) < _availableOptions.length - 1)
+              if (_availableOptions.indexOf(option) <
+                  _availableOptions.length - 1)
                 const SizedBox(height: 16),
             ],
           );
@@ -401,26 +424,28 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
           final isSelected = _selectedOptions[option.name] == value.value;
           return FilterChip(
             label: Text(
-              value.extraPrice > 0 
+              value.extraPrice > 0
                   ? '${value.value} (+${NumberFormat('#,###원').format(value.extraPrice.toInt())})'
                   : value.value,
             ),
             selected: isSelected,
-            onSelected: value.isAvailable ? (selected) {
-              setState(() {
-                if (selected) {
-                  _selectedOptions[option.name] = value.value;
-                } else {
-                  _selectedOptions.remove(option.name);
-                }
-              });
-            } : null,
-            backgroundColor: value.isAvailable 
-                ? null 
+            onSelected: value.isAvailable
+                ? (selected) {
+                    setState(() {
+                      if (selected) {
+                        _selectedOptions[option.name] = value.value;
+                      } else {
+                        _selectedOptions.remove(option.name);
+                      }
+                    });
+                  }
+                : null,
+            backgroundColor: value.isAvailable
+                ? null
                 : Theme.of(context).colorScheme.surfaceContainerHighest,
             labelStyle: TextStyle(
-              color: !value.isAvailable 
-                  ? Theme.of(context).colorScheme.outline 
+              color: !value.isAvailable
+                  ? Theme.of(context).colorScheme.outline
                   : null,
             ),
           );
@@ -433,16 +458,17 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
         value: selectedValue,
         hint: Text('${option.name} 선택'),
         decoration: InputDecoration(
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
         items: option.values.where((value) => value.isAvailable).map((value) {
           return DropdownMenuItem(
             value: value.value,
             child: Text(
-              value.extraPrice > 0 
+              value.extraPrice > 0
                   ? '${value.value} (+${NumberFormat('#,###원').format(value.extraPrice.toInt())})'
                   : value.value,
             ),
@@ -478,7 +504,7 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
     final basePrice = widget.product.finalPrice;
     final totalPrice = (basePrice + extraPrice) * _quantity;
     final originalTotalPrice = (widget.product.price + extraPrice) * _quantity;
-    
+
     return Container(
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       child: Row(
@@ -534,14 +560,17 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
       }
     }
 
-    final hasRequiredOptions = _availableOptions.any((option) => option.isRequired);
+    final hasRequiredOptions = _availableOptions.any(
+      (option) => option.isRequired,
+    );
     final isRequiredOptionsMissing = missingRequiredOptions.isNotEmpty;
 
     return Container(
       padding: EdgeInsets.only(
         left: AppConstants.defaultPadding,
         right: AppConstants.defaultPadding,
-        bottom: AppConstants.defaultPadding + MediaQuery.of(context).padding.bottom,
+        bottom:
+            AppConstants.defaultPadding + MediaQuery.of(context).padding.bottom,
         top: 12,
       ),
       child: Column(
@@ -554,7 +583,9 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
               padding: const EdgeInsets.all(12),
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.errorContainer.withOpacity(0.2),
+                color: Theme.of(
+                  context,
+                ).colorScheme.errorContainer.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.error.withOpacity(0.3),
@@ -582,46 +613,52 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
               ),
             ),
           ],
-          
+
           // 확인 버튼
           SizedBox(
             width: double.infinity,
             height: 56,
             child: ElevatedButton(
-              onPressed: widget.product.isInStock && !isRequiredOptionsMissing ? () {
-                Navigator.of(context).pop();
-                widget.onConfirm(_quantity, _selectedOptions);
-              } : null,
+              onPressed: widget.product.isInStock && !isRequiredOptionsMissing
+                  ? () {
+                      Navigator.of(context).pop();
+                      widget.onConfirm(_quantity, _selectedOptions);
+                    }
+                  : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: !widget.product.isInStock 
+                backgroundColor: !widget.product.isInStock
                     ? Colors.grey[400]
-                    : isRequiredOptionsMissing 
-                        ? Colors.grey[400]
-                        : AppTheme.primaryColor,
+                    : isRequiredOptionsMissing
+                    ? Colors.grey[400]
+                    : AppTheme.primaryColor,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                elevation: widget.product.isInStock && !isRequiredOptionsMissing ? 2 : 0,
+                elevation: widget.product.isInStock && !isRequiredOptionsMissing
+                    ? 2
+                    : 0,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    !widget.product.isInStock 
+                    !widget.product.isInStock
                         ? Icons.block
-                        : isRequiredOptionsMissing 
-                            ? Icons.warning_amber_rounded
-                            : (widget.isBuyNow ? Icons.flash_on : Icons.shopping_cart_outlined),
+                        : isRequiredOptionsMissing
+                        ? Icons.warning_amber_rounded
+                        : (widget.isBuyNow
+                              ? Icons.flash_on
+                              : Icons.shopping_cart_outlined),
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    !widget.product.isInStock 
+                    !widget.product.isInStock
                         ? '품절'
-                        : isRequiredOptionsMissing 
-                            ? '필수 옵션 선택'
-                            : (widget.isBuyNow ? '바로 구매' : '장바구니 담기'),
+                        : isRequiredOptionsMissing
+                        ? '필수 옵션 선택'
+                        : (widget.isBuyNow ? '바로 구매' : '장바구니 담기'),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -635,5 +672,4 @@ class _ProductOptionBottomSheetState extends State<ProductOptionBottomSheet> {
       ),
     );
   }
-
 }

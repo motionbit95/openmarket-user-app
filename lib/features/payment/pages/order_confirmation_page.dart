@@ -41,8 +41,11 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
   }
 
   Future<void> _loadInitialData() async {
-    final paymentProvider = Provider.of<PaymentProvider>(context, listen: false);
-    
+    final paymentProvider = Provider.of<PaymentProvider>(
+      context,
+      listen: false,
+    );
+
     // 수정된 사용자 ID - 백엔드와 일치하도록 변경
     const userId = '1';
 
@@ -85,15 +88,18 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
   }
 
   Future<void> _createOrder() async {
-    final paymentProvider = Provider.of<PaymentProvider>(context, listen: false);
-    
+    final paymentProvider = Provider.of<PaymentProvider>(
+      context,
+      listen: false,
+    );
+
     // 수정된 사용자 ID - 백엔드와 일치하도록 변경
     const userId = '1';
 
     if (paymentProvider.selectedAddress == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('배송지를 선택해주세요.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('배송지를 선택해주세요.')));
       return;
     }
 
@@ -118,18 +124,17 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         );
       }
 
-      if (paymentProvider.error == null && paymentProvider.currentOrder != null) {
+      if (paymentProvider.error == null &&
+          paymentProvider.currentOrder != null) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (context) => const PaymentMethodPage(),
-          ),
+          MaterialPageRoute(builder: (context) => const PaymentMethodPage()),
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('주문 생성 실패: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('주문 생성 실패: $e')));
     }
   }
 
@@ -175,15 +180,19 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   selectedAddress: paymentProvider.selectedAddress,
                   onAddressSelected: paymentProvider.selectAddress,
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // 주문 상품 정보
                 Consumer<PaymentProvider>(
                   builder: (context, paymentProvider, child) {
                     if (paymentProvider.currentOrder != null) {
-                      return _buildActualOrderItems(paymentProvider.currentOrder!);
-                    } else if (widget.cartItemIds != null && _currentCart != null && _currentCart!.isNotEmpty) {
+                      return _buildActualOrderItems(
+                        paymentProvider.currentOrder!,
+                      );
+                    } else if (widget.cartItemIds != null &&
+                        _currentCart != null &&
+                        _currentCart!.isNotEmpty) {
                       // 장바구니 데이터가 있는 경우 실제 상품 정보 표시
                       return _buildCartItemsFromCart(_currentCart!);
                     } else {
@@ -191,34 +200,39 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                     }
                   },
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // 쿠폰 선택
                 CouponSelectionCard(
                   availableCoupons: paymentProvider.availableCoupons,
                   selectedCoupon: paymentProvider.selectedCoupon,
                   onCouponSelected: paymentProvider.toggleCoupon,
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // 배송 메모
                 DeliveryMemoInput(
                   memo: paymentProvider.deliveryMemo,
                   onMemoChanged: paymentProvider.setDeliveryMemo,
                 ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // 주문 요약
                 Consumer<PaymentProvider>(
                   builder: (context, paymentProvider, child) {
                     if (paymentProvider.currentOrder != null) {
                       return _buildActualOrderSummary(paymentProvider);
-                    } else if (widget.cartItemIds != null && _currentCart != null && _currentCart!.isNotEmpty) {
+                    } else if (widget.cartItemIds != null &&
+                        _currentCart != null &&
+                        _currentCart!.isNotEmpty) {
                       // 장바구니 데이터가 있는 경우 실제 금액 계산하여 표시
-                      return _buildCartSummaryFromCart(_currentCart!, paymentProvider);
+                      return _buildCartSummaryFromCart(
+                        _currentCart!,
+                        paymentProvider,
+                      );
                     } else {
                       return _buildOrderSummaryPreview(paymentProvider);
                     }
@@ -245,10 +259,11 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             child: ElevatedButton(
-              onPressed: paymentProvider.isLoading || 
-                         paymentProvider.selectedAddress == null 
-                ? null 
-                : _createOrder,
+              onPressed:
+                  paymentProvider.isLoading ||
+                      paymentProvider.selectedAddress == null
+                  ? null
+                  : _createOrder,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primaryColor,
                 foregroundColor: Colors.white,
@@ -258,15 +273,18 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 ),
               ),
               child: paymentProvider.isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(color: Colors.white),
-                  )
-                : const Text(
-                    '결제하기',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(color: Colors.white),
+                    )
+                  : const Text(
+                      '결제하기',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
           );
         },
@@ -286,18 +304,20 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-            
+
             // 장바구니 상품들
             if (widget.cartItemIds != null) ...[
               ...widget.cartItemIds!.asMap().entries.map((entry) {
                 final index = entry.key;
                 final itemId = entry.value;
                 return Padding(
-                  padding: EdgeInsets.only(bottom: index < widget.cartItemIds!.length - 1 ? 16 : 0),
+                  padding: EdgeInsets.only(
+                    bottom: index < widget.cartItemIds!.length - 1 ? 16 : 0,
+                  ),
                   child: _buildCartItemPreview(itemId, index),
                 );
               }),
-            ] 
+            ]
             // 직접 주문 상품
             else if (widget.productId != null) ...[
               _buildDirectOrderPreview(),
@@ -359,10 +379,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.grey[100]!,
-                  Colors.grey[200]!,
-                ],
+                colors: [Colors.grey[100]!, Colors.grey[200]!],
               ),
               borderRadius: BorderRadius.circular(10),
             ),
@@ -387,7 +404,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
             ),
           ),
           const SizedBox(width: 16),
-          
+
           // 상품 정보
           Expanded(
             child: Column(
@@ -396,7 +413,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.primaryColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -425,7 +445,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey[100],
                     borderRadius: BorderRadius.circular(6),
@@ -442,11 +465,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 14,
-                      color: Colors.blue[600],
-                    ),
+                    Icon(Icons.info_outline, size: 14, color: Colors.blue[600]),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
@@ -463,13 +482,16 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
           ),
-          
+
           // 상태 및 가격 정보
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.orange[50],
                   borderRadius: BorderRadius.circular(6),
@@ -487,10 +509,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               const SizedBox(height: 8),
               Text(
                 '수량: 계산중',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: Colors.grey[600], fontSize: 11),
               ),
               const SizedBox(height: 2),
               Text(
@@ -562,7 +581,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
             ),
           ),
           const SizedBox(width: 16),
-          
+
           // 상품 정보
           Expanded(
             child: Column(
@@ -570,41 +589,29 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               children: [
                 const Text(
                   '직접 주문 상품',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '상품 ID: ${widget.productId}',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
                 ),
                 if (widget.skuId != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     'SKU ID: ${widget.skuId}',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                 ],
                 const SizedBox(height: 4),
                 const Text(
                   '상세 정보는 주문 생성 후 표시됩니다',
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: Colors.grey, fontSize: 11),
                 ),
               ],
             ),
           ),
-          
+
           // 수량 및 가격 정보
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -627,10 +634,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               const SizedBox(height: 4),
               const Text(
                 '가격: -',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
             ],
           ),
@@ -653,10 +657,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
             const SizedBox(height: 12),
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('상품금액'),
-                Text('주문 생성 후 표시'),
-              ],
+              children: [Text('상품금액'), Text('주문 생성 후 표시')],
             ),
             const SizedBox(height: 8),
             Row(
@@ -664,19 +665,16 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               children: [
                 const Text('쿠폰할인'),
                 Text(
-                  paymentProvider.selectedCoupon != null 
-                    ? '- ${_formatCurrency(_getCouponDiscountText(paymentProvider.selectedCoupon!))}' 
-                    : '0원'
+                  paymentProvider.selectedCoupon != null
+                      ? '- ${_formatCurrency(_getCouponDiscountText(paymentProvider.selectedCoupon!))}'
+                      : '0원',
                 ),
               ],
             ),
             const SizedBox(height: 8),
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('배송비'),
-                Text('주문 생성 후 표시'),
-              ],
+              children: [Text('배송비'), Text('주문 생성 후 표시')],
             ),
             const Divider(),
             const Row(
@@ -689,7 +687,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Text(
                   '주문 생성 후 표시',
                   style: TextStyle(
-                    fontSize: 16, 
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
                   ),
@@ -705,7 +703,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
   String _getCouponDiscountText(Map<String, dynamic> coupon) {
     final discountMode = coupon['discount_mode'];
     final discountAmount = coupon['discount_amount'];
-    
+
     if (discountMode == 'amount') {
       return '${discountAmount}원';
     } else {
@@ -732,7 +730,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.green[100],
                     borderRadius: BorderRadius.circular(12),
@@ -749,11 +750,13 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             const SizedBox(height: 16),
-            
-            ...order.orderItems.map((item) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _buildActualOrderItem(item),
-            )),
+
+            ...order.orderItems.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _buildActualOrderItem(item),
+              ),
+            ),
           ],
         ),
       ),
@@ -786,21 +789,14 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.blue[50]!,
-                  Colors.blue[100]!,
-                ],
+                colors: [Colors.blue[50]!, Colors.blue[100]!],
               ),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.check_circle,
-                  color: Colors.blue[600],
-                  size: 28,
-                ),
+                Icon(Icons.check_circle, color: Colors.blue[600], size: 28),
                 const SizedBox(height: 2),
                 Text(
                   '확정',
@@ -814,7 +810,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
             ),
           ),
           const SizedBox(width: 16),
-          
+
           // 상품 정보 (실제 데이터)
           Expanded(
             child: Column(
@@ -823,7 +819,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.green[100],
                         borderRadius: BorderRadius.circular(4),
@@ -852,7 +851,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey[100],
                     borderRadius: BorderRadius.circular(6),
@@ -869,7 +871,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 if (item.skuId != null) ...[
                   const SizedBox(height: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.blue[50],
                       borderRadius: BorderRadius.circular(6),
@@ -887,17 +892,22 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
           ),
-          
+
           // 수량 및 가격 정보 (실제 데이터)
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppTheme.primaryColor.withOpacity(0.3)),
+                  border: Border.all(
+                    color: AppTheme.primaryColor.withOpacity(0.3),
+                  ),
                 ),
                 child: Text(
                   '수량: ${item.quantity}',
@@ -911,10 +921,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               const SizedBox(height: 8),
               Text(
                 '단가: ${_formatPrice(item.unitPrice.toInt())}원',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: Colors.grey[600], fontSize: 11),
               ),
               const SizedBox(height: 2),
               Text(
@@ -941,7 +948,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
 
   Widget _buildActualOrderSummary(PaymentProvider paymentProvider) {
     final order = paymentProvider.currentOrder!;
-    
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -956,7 +963,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.blue[100],
                     borderRadius: BorderRadius.circular(12),
@@ -973,7 +983,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -982,36 +992,38 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             const SizedBox(height: 8),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('할인금액'),
                 Text(
-                  order.discountAmount > 0 
-                    ? '- ${_formatPrice(order.discountAmount.toInt())}원'
-                    : '0원',
+                  order.discountAmount > 0
+                      ? '- ${_formatPrice(order.discountAmount.toInt())}원'
+                      : '0원',
                   style: TextStyle(
-                    color: order.discountAmount > 0 ? AppTheme.primaryColor : Colors.grey[600],
+                    color: order.discountAmount > 0
+                        ? AppTheme.primaryColor
+                        : Colors.grey[600],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('쿠폰할인'),
                 Text(
-                  paymentProvider.selectedCoupon != null 
-                    ? '- ${_getCouponDiscountText(paymentProvider.selectedCoupon!)}'
-                    : '0원'
+                  paymentProvider.selectedCoupon != null
+                      ? '- ${_getCouponDiscountText(paymentProvider.selectedCoupon!)}'
+                      : '0원',
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1019,9 +1031,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Text('${_formatPrice(order.deliveryFee.toInt())}원'),
               ],
             ),
-            
+
             const Divider(),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1032,7 +1044,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Text(
                   '${_formatPrice(order.finalAmount.toInt())}원',
                   style: const TextStyle(
-                    fontSize: 18, 
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
                   ),
@@ -1061,7 +1073,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
@@ -1078,11 +1093,13 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             const SizedBox(height: 16),
-            
-            ...cart.items.map((item) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _buildCartItemFromCart(item),
-            )),
+
+            ...cart.items.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _buildCartItemFromCart(item),
+              ),
+            ),
           ],
         ),
       ),
@@ -1115,14 +1132,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               color: Colors.grey[100],
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              Icons.image,
-              color: Colors.grey[400],
-              size: 28,
-            ),
+            child: Icon(Icons.image, color: Colors.grey[400], size: 28),
           ),
           const SizedBox(width: 16),
-          
+
           // 상품 정보
           Expanded(
             child: Column(
@@ -1131,7 +1144,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.primaryColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -1148,7 +1164,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        item.product?.productName ?? item.productName ?? '상품명 없음',
+                        item.product?.productName ??
+                            item.productName ??
+                            '상품명 없음',
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
@@ -1161,7 +1179,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 const SizedBox(height: 6),
                 if (item.skuCode != null) ...[
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.blue[50],
                       borderRadius: BorderRadius.circular(6),
@@ -1179,17 +1200,22 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
           ),
-          
+
           // 수량 및 가격 정보
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppTheme.primaryColor.withOpacity(0.3)),
+                  border: Border.all(
+                    color: AppTheme.primaryColor.withOpacity(0.3),
+                  ),
                 ),
                 child: Text(
                   '수량: ${item.quantity}',
@@ -1203,10 +1229,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               const SizedBox(height: 8),
               Text(
                 '단가: ${_formatPrice(item.unitPrice.toInt())}원',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: Colors.grey[600], fontSize: 11),
               ),
               const SizedBox(height: 2),
               Text(
@@ -1227,14 +1250,17 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
   Widget _buildCartSummaryFromCart(Cart cart, PaymentProvider paymentProvider) {
     final totalAmount = cart.totalAmount;
     final deliveryFee = 3000.0; // 기본 배송비
-    
+
     // 쿠폰 할인 계산
     double couponDiscount = 0;
     if (paymentProvider.selectedCoupon != null) {
       final discountMode = paymentProvider.selectedCoupon!['discount_mode'];
-      final discountAmount = paymentProvider.selectedCoupon!['discount_amount'].toDouble();
-      final discountMax = paymentProvider.selectedCoupon!['discount_max']?.toDouble();
-      final minOrderAmount = paymentProvider.selectedCoupon!['min_order_amount']?.toDouble() ?? 0;
+      final discountAmount = paymentProvider.selectedCoupon!['discount_amount']
+          .toDouble();
+      final discountMax = paymentProvider.selectedCoupon!['discount_max']
+          ?.toDouble();
+      final minOrderAmount =
+          paymentProvider.selectedCoupon!['min_order_amount']?.toDouble() ?? 0;
 
       if (totalAmount >= minOrderAmount) {
         if (discountMode == 'amount') {
@@ -1247,7 +1273,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
         }
       }
     }
-    
+
     final finalAmount = totalAmount + deliveryFee - couponDiscount;
 
     return Card(
@@ -1264,7 +1290,10 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(12),
@@ -1281,7 +1310,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1290,23 +1319,25 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
               ],
             ),
             const SizedBox(height: 8),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('쿠폰할인'),
                 Text(
-                  couponDiscount > 0 
-                    ? '- ${_formatPrice(couponDiscount.toInt())}원'
-                    : '0원',
+                  couponDiscount > 0
+                      ? '- ${_formatPrice(couponDiscount.toInt())}원'
+                      : '0원',
                   style: TextStyle(
-                    color: couponDiscount > 0 ? AppTheme.primaryColor : Colors.grey[600],
+                    color: couponDiscount > 0
+                        ? AppTheme.primaryColor
+                        : Colors.grey[600],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1314,9 +1345,9 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Text('${_formatPrice(deliveryFee.toInt())}원'),
               ],
             ),
-            
+
             const Divider(),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1327,7 +1358,7 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
                 Text(
                   '${_formatPrice(finalAmount.toInt())}원',
                   style: const TextStyle(
-                    fontSize: 18, 
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
                   ),

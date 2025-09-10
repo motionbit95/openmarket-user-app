@@ -46,18 +46,27 @@ class CartState {
   // 장바구니 요약 정보 (선택된 아이템만)
   CartSummary get summary {
     final selected = selectedItems;
-    
+
     final totalItems = selected.length;
-    final totalQuantity = selected.fold<int>(0, (sum, item) => sum + item.quantity);
-    final subtotal = selected.fold<double>(0, (sum, item) => sum + item.totalPrice);
-    final totalDiscount = selected.fold<double>(0, (sum, item) => sum + item.totalDiscount);
-    
+    final totalQuantity = selected.fold<int>(
+      0,
+      (sum, item) => sum + item.quantity,
+    );
+    final subtotal = selected.fold<double>(
+      0,
+      (sum, item) => sum + item.totalPrice,
+    );
+    final totalDiscount = selected.fold<double>(
+      0,
+      (sum, item) => sum + item.totalDiscount,
+    );
+
     // 무료배송 조건 (50,000원 이상)
     final freeShippingThreshold = 50000.0;
     final shippingFee = subtotal >= freeShippingThreshold ? 0.0 : 3000.0;
-    
+
     final finalTotal = subtotal + shippingFee;
-    
+
     final hasUnavailableItems = selected.any((item) => item.isOutOfStock);
 
     return CartSummary(
@@ -74,15 +83,24 @@ class CartState {
   // 전체 장바구니 요약 정보 (모든 아이템)
   CartSummary get totalSummary {
     final totalItems = items.length;
-    final totalQuantity = items.fold<int>(0, (sum, item) => sum + item.quantity);
-    final subtotal = items.fold<double>(0, (sum, item) => sum + item.totalPrice);
-    final totalDiscount = items.fold<double>(0, (sum, item) => sum + item.totalDiscount);
-    
+    final totalQuantity = items.fold<int>(
+      0,
+      (sum, item) => sum + item.quantity,
+    );
+    final subtotal = items.fold<double>(
+      0,
+      (sum, item) => sum + item.totalPrice,
+    );
+    final totalDiscount = items.fold<double>(
+      0,
+      (sum, item) => sum + item.totalDiscount,
+    );
+
     final freeShippingThreshold = 50000.0;
     final shippingFee = subtotal >= freeShippingThreshold ? 0.0 : 3000.0;
-    
+
     final finalTotal = subtotal + shippingFee;
-    
+
     final hasUnavailableItems = items.any((item) => item.isOutOfStock);
 
     return CartSummary(
@@ -113,15 +131,15 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> loadCartItems() async {
     try {
       state = state.copyWith(isLoading: true, error: null);
-      
+
       // 로컬 장바구니 먼저 로드
       final localCart = await _cartService.getLocalCart();
-      
+
       // 서버 장바구니 시도
       Cart cart;
       try {
         cart = await _cartService.getServerCart();
-        
+
         // 로컬에 아이템이 있고 서버가 비어있다면 로컬 유지
         if (localCart.items.isNotEmpty && cart.items.isEmpty) {
           cart = localCart;
@@ -130,16 +148,10 @@ class CartNotifier extends StateNotifier<CartState> {
         // 서버 실패시 로컬 장바구니 사용
         cart = localCart;
       }
-      
-      state = state.copyWith(
-        items: cart.items,
-        isLoading: false,
-      );
+
+      state = state.copyWith(items: cart.items, isLoading: false);
     } catch (error) {
-      state = state.copyWith(
-        isLoading: false,
-        error: error.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: error.toString());
     }
   }
 
@@ -147,10 +159,10 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> mergeCartsOnLogin() async {
     try {
       state = state.copyWith(isLoading: true, error: null);
-      
+
       // 로컬 장바구니와 서버 장바구니를 병합
       final localCart = await _cartService.getLocalCart();
-      
+
       if (localCart.items.isNotEmpty) {
         // 로컬 장바구니에 아이템이 있다면 서버에 동기화
         for (final item in localCart.items) {
@@ -163,7 +175,7 @@ class CartNotifier extends StateNotifier<CartState> {
           }
         }
       }
-      
+
       // 병합 후 장바구니 새로고침
       await loadCartItems();
     } catch (error) {
@@ -186,11 +198,8 @@ class CartNotifier extends StateNotifier<CartState> {
         skuId: skuId,
         options: options,
       );
-      
-      state = state.copyWith(
-        items: updatedCart.items,
-        error: null,
-      );
+
+      state = state.copyWith(items: updatedCart.items, error: null);
     } catch (error) {
       state = state.copyWith(error: error.toString());
       rethrow;
@@ -211,7 +220,7 @@ class CartNotifier extends StateNotifier<CartState> {
       // 낙관적 업데이트
       final currentItems = state.items;
       final itemIndex = currentItems.indexWhere((item) => item.id == itemId);
-      
+
       if (itemIndex != -1) {
         final updatedItems = [...currentItems];
         updatedItems[itemIndex] = updatedItems[itemIndex].copyWith(
@@ -225,11 +234,8 @@ class CartNotifier extends StateNotifier<CartState> {
         itemId: itemId,
         quantity: quantity,
       );
-      
-      state = state.copyWith(
-        items: updatedCart.items,
-        error: null,
-      );
+
+      state = state.copyWith(items: updatedCart.items, error: null);
     } catch (error) {
       // 에러 시 롤백
       await loadCartItems();
@@ -242,16 +248,20 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> removeItem(String itemId) async {
     try {
       // 낙관적 업데이트
-      final updatedItems = state.items.where((item) => item.id != itemId).toList();
-      final updatedSelectedIds = state.selectedItemIds.where((id) => id != itemId).toList();
-      
+      final updatedItems = state.items
+          .where((item) => item.id != itemId)
+          .toList();
+      final updatedSelectedIds = state.selectedItemIds
+          .where((id) => id != itemId)
+          .toList();
+
       state = state.copyWith(
         items: updatedItems,
         selectedItemIds: updatedSelectedIds,
       );
 
       final updatedCart = await _cartService.removeFromCart(itemId: itemId);
-      
+
       state = state.copyWith(
         items: updatedCart.items,
         selectedItemIds: updatedSelectedIds,
@@ -269,21 +279,20 @@ class CartNotifier extends StateNotifier<CartState> {
   Future<void> removeSelectedItems() async {
     try {
       final selectedIds = [...state.selectedItemIds];
-      
+
       if (selectedIds.isEmpty) return;
 
       // 낙관적 업데이트
-      final updatedItems = state.items.where((item) => !selectedIds.contains(item.id)).toList();
-      state = state.copyWith(
-        items: updatedItems,
-        selectedItemIds: [],
-      );
+      final updatedItems = state.items
+          .where((item) => !selectedIds.contains(item.id))
+          .toList();
+      state = state.copyWith(items: updatedItems, selectedItemIds: []);
 
       // 각 아이템을 개별적으로 삭제 (bulk API가 없는 경우)
       for (final itemId in selectedIds) {
         await _cartService.removeFromCart(itemId: itemId);
       }
-      
+
       // 최종 장바구니 상태 로드
       await loadCartItems();
       state = state.copyWith(selectedItemIds: []);
@@ -298,13 +307,13 @@ class CartNotifier extends StateNotifier<CartState> {
   // 아이템 선택/해제
   void toggleItemSelection(String itemId) {
     final selectedIds = [...state.selectedItemIds];
-    
+
     if (selectedIds.contains(itemId)) {
       selectedIds.remove(itemId);
     } else {
       selectedIds.add(itemId);
     }
-    
+
     state = state.copyWith(selectedItemIds: selectedIds);
   }
 
@@ -313,7 +322,9 @@ class CartNotifier extends StateNotifier<CartState> {
     if (state.isAllSelected) {
       state = state.copyWith(selectedItemIds: []);
     } else {
-      state = state.copyWith(selectedItemIds: state.items.map((item) => item.id).toList());
+      state = state.copyWith(
+        selectedItemIds: state.items.map((item) => item.id).toList(),
+      );
     }
   }
 

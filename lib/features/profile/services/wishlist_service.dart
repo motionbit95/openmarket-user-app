@@ -10,11 +10,11 @@ class WishlistService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final wishlistJson = prefs.getString('${_wishlistKey}_$userId');
-      
+
       if (wishlistJson == null) {
         return [];
       }
-      
+
       final List<dynamic> data = jsonDecode(wishlistJson);
       return data.map((json) => WishlistProduct.fromJson(json)).toList();
     } catch (e) {
@@ -28,7 +28,8 @@ class WishlistService {
         productId: 'dummy2',
         productName: '무선 이어폰',
         price: 89000,
-        imageUrl: 'https://via.placeholder.com/300x300/4ECDC4/FFFFFF?text=Product2',
+        imageUrl:
+            'https://via.placeholder.com/300x300/4ECDC4/FFFFFF?text=Product2',
         categoryName: '전자제품',
         isAvailable: true,
       ),
@@ -36,7 +37,8 @@ class WishlistService {
         productId: 'dummy5',
         productName: '스마트 워치',
         price: 199000,
-        imageUrl: 'https://via.placeholder.com/300x300/FECA57/FFFFFF?text=Product5',
+        imageUrl:
+            'https://via.placeholder.com/300x300/FECA57/FFFFFF?text=Product5',
         categoryName: '전자제품',
         isAvailable: true,
       ),
@@ -44,7 +46,8 @@ class WishlistService {
         productId: 'dummy6',
         productName: '블루투스 스피커',
         price: 79000,
-        imageUrl: 'https://via.placeholder.com/300x300/FF9FF3/FFFFFF?text=Product6',
+        imageUrl:
+            'https://via.placeholder.com/300x300/FF9FF3/FFFFFF?text=Product6',
         categoryName: '전자제품',
         isAvailable: true,
       ),
@@ -55,7 +58,7 @@ class WishlistService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final currentWishlist = await getUserWishlist(userId);
-      
+
       // 이미 존재하는지 확인
       final exists = currentWishlist.any((item) => item.productId == productId);
       if (exists) return false;
@@ -65,13 +68,16 @@ class WishlistService {
         productId: productId,
         productName: '상품 $productId',
         price: 50000,
-        imageUrl: 'https://via.placeholder.com/300x300/E0E0E0/FFFFFF?text=Product',
+        imageUrl:
+            'https://via.placeholder.com/300x300/E0E0E0/FFFFFF?text=Product',
         categoryName: '기타',
         isAvailable: true,
       );
 
       final updatedWishlist = [newItem, ...currentWishlist];
-      final wishlistJson = jsonEncode(updatedWishlist.map((item) => item.toJson()).toList());
+      final wishlistJson = jsonEncode(
+        updatedWishlist.map((item) => item.toJson()).toList(),
+      );
       await prefs.setString('${_wishlistKey}_$userId', wishlistJson);
 
       return true;
@@ -84,9 +90,13 @@ class WishlistService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final currentWishlist = await getUserWishlist(userId);
-      
-      final updatedWishlist = currentWishlist.where((item) => item.productId != productId).toList();
-      final wishlistJson = jsonEncode(updatedWishlist.map((item) => item.toJson()).toList());
+
+      final updatedWishlist = currentWishlist
+          .where((item) => item.productId != productId)
+          .toList();
+      final wishlistJson = jsonEncode(
+        updatedWishlist.map((item) => item.toJson()).toList(),
+      );
       await prefs.setString('${_wishlistKey}_$userId', wishlistJson);
 
       return true;
