@@ -28,7 +28,13 @@ import '../../features/profile/pages/privacy_policy_page.dart';
 import '../../features/profile/pages/recently_viewed_page.dart';
 import '../../features/profile/pages/coupon_wallet_page.dart';
 import '../../features/profile/pages/notification_settings_page.dart';
+import '../../features/profile/pages/order_detail_page.dart';
+import '../../features/payment/pages/payment_method_page.dart';
+import '../../features/payment/pages/payment_process_page.dart';
+import '../../features/payment/pages/payment_failure_page.dart';
+import '../../shared/models/payment_models.dart';
 import '../../shared/widgets/main_layout.dart';
+import '../../test_payment_page.dart';
 
 class AppRoutes {
   // Main routes
@@ -72,6 +78,14 @@ class AppRoutes {
   static const String recentlyViewed = '/profile/recently-viewed';
   static const String coupons = '/profile/coupons';
   static const String notificationSettings = '/profile/notification-settings';
+  
+  // Payment routes
+  static const String paymentMethod = '/payment/method';
+  static const String paymentProcess = '/payment/process';
+  static const String paymentFailure = '/payment/failure';
+  
+  // Test routes
+  static const String testPayment = '/test/payment';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -187,6 +201,13 @@ final GoRouter appRouter = GoRouter(
         return AddressFormPage(addressId: addressId);
       },
     ),
+    GoRoute(
+      path: '/profile/orders/:orderId',
+      builder: (context, state) {
+        final orderId = state.pathParameters['orderId']!;
+        return OrderDetailPage(orderId: orderId);
+      },
+    ),
     
     // Additional profile pages
     GoRoute(
@@ -239,6 +260,45 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.notificationSettings,
       builder: (context, state) => const NotificationSettingsPage(),
+    ),
+    
+    // Payment routes (full screen)
+    GoRoute(
+      path: AppRoutes.paymentMethod,
+      builder: (context, state) => const PaymentMethodPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.paymentProcess,
+      builder: (context, state) {
+        final paymentResponse = state.extra as PaymentResponse?;
+        if (paymentResponse == null) {
+          return const Scaffold(
+            body: Center(
+              child: Text('결제 정보를 찾을 수 없습니다.'),
+            ),
+          );
+        }
+        return PaymentProcessPage(paymentResponse: paymentResponse);
+      },
+    ),
+    GoRoute(
+      path: AppRoutes.paymentFailure,
+      builder: (context, state) {
+        final params = state.uri.queryParameters;
+        final errorMessage = params['error'] ?? '결제에 실패했습니다.';
+        final failureReason = params['reason'];
+        
+        return PaymentFailurePage(
+          errorMessage: errorMessage,
+          failureReason: failureReason,
+        );
+      },
+    ),
+    
+    // Test routes
+    GoRoute(
+      path: AppRoutes.testPayment,
+      builder: (context, state) => const TestPaymentPage(),
     ),
   ],
   

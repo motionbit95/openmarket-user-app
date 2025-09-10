@@ -179,7 +179,7 @@ class ProfilePage extends ConsumerWidget {
             icon: Icons.local_offer_outlined,
             title: '쿠폰함',
             onTap: () {
-              _showFeatureComingSoon(context, '쿠폰함');
+              context.push('/profile/coupons');
             },
           ),
         ]),

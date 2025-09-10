@@ -30,8 +30,8 @@ class CouponSelectionCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: availableCoupons.isNotEmpty
-                    ? () => _showCouponSelection(context)
-                    : null,
+                      ? () => _showCouponSelection(context)
+                      : null,
                   child: Text(availableCoupons.isNotEmpty ? '선택' : ''),
                 ),
               ],
@@ -107,18 +107,12 @@ class CouponSelectionCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
               ),
               GestureDetector(
                 onTap: () => onCouponSelected(null),
-                child: const Icon(
-                  Icons.close,
-                  size: 20,
-                  color: Colors.grey,
-                ),
+                child: const Icon(Icons.close, size: 20, color: Colors.grey),
               ),
             ],
           ),
@@ -134,20 +128,15 @@ class CouponSelectionCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               content,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
           ],
-          if (coupon['min_order_amount'] != null && coupon['min_order_amount'] > 0) ...[
+          if (coupon['min_order_amount'] != null &&
+              coupon['min_order_amount'] > 0) ...[
             const SizedBox(height: 4),
             Text(
               '${_formatCurrency(coupon['min_order_amount'])}원 이상 구매시',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
           ],
         ],
@@ -190,7 +179,8 @@ class CouponSelectionCard extends StatelessWidget {
                   child: ListView.separated(
                     controller: scrollController,
                     itemCount: availableCoupons.length + 1,
-                    separatorBuilder: (context, index) => const SizedBox(height: 12),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       if (index == 0) {
                         return ListTile(
@@ -198,9 +188,11 @@ class CouponSelectionCard extends StatelessWidget {
                           selectedTileColor: Colors.grey.withOpacity(0.1),
                           leading: Radio<int>(
                             value: -1,
-                            groupValue: selectedCoupon != null 
-                              ? availableCoupons.indexWhere((c) => c['id'] == selectedCoupon!['id'])
-                              : -1,
+                            groupValue: selectedCoupon != null
+                                ? availableCoupons.indexWhere(
+                                    (c) => c['id'] == selectedCoupon!['id'],
+                                  )
+                                : -1,
                             onChanged: (_) {
                               onCouponSelected(null);
                               Navigator.pop(context);
@@ -221,19 +213,25 @@ class CouponSelectionCard extends StatelessWidget {
                       return Container(
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: isSelected ? AppTheme.primaryColor : Colors.grey[300]!,
+                            color: isSelected
+                                ? AppTheme.primaryColor
+                                : Colors.grey[300]!,
                             width: isSelected ? 2 : 1,
                           ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: ListTile(
                           selected: isSelected,
-                          selectedTileColor: AppTheme.primaryColor.withOpacity(0.05),
+                          selectedTileColor: AppTheme.primaryColor.withOpacity(
+                            0.05,
+                          ),
                           leading: Radio<int>(
                             value: couponIndex,
-                            groupValue: selectedCoupon != null 
-                              ? availableCoupons.indexWhere((c) => c['id'] == selectedCoupon!['id'])
-                              : -1,
+                            groupValue: selectedCoupon != null
+                                ? availableCoupons.indexWhere(
+                                    (c) => c['id'] == selectedCoupon!['id'],
+                                  )
+                                : -1,
                             onChanged: (_) {
                               onCouponSelected(coupon);
                               Navigator.pop(context);
@@ -276,12 +274,7 @@ class CouponSelectionCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
         const SizedBox(height: 4),
         Text(
           discountText,
@@ -295,30 +288,22 @@ class CouponSelectionCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             content,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         ],
-        if (coupon['min_order_amount'] != null && coupon['min_order_amount'] > 0) ...[
+        if (coupon['min_order_amount'] != null &&
+            coupon['min_order_amount'] > 0) ...[
           const SizedBox(height: 4),
           Text(
             '${_formatCurrency(coupon['min_order_amount'])}원 이상 구매시',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
           ),
         ],
         if (coupon['valid_to'] != null) ...[
           const SizedBox(height: 4),
           Text(
             '유효기간: ${_formatDate(coupon['valid_to'])}까지',
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey[500],
-            ),
+            style: TextStyle(fontSize: 11, color: Colors.grey[500]),
           ),
         ],
       ],

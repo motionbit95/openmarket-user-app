@@ -1,9 +1,10 @@
 import 'dart:convert';
 
 enum CouponType {
-  discount('DISCOUNT', '할인쿠폰'),
-  freeShipping('FREE_SHIPPING', '무료배송'),
-  cashback('CASHBACK', '적립쿠폰');
+  amount('amount', '금액할인'),
+  percent('percent', '비율할인'), 
+  freeShipping('freeShipping', '무료배송'),
+  all('ALL', '전체상품');
 
   const CouponType(this.value, this.displayName);
   final String value;
@@ -12,7 +13,7 @@ enum CouponType {
   static CouponType fromString(String value) {
     return CouponType.values.firstWhere(
       (type) => type.value == value,
-      orElse: () => CouponType.discount,
+      orElse: () => CouponType.all,
     );
   }
 }
@@ -37,48 +38,70 @@ enum CouponStatus {
 
 class Coupon {
   final String id;
-  final String name;
-  final String description;
-  final CouponType type;
+  final String title;
+  final String content;
+  final CouponType couponType;
+  final int discountAmount;
+  final String discountMode; // "amount" or "percent"
+  final int? discountMax;
+  final int? minOrderAmount;
+  final int totalCount;
+  final DateTime startDate;
+  final DateTime endDate;
+  final DateTime? availableDate;
+  final String issuedBy;
+  final String? issuedPartnerId;
+  final String validityType;
+  final int? validityDays;
+  final DateTime? validFrom;
+  final DateTime? validTo;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  
+  // 클라이언트에서만 사용하는 상태 (API에서는 별도 관리)
   final CouponStatus status;
-  final double? discountAmount;
-  final int? discountPercent;
-  final double? minOrderAmount;
-  final double? maxDiscountAmount;
-  final DateTime issuedAt;
-  final DateTime expiresAt;
   final DateTime? usedAt;
   final String? usedOrderId;
 
   Coupon({
     required this.id,
-    required this.name,
-    required this.description,
-    required this.type,
-    required this.status,
-    this.discountAmount,
-    this.discountPercent,
+    required this.title,
+    required this.content,
+    required this.couponType,
+    required this.discountAmount,
+    required this.discountMode,
+    this.discountMax,
     this.minOrderAmount,
-    this.maxDiscountAmount,
-    required this.issuedAt,
-    required this.expiresAt,
+    required this.totalCount,
+    required this.startDate,
+    required this.endDate,
+    this.availableDate,
+    required this.issuedBy,
+    this.issuedPartnerId,
+    required this.validityType,
+    this.validityDays,
+    this.validFrom,
+    this.validTo,
+    required this.createdAt,
+    required this.updatedAt,
+    this.status = CouponStatus.available,
     this.usedAt,
     this.usedOrderId,
   });
 
+  String get name => title;
+  String get description => content;
+
   String get formattedDiscountAmount {
-    if (discountAmount != null) {
-      return '${discountAmount!.toInt().toString().replaceAllMapped(
-        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-        (match) => '${match[1]},',
-      )}원';
-    }
-    return '';
+    return '${discountAmount.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]},',
+    )}원';
   }
 
   String get formattedMinOrderAmount {
     if (minOrderAmount != null) {
-      return '${minOrderAmount!.toInt().toString().replaceAllMapped(
+      return '${minOrderAmount!.toString().replaceAllMapped(
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
         (match) => '${match[1]},',
       )}원';
@@ -87,8 +110,8 @@ class Coupon {
   }
 
   String get formattedMaxDiscountAmount {
-    if (maxDiscountAmount != null) {
-      return '${maxDiscountAmount!.toInt().toString().replaceAllMapped(
+    if (discountMax != null) {
+      return '${discountMax!.toString().replaceAllMapped(
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
         (match) => '${match[1]},',
       )}원';
@@ -97,16 +120,14 @@ class Coupon {
   }
 
   String get discountText {
-    if (type == CouponType.freeShipping) {
+    if (couponType == CouponType.freeShipping) {
       return '무료배송';
     }
     
-    if (discountAmount != null) {
+    if (discountMode == 'amount') { // 금액 할인
       return '$formattedDiscountAmount 할인';
-    }
-    
-    if (discountPercent != null) {
-      return '$discountPercent% 할인';
+    } else if (discountMode == 'percent') { // 비율 할인
+      return '$discountAmount% 할인';
     }
     
     return '할인';
@@ -120,16 +141,16 @@ class Coupon {
   }
 
   String get formattedExpiresAt {
-    return '${expiresAt.year}.${expiresAt.month.toString().padLeft(2, '0')}.${expiresAt.day.toString().padLeft(2, '0')}';
+    return '${endDate.year}.${endDate.month.toString().padLeft(2, '0')}.${endDate.day.toString().padLeft(2, '0')}';
   }
 
-  bool get isExpired => DateTime.now().isAfter(expiresAt);
+  bool get isExpired => DateTime.now().isAfter(endDate);
   bool get isUsed => status == CouponStatus.used;
-  bool get isAvailable => status == CouponStatus.available && !isExpired;
+  bool get isAvailable => status == CouponStatus.available && !isExpired && DateTime.now().isAfter(startDate);
 
   int get daysUntilExpiry {
     if (isExpired) return 0;
-    return expiresAt.difference(DateTime.now()).inDays;
+    return endDate.difference(DateTime.now()).inDays;
   }
 
   String get expiryStatusText {
@@ -140,37 +161,60 @@ class Coupon {
     return '$formattedExpiresAt까지';
   }
 
+  CouponType get type => couponType;
+
   factory Coupon.fromJson(Map<String, dynamic> json) {
     return Coupon(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
-      type: CouponType.fromString(json['type']?.toString() ?? ''),
-      status: CouponStatus.fromString(json['status']?.toString() ?? ''),
-      discountAmount: (json['discountAmount'] as num?)?.toDouble(),
-      discountPercent: json['discountPercent'],
-      minOrderAmount: (json['minOrderAmount'] as num?)?.toDouble(),
-      maxDiscountAmount: (json['maxDiscountAmount'] as num?)?.toDouble(),
-      issuedAt: DateTime.tryParse(json['issuedAt']?.toString() ?? '') ?? DateTime.now(),
-      expiresAt: DateTime.tryParse(json['expiresAt']?.toString() ?? '') ?? DateTime.now(),
-      usedAt: json['usedAt'] != null ? DateTime.tryParse(json['usedAt'].toString()) : null,
-      usedOrderId: json['usedOrderId']?.toString(),
+      title: json['title']?.toString() ?? '',
+      content: json['content']?.toString() ?? '',
+      couponType: CouponType.fromString(json['coupon_type']?.toString() ?? 'ALL'),
+      discountAmount: json['discount_amount'] ?? 0,
+      discountMode: json['discount_mode']?.toString() ?? 'percent',
+      discountMax: json['discount_max'],
+      minOrderAmount: json['min_order_amount'],
+      totalCount: json['total_count'] ?? 0,
+      startDate: DateTime.tryParse(json['start_date']?.toString() ?? '') ?? DateTime.now(),
+      endDate: DateTime.tryParse(json['end_date']?.toString() ?? '') ?? DateTime.now(),
+      availableDate: json['available_date'] != null ? DateTime.tryParse(json['available_date'].toString()) : null,
+      issuedBy: json['issued_by']?.toString() ?? '',
+      issuedPartnerId: json['issued_partner_id']?.toString(),
+      validityType: json['validity_type']?.toString() ?? '',
+      validityDays: json['validity_days'],
+      validFrom: json['valid_from'] != null ? DateTime.tryParse(json['valid_from'].toString()) : null,
+      validTo: json['valid_to'] != null ? DateTime.tryParse(json['valid_to'].toString()) : null,
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
+      status: CouponStatus.available, // Default status, should be determined by client logic
+      usedAt: null, // Client-side tracking
+      usedOrderId: null, // Client-side tracking
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'name': name,
-      'description': description,
-      'type': type.value,
+      'title': title,
+      'content': content,
+      'coupon_type': couponType.value,
+      'discount_amount': discountAmount,
+      'discount_mode': discountMode,
+      'discount_max': discountMax,
+      'min_order_amount': minOrderAmount,
+      'total_count': totalCount,
+      'start_date': startDate.toIso8601String(),
+      'end_date': endDate.toIso8601String(),
+      'available_date': availableDate?.toIso8601String(),
+      'issued_by': issuedBy,
+      'issued_partner_id': issuedPartnerId,
+      'validity_type': validityType,
+      'validity_days': validityDays,
+      'valid_from': validFrom?.toIso8601String(),
+      'valid_to': validTo?.toIso8601String(),
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
+      // Client-side fields (not sent to API)
       'status': status.value,
-      'discountAmount': discountAmount,
-      'discountPercent': discountPercent,
-      'minOrderAmount': minOrderAmount,
-      'maxDiscountAmount': maxDiscountAmount,
-      'issuedAt': issuedAt.toIso8601String(),
-      'expiresAt': expiresAt.toIso8601String(),
       'usedAt': usedAt?.toIso8601String(),
       'usedOrderId': usedOrderId,
     };

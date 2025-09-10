@@ -15,10 +15,21 @@ class OrderService {
       // final response = await _apiClient.get('/orders', params: {'userId': userId, 'page': page, 'limit': limit, 'status': status});
       // return response.data.map((json) => Order.fromJson(json)).toList();
       
-      // For now, return empty list until API is integrated
-      return [];
+      // For now, return dummy data
+      await Future.delayed(const Duration(milliseconds: 500)); // 네트워크 지연 시뮬레이션
+      final allOrders = _getDummyOrders();
+      
+      if (status != null) {
+        final orderStatus = OrderStatus.values.firstWhere(
+          (s) => s.value == status,
+          orElse: () => OrderStatus.pending,
+        );
+        return allOrders.where((order) => order.orderStatus == orderStatus).toList();
+      }
+      
+      return allOrders;
     } catch (e) {
-      return [];
+      throw Exception('주문 목록을 불러오는데 실패했습니다: $e');
     }
   }
 
@@ -45,7 +56,7 @@ class OrderService {
             quantity: 1,
             price: 29000,
             totalPrice: 29000,
-            imageUrl: 'https://via.placeholder.com/300x300/FF6B6B/FFFFFF?text=Product1',
+            imageUrl: 'https://picsum.photos/300/300?random=1',
           ),
         ],
         createdAt: now.subtract(const Duration(days: 3)),
@@ -70,7 +81,7 @@ class OrderService {
             quantity: 1,
             price: 89000,
             totalPrice: 89000,
-            imageUrl: 'https://via.placeholder.com/300x300/4ECDC4/FFFFFF?text=Product2',
+            imageUrl: 'https://picsum.photos/300/300?random=2',
           ),
         ],
         createdAt: now.subtract(const Duration(days: 7)),
@@ -90,16 +101,99 @@ class OrderService {
         finalAmount: 208900,
         items: [
           OrderItem(
-            productId: 'dummy5',
+            productId: 'dummy3',
             productName: '스마트 워치',
             quantity: 1,
             price: 199000,
             totalPrice: 199000,
-            imageUrl: 'https://via.placeholder.com/300x300/FECA57/FFFFFF?text=Product5',
+            imageUrl: 'https://picsum.photos/300/300?random=3',
           ),
         ],
         createdAt: now.subtract(const Duration(days: 1)),
         updatedAt: now.subtract(const Duration(hours: 12)),
+      ),
+      Order(
+        id: 'order4',
+        orderNumber: 'OM-2024-004',
+        userId: 'user1',
+        orderStatus: OrderStatus.preparing,
+        paymentStatus: PaymentStatus.completed,
+        recipient: '김영희',
+        phone: '010-9876-5432',
+        address1: '부산시 해운대구 센텀중앙로 79',
+        address2: '1234호',
+        totalAmount: 156000,
+        finalAmount: 162900,
+        items: [
+          OrderItem(
+            productId: 'dummy4',
+            productName: '블루투스 스피커',
+            quantity: 2,
+            price: 78000,
+            totalPrice: 156000,
+            imageUrl: 'https://picsum.photos/300/300?random=4',
+          ),
+        ],
+        createdAt: now.subtract(const Duration(hours: 18)),
+        updatedAt: now.subtract(const Duration(hours: 6)),
+      ),
+      Order(
+        id: 'order5',
+        orderNumber: 'OM-2024-005',
+        userId: 'user1',
+        orderStatus: OrderStatus.pending,
+        paymentStatus: PaymentStatus.completed,
+        recipient: '박철수',
+        phone: '010-5555-1234',
+        address1: '대구시 중구 달구벌대로 2077',
+        address2: '567호',
+        totalAmount: 320000,
+        finalAmount: 335900,
+        items: [
+          OrderItem(
+            productId: 'dummy5',
+            productName: '게이밍 키보드',
+            quantity: 1,
+            price: 180000,
+            totalPrice: 180000,
+            imageUrl: 'https://picsum.photos/300/300?random=5',
+          ),
+          OrderItem(
+            productId: 'dummy6',
+            productName: '게이밍 마우스',
+            quantity: 1,
+            price: 140000,
+            totalPrice: 140000,
+            imageUrl: 'https://picsum.photos/300/300?random=6',
+          ),
+        ],
+        createdAt: now.subtract(const Duration(hours: 2)),
+        updatedAt: now.subtract(const Duration(hours: 1)),
+      ),
+      Order(
+        id: 'order6',
+        orderNumber: 'OM-2024-006',
+        userId: 'user1',
+        orderStatus: OrderStatus.cancelled,
+        paymentStatus: PaymentStatus.refunded,
+        recipient: '이수진',
+        phone: '010-7777-8888',
+        address1: '인천시 연수구 컨벤시아대로 165',
+        address2: '890호',
+        totalAmount: 75000,
+        finalAmount: 80900,
+        items: [
+          OrderItem(
+            productId: 'dummy7',
+            productName: '무선충전패드',
+            quantity: 1,
+            price: 75000,
+            totalPrice: 75000,
+            imageUrl: 'https://picsum.photos/300/300?random=7',
+          ),
+        ],
+        createdAt: now.subtract(const Duration(days: 5)),
+        updatedAt: now.subtract(const Duration(days: 4)),
       ),
     ];
   }

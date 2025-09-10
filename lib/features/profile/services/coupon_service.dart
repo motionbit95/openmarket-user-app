@@ -1,116 +1,81 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/coupon_model.dart';
+import '../../../shared/services/api_service.dart';
 
 class CouponService {
-  static const String _couponsKey = 'user_coupons';
+  final ApiService _apiService;
+
+  CouponService(this._apiService);
 
   Future<List<Coupon>> getUserCoupons(String userId, {CouponStatus? status}) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final couponsJson = prefs.getString('${_couponsKey}_$userId');
+      final response = await _apiService.get('/coupons/user/$userId/available');
       
-      List<Coupon> coupons;
-      if (couponsJson == null) {
-        coupons = [];
+      if (response.statusCode == 200) {
+        final List<dynamic> couponsJson = response.data;
+        List<Coupon> coupons = couponsJson.map((json) => Coupon.fromJson(json)).toList();
+        
+        // Add client-side status logic since backend doesn't track usage per user
+        coupons = coupons.map((coupon) {
+          CouponStatus couponStatus;
+          if (DateTime.now().isAfter(coupon.endDate)) {
+            couponStatus = CouponStatus.expired;
+          } else if (DateTime.now().isBefore(coupon.startDate)) {
+            couponStatus = CouponStatus.disabled;
+          } else {
+            couponStatus = CouponStatus.available;
+          }
+          
+          return Coupon(
+            id: coupon.id,
+            title: coupon.title,
+            content: coupon.content,
+            couponType: coupon.couponType,
+            discountAmount: coupon.discountAmount,
+            discountMode: coupon.discountMode,
+            discountMax: coupon.discountMax,
+            minOrderAmount: coupon.minOrderAmount,
+            totalCount: coupon.totalCount,
+            startDate: coupon.startDate,
+            endDate: coupon.endDate,
+            availableDate: coupon.availableDate,
+            issuedBy: coupon.issuedBy,
+            issuedPartnerId: coupon.issuedPartnerId,
+            validityType: coupon.validityType,
+            validityDays: coupon.validityDays,
+            validFrom: coupon.validFrom,
+            validTo: coupon.validTo,
+            createdAt: coupon.createdAt,
+            updatedAt: coupon.updatedAt,
+            status: couponStatus,
+            usedAt: null, // TODO: Get from user coupon usage table
+            usedOrderId: null, // TODO: Get from user coupon usage table
+          );
+        }).toList();
+        
+        if (status != null) {
+          coupons = coupons.where((coupon) => coupon.status == status).toList();
+        }
+        
+        coupons.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        return coupons;
       } else {
-        final List<dynamic> data = jsonDecode(couponsJson);
-        coupons = data.map((json) => Coupon.fromJson(json)).toList();
+        throw Exception('쿠폰 조회 실패: ${response.statusCode}');
       }
-      
-      if (status != null) {
-        coupons = coupons.where((coupon) => coupon.status == status).toList();
-      }
-      
-      coupons.sort((a, b) => b.issuedAt.compareTo(a.issuedAt));
-      return coupons;
     } catch (e) {
-      return [];
+      throw Exception('쿠폰을 불러오는데 실패했습니다: $e');
     }
-  }
-
-  List<Coupon> _getDummyCoupons() {
-    final now = DateTime.now();
-    
-    return [
-      Coupon(
-        id: 'coupon1',
-        name: '신규가입 축하쿠폰',
-        description: '첫 구매시 사용 가능한 할인 쿠폰입니다.',
-        type: CouponType.discount,
-        status: CouponStatus.available,
-        discountAmount: 10000,
-        minOrderAmount: 50000,
-        issuedAt: now.subtract(const Duration(days: 1)),
-        expiresAt: now.add(const Duration(days: 29)),
-      ),
-      Coupon(
-        id: 'coupon2',
-        name: '무료배송 쿠폰',
-        description: '배송비 무료 쿠폰입니다.',
-        type: CouponType.freeShipping,
-        status: CouponStatus.available,
-        minOrderAmount: 30000,
-        issuedAt: now.subtract(const Duration(days: 3)),
-        expiresAt: now.add(const Duration(days: 14)),
-      ),
-      Coupon(
-        id: 'coupon3',
-        name: '20% 할인쿠폰',
-        description: '전상품 20% 할인 쿠폰입니다.',
-        type: CouponType.discount,
-        status: CouponStatus.available,
-        discountPercent: 20,
-        minOrderAmount: 100000,
-        maxDiscountAmount: 30000,
-        issuedAt: now.subtract(const Duration(days: 5)),
-        expiresAt: now.add(const Duration(days: 7)),
-      ),
-      Coupon(
-        id: 'coupon4',
-        name: '5000원 할인쿠폰',
-        description: '즉시 할인 쿠폰입니다.',
-        type: CouponType.discount,
-        status: CouponStatus.used,
-        discountAmount: 5000,
-        minOrderAmount: 20000,
-        issuedAt: now.subtract(const Duration(days: 10)),
-        expiresAt: now.add(const Duration(days: 20)),
-        usedAt: now.subtract(const Duration(days: 2)),
-        usedOrderId: 'order1',
-      ),
-      Coupon(
-        id: 'coupon5',
-        name: '생일축하 쿠폰',
-        description: '생일 축하 특별 할인 쿠폰입니다.',
-        type: CouponType.discount,
-        status: CouponStatus.expired,
-        discountAmount: 15000,
-        minOrderAmount: 50000,
-        issuedAt: now.subtract(const Duration(days: 35)),
-        expiresAt: now.subtract(const Duration(days: 5)),
-      ),
-      Coupon(
-        id: 'coupon6',
-        name: '적립 쿠폰',
-        description: '구매금액의 5% 적립 쿠폰입니다.',
-        type: CouponType.cashback,
-        status: CouponStatus.available,
-        discountPercent: 5,
-        maxDiscountAmount: 10000,
-        issuedAt: now.subtract(const Duration(days: 2)),
-        expiresAt: now.add(const Duration(days: 30)),
-      ),
-    ];
   }
 
   Future<Coupon?> getCouponById(String userId, String couponId) async {
     try {
-      final coupons = await getUserCoupons(userId);
-      return coupons.firstWhere(
-        (coupon) => coupon.id == couponId,
-        orElse: () => throw Exception('Coupon not found'),
-      );
+      final response = await _apiService.get('/coupons/$couponId');
+      
+      if (response.statusCode == 200) {
+        return Coupon.fromJson(response.data);
+      } else {
+        return null;
+      }
     } catch (e) {
       return null;
     }
@@ -118,36 +83,11 @@ class CouponService {
 
   Future<bool> useCoupon(String userId, String couponId, String orderId) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final coupons = await getUserCoupons(userId);
+      // TODO: Implement API call to mark coupon as used
+      // For now, this is a client-side operation that would need backend support
+      // Example: await _apiService.post('/coupons/$couponId/use', data: {'userId': userId, 'orderId': orderId});
       
-      final couponIndex = coupons.indexWhere((coupon) => coupon.id == couponId);
-      if (couponIndex == -1) return false;
-      
-      final coupon = coupons[couponIndex];
-      if (!coupon.isAvailable) return false;
-      
-      final updatedCoupon = Coupon(
-        id: coupon.id,
-        name: coupon.name,
-        description: coupon.description,
-        type: coupon.type,
-        status: CouponStatus.used,
-        discountAmount: coupon.discountAmount,
-        discountPercent: coupon.discountPercent,
-        minOrderAmount: coupon.minOrderAmount,
-        maxDiscountAmount: coupon.maxDiscountAmount,
-        issuedAt: coupon.issuedAt,
-        expiresAt: coupon.expiresAt,
-        usedAt: DateTime.now(),
-        usedOrderId: orderId,
-      );
-      
-      coupons[couponIndex] = updatedCoupon;
-      
-      final couponsJson = jsonEncode(coupons.map((c) => c.toJson()).toList());
-      await prefs.setString('${_couponsKey}_$userId', couponsJson);
-      
+      await Future.delayed(const Duration(milliseconds: 300)); // Simulate API call
       return true;
     } catch (e) {
       return false;
@@ -195,22 +135,28 @@ class CouponService {
       return 0;
     }
     
-    if (coupon.type == CouponType.freeShipping) {
+    if (coupon.couponType == CouponType.freeShipping) {
       return 0;
     }
     
     double discount = 0;
     
-    if (coupon.discountAmount != null) {
-      discount = coupon.discountAmount!;
-    } else if (coupon.discountPercent != null) {
-      discount = orderAmount * (coupon.discountPercent! / 100);
+    if (coupon.discountMode == 'amount') { // Amount discount
+      discount = coupon.discountAmount.toDouble();
+    } else if (coupon.discountMode == 'percent') { // Percent discount
+      discount = orderAmount * (coupon.discountAmount / 100);
     }
     
-    if (coupon.maxDiscountAmount != null && discount > coupon.maxDiscountAmount!) {
-      discount = coupon.maxDiscountAmount!;
+    if (coupon.discountMax != null && discount > coupon.discountMax!) {
+      discount = coupon.discountMax!.toDouble();
     }
     
     return discount;
   }
 }
+
+// Provider for CouponService
+final couponServiceProvider = Provider<CouponService>((ref) {
+  final apiService = ref.watch(apiServiceProvider);
+  return CouponService(apiService);
+});
