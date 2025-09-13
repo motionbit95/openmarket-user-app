@@ -93,7 +93,7 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     final productAsync = ref.watch(productDetailProvider(widget.productId));
 
     return ResponsiveScaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       body: productAsync.when(
         data: (product) => _buildProductDetail(context, product),
         loading: () => _buildLoadingState(),
@@ -173,15 +173,18 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
     return SliverAppBar(
       expandedHeight: 400,
       pinned: true,
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: const IconThemeData(color: Colors.black87),
       leading: Container(
         margin: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(8),
+          color: Colors.white.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => context.pop(),
         ),
       ),
@@ -189,24 +192,24 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
         Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(8),
+            color: Colors.white.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: IconButton(
-            icon: const Icon(Icons.share, color: Colors.white),
+            icon: const Icon(Icons.share, color: Colors.black),
             onPressed: () => _shareProduct(product),
           ),
         ),
         Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(8),
+            color: Colors.white.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: IconButton(
             icon: Icon(
               _isWished ? Icons.favorite : Icons.favorite_border,
-              color: _isWished ? AppTheme.saleColor : Colors.white,
+              color: _isWished ? Colors.black87 : Colors.black,
             ),
             onPressed: () {
               setState(() {
@@ -231,12 +234,12 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
   Widget _buildProductDescription(BuildContext context, Product product) {
     return Container(
       margin: const EdgeInsets.symmetric(
-        horizontal: AppConstants.defaultPadding,
+        horizontal: 16,
       ),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.grey[50],
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.1),
         ),
@@ -304,7 +307,13 @@ class _ProductDetailPageState extends ConsumerState<ProductDetailPage> {
 
   Widget _buildErrorState(BuildContext context, Object error) {
     return ResponsiveScaffold(
-      appBar: AppBar(title: const Text('상품 상세')),
+      appBar: AppBar(
+        title: const Text('상품 상세', style: TextStyle(color: Colors.black87)),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
+      ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -508,37 +517,31 @@ ${product.description ?? ''}
     Map<String, String> options,
   ) async {
     try {
-      // 실제로는 주문 페이지로 네비게이션
-      // context.push('/order', extra: {
-      //   'products': [{'product': product, 'quantity': quantity, 'options': options}]
-      // });
-
+      // 바로 결제 페이지로 이동
+      Navigator.of(context).pop(); // 바텀시트 닫기
+      context.push('/payment/method', extra: {
+        'products': [
+          {
+            'product': product,
+            'quantity': quantity,
+            'options': options,
+            'totalPrice': (product.finalPrice * quantity).toInt()
+          }
+        ]
+      });
+      
+      // 성공 피드백
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.flash_on, color: Colors.white, size: 16),
+              const Icon(Icons.check_circle, color: Colors.white, size: 16),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${product.productName} $quantity개 - 총 ${NumberFormat('#,###원').format((product.finalPrice * quantity).toInt())}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              const Text('결제 페이지로 이동합니다'),
             ],
           ),
-          backgroundColor: AppTheme.primaryColor,
-          duration: const Duration(seconds: 3),
-          action: SnackBarAction(
-            label: '주문하기',
-            textColor: Colors.white,
-            onPressed: () {
-              // 실제 주문 처리 또는 주문 페이지로 이동
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('주문 페이지로 이동')));
-            },
-          ),
+          backgroundColor: Colors.black87,
+          duration: const Duration(seconds: 1),
         ),
       );
     } catch (e) {

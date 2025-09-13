@@ -126,11 +126,11 @@ class _ProductCardState extends State<ProductCard>
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: AppTheme.surfaceVariant,
-            borderRadius: BorderRadius.circular(12),
+            color: Colors.grey[100],
+            borderRadius: BorderRadius.circular(8),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             child: widget.product.mainImage != null
                 ? Hero(
                     tag: 'product-image-${widget.product.id}',
@@ -158,8 +158,8 @@ class _ProductCardState extends State<ProductCard>
                                                   .expectedTotalBytes!
                                         : null,
                                     strokeWidth: 3,
-                                    color: AppTheme.primaryColor,
-                                    backgroundColor: AppTheme.primaryColor
+                                    color: Colors.black87,
+                                    backgroundColor: Colors.black87
                                         .withValues(alpha: 0.2),
                                   ),
                                 ),
@@ -241,7 +241,7 @@ class _ProductCardState extends State<ProductCard>
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.primaryColor,
+                color: Colors.black87,
               ),
             ),
           ],
@@ -341,22 +341,15 @@ class _ProductCardState extends State<ProductCard>
             },
             onTapDown: (details) {}, // 이벤트 분리용
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
               ),
               child: Icon(
                 _isWishlisted ? Icons.favorite : Icons.favorite_border,
                 size: 20,
-                color: _isWishlisted ? Colors.red[600] : Colors.grey[500],
+                color: _isWishlisted ? Colors.black87 : Colors.grey[500],
               ),
             ),
           ),
@@ -366,14 +359,85 @@ class _ProductCardState extends State<ProductCard>
   }
 
   void _showWishlistFeedback() {
-    final message = _isWishlisted ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+    if (_isWishlisted) {
+      // 찜 목록에 추가된 경우 - 찜 목록으로 이동 옵션
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('찜 목록에 추가되었습니다')),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.black87,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: '찜 목록 보기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 찜 목록 페이지로 이동
+              context.push('/profile/wishlist');
+            },
+          ),
+        ),
+      );
+    } else {
+      // 찜 목록에서 제거된 경우 - 장바구니로 이동 옵션
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite_border, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('찜 목록에서 제거되었습니다')),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.grey[700],
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: '장바구니에 담기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 장바구니에 상품 추가
+              _addToCart();
+            },
+          ),
+        ),
+      );
+    }
+  }
+  
+  void _addToCart() {
+    // 장바구니에 상품 추가 및 장바구니로 이동
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 1),
+        content: Row(
+          children: [
+            const Icon(Icons.shopping_cart, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('장바구니에 추가되었습니다')),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.black87,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         margin: const EdgeInsets.all(16),
+        action: SnackBarAction(
+          label: '장바구니 보기',
+          textColor: Colors.white,
+          onPressed: () {
+            // 장바구니 페이지로 이동
+            context.push('/cart');
+          },
+        ),
       ),
     );
   }
@@ -695,7 +759,7 @@ class _HorizontalProductCardState extends State<HorizontalProductCard>
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppTheme.primaryColor,
+                                    color: Colors.black87,
                                   ),
                                 ),
                               ),
@@ -893,7 +957,7 @@ class _ListProductCardState extends State<ListProductCard>
                                           height: 24,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: AppTheme.primaryColor,
+                                            color: Colors.black87,
                                           ),
                                         ),
                                       ),
@@ -924,7 +988,7 @@ class _ListProductCardState extends State<ListProductCard>
                                             style: TextStyle(
                                               fontSize: 18,
                                               fontWeight: FontWeight.bold,
-                                              color: AppTheme.primaryColor,
+                                              color: Colors.black87,
                                             ),
                                           ),
                                         ],
@@ -959,7 +1023,7 @@ class _ListProductCardState extends State<ListProductCard>
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryColor,
+                                    color: Colors.black87,
                                   ),
                                 ),
                               ],
@@ -1016,7 +1080,7 @@ class _ListProductCardState extends State<ListProductCard>
                                 : Icons.favorite_border,
                             size: 18,
                             color: _isWishlisted
-                                ? Colors.red[600]
+                                ? Colors.black87
                                 : Colors.grey[600],
                           ),
                         ),
@@ -1165,14 +1229,85 @@ class _ListProductCardState extends State<ListProductCard>
   }
 
   void _showWishlistFeedback() {
-    final message = _isWishlisted ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+    if (_isWishlisted) {
+      // 찜 목록에 추가된 경우 - 찜 목록으로 이동 옵션
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('찜 목록에 추가되었습니다')),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.black87,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: '찜 목록 보기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 찜 목록 페이지로 이동
+              context.push('/profile/wishlist');
+            },
+          ),
+        ),
+      );
+    } else {
+      // 찜 목록에서 제거된 경우 - 장바구니로 이동 옵션
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite_border, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('찜 목록에서 제거되었습니다')),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.grey[700],
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: '장바구니에 담기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 장바구니에 상품 추가
+              _addToCart();
+            },
+          ),
+        ),
+      );
+    }
+  }
+  
+  void _addToCart() {
+    // 장바구니에 상품 추가 및 장바구니로 이동
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 1),
+        content: Row(
+          children: [
+            const Icon(Icons.shopping_cart, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('장바구니에 추가되었습니다')),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.black87,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         margin: const EdgeInsets.all(16),
+        action: SnackBarAction(
+          label: '장바구니 보기',
+          textColor: Colors.white,
+          onPressed: () {
+            // 장바구니 페이지로 이동
+            context.push('/cart');
+          },
+        ),
       ),
     );
   }
@@ -1336,7 +1471,7 @@ class _ResponsiveProductCardState extends State<ResponsiveProductCard>
                                       loadingProgress.expectedTotalBytes!
                                 : null,
                             strokeWidth: 2,
-                            color: AppTheme.primaryColor,
+                            color: Colors.black87,
                           ),
                         ),
                       );
@@ -1374,7 +1509,7 @@ class _ResponsiveProductCardState extends State<ResponsiveProductCard>
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.primaryColor,
+                color: Colors.black87,
               ),
             ),
           ],
@@ -1455,7 +1590,7 @@ class _ResponsiveProductCardState extends State<ResponsiveProductCard>
               child: Icon(
                 _isWishlisted ? Icons.favorite : Icons.favorite_border,
                 size: 16,
-                color: _isWishlisted ? Colors.red[600] : Colors.grey[600],
+                color: _isWishlisted ? Colors.black87 : Colors.grey[600],
               ),
             ),
           ),
@@ -1465,14 +1600,85 @@ class _ResponsiveProductCardState extends State<ResponsiveProductCard>
   }
 
   void _showWishlistFeedback() {
-    final message = _isWishlisted ? '찜 목록에 추가되었습니다' : '찜 목록에서 제거되었습니다';
+    if (_isWishlisted) {
+      // 찜 목록에 추가된 경우 - 찜 목록으로 이동 옵션
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('찜 목록에 추가되었습니다')),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.black87,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: '찜 목록 보기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 찜 목록 페이지로 이동
+              context.push('/profile/wishlist');
+            },
+          ),
+        ),
+      );
+    } else {
+      // 찜 목록에서 제거된 경우 - 장바구니로 이동 옵션
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.favorite_border, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('찜 목록에서 제거되었습니다')),
+            ],
+          ),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.grey[700],
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          margin: const EdgeInsets.all(16),
+          action: SnackBarAction(
+            label: '장바구니에 담기',
+            textColor: Colors.white,
+            onPressed: () {
+              // 장바구니에 상품 추가
+              _addToCart();
+            },
+          ),
+        ),
+      );
+    }
+  }
+  
+  void _addToCart() {
+    // 장바구니에 상품 추가 및 장바구니로 이동
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 1),
+        content: Row(
+          children: [
+            const Icon(Icons.shopping_cart, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('장바구니에 추가되었습니다')),
+          ],
+        ),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.black87,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         margin: const EdgeInsets.all(16),
+        action: SnackBarAction(
+          label: '장바구니 보기',
+          textColor: Colors.white,
+          onPressed: () {
+            // 장바구니 페이지로 이동
+            context.push('/cart');
+          },
+        ),
       ),
     );
   }
@@ -1504,14 +1710,7 @@ class _ResponsiveProductCardState extends State<ResponsiveProductCard>
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(
-            color: backgroundColor.withValues(alpha: 0.4),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         text,

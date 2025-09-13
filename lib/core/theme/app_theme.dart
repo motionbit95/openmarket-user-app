@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class AppTheme {
-  // 🎨 Clean E-commerce Color System
-  // Primary Brand Colors - Clean Orange Palette
-  static const Color primaryColor = Color(0xFFFF6000); // Clean orange - warm and inviting
-  static const Color primaryLight = Color(0xFFFFF4F0); // Very light orange tint
-  static const Color primaryDark = Color(0xFFE55100); // Deeper orange
-  static const Color secondaryColor = Color(0xFFFF8A65); // Lighter orange accent
-  static const Color accentColor = Color(0xFF4CAF50); // Green for highlights and success
+  // 🎨 Clean Black & White Color System  
+  // Primary Brand Colors - Black & White Palette
+  static const Color primaryColor = Colors.black87; // Pure black for primary elements
+  static const Color primaryLight = Color(0xFFF5F5F5); // Very light gray tint
+  static const Color primaryDark = Colors.black; // Pure black
+  static const Color secondaryColor = Color(0xFF757575); // Medium gray accent
+  static const Color accentColor = Colors.black87; // Black for highlights and success
   
   // Neutral Background System - Clean & Light
   static const Color backgroundColor = Color(0xFFFFFFFE); // Near-white for clean feeling
@@ -22,18 +22,18 @@ class AppTheme {
   static const Color textTertiary = Color(0xFF9E9E9E); // Light gray for hints
   static const Color textLight = Color(0xFFE0E0E0); // Very light for disabled
   
-  // Semantic UI Colors - Clean & Soft
-  static const Color successColor = Color(0xFF4CAF50); // Material green for success
-  static const Color errorColor = Color(0xFFE53E3E); // Softer red for errors  
-  static const Color warningColor = Color(0xFFFF9800); // Orange for warnings
-  static const Color infoColor = Color(0xFF2196F3); // Clean blue for information
+  // Semantic UI Colors - Black & White & Minimal Red
+  static const Color successColor = Colors.black87; // Black for success
+  static const Color errorColor = Color(0xFFD32F2F); // Clean red for errors only  
+  static const Color warningColor = Colors.black54; // Gray for warnings
+  static const Color infoColor = Colors.black54; // Gray for information
   
-  // Shopping Colors - Clean Palette
-  static const Color saleColor = Color(0xFFE53E3E); // Clean red for sales
-  static const Color discountColor = Color(0xFFFF6000); // Primary orange for discounts
-  static const Color premiumColor = Color(0xFF9C27B0); // Clean purple for premium
-  static const Color newColor = Color(0xFF4CAF50); // Green for new arrivals
-  static const Color freeShippingColor = Color(0xFF00BCD4); // Clean cyan for free shipping
+  // Shopping Colors - Minimal Palette
+  static const Color saleColor = Color(0xFFD32F2F); // Clean red for sales only
+  static const Color discountColor = Colors.black87; // Black for discounts
+  static const Color premiumColor = Colors.black87; // Black for premium
+  static const Color newColor = Colors.black87; // Black for new arrivals
+  static const Color freeShippingColor = Colors.black87; // Black for free shipping
   
   // Interactive & UI Elements - Subtle & Clean
   static const Color dividerColor = Color(0xFFEEEEEE); // Very subtle dividers
@@ -239,7 +239,7 @@ class AppTheme {
       shadowColor: Color(0x0A000000),
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: BorderRadius.all(Radius.circular(8)),
         side: BorderSide(color: dividerColor, width: 1),
       ),
       margin: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -247,7 +247,7 @@ class AppTheme {
     
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: primaryColor,
+        backgroundColor: Colors.black87,
         foregroundColor: Colors.white,
         disabledBackgroundColor: textLight,
         disabledForegroundColor: Colors.white,
@@ -257,7 +257,7 @@ class AppTheme {
           letterSpacing: 0.1,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(8),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         elevation: 0,
@@ -269,15 +269,15 @@ class AppTheme {
     
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: primaryColor,
+        foregroundColor: Colors.black87,
         side: const BorderSide(color: borderColor, width: 1.5),
         textStyle: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
-          color: primaryColor,
+          color: Colors.black87,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         backgroundColor: surfaceColor,
@@ -289,23 +289,23 @@ class AppTheme {
       fillColor: surfaceColor,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: borderColor, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: borderColor, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primaryColor, width: 2),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: Colors.black87, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: errorColor, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         borderSide: const BorderSide(color: errorColor, width: 2),
       ),
       labelStyle: const TextStyle(color: textSecondary, fontSize: 16),
