@@ -33,7 +33,7 @@ class CustomButton extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(
                 type == ButtonType.elevated 
                     ? Colors.white 
-                    : Theme.of(context).primaryColor,
+                    : Colors.black87,
               ),
             ),
           )
@@ -88,7 +88,7 @@ class CustomButton extends StatelessWidget {
       ),
       shape: WidgetStateProperty.all(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.defaultRadius),
+          borderRadius: BorderRadius.circular(8),
         ),
       ),
       minimumSize: WidgetStateProperty.all(
@@ -103,7 +103,7 @@ class CustomButton extends StatelessWidget {
             if (states.contains(WidgetState.disabled)) {
               return Colors.grey[300];
             }
-            return Theme.of(context).primaryColor;
+            return Colors.black87;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
@@ -111,7 +111,7 @@ class CustomButton extends StatelessWidget {
             }
             return Colors.white;
           }),
-          elevation: WidgetStateProperty.all(2),
+          elevation: WidgetStateProperty.all(0),
         );
       
       case ButtonType.outlined:
@@ -121,13 +121,13 @@ class CustomButton extends StatelessWidget {
             if (states.contains(WidgetState.disabled)) {
               return Colors.grey[400];
             }
-            return Theme.of(context).primaryColor;
+            return Colors.black87;
           }),
           side: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) {
               return BorderSide(color: Colors.grey[300]!);
             }
-            return BorderSide(color: Theme.of(context).primaryColor);
+            return BorderSide(color: Colors.black87);
           }),
         );
       
@@ -138,7 +138,7 @@ class CustomButton extends StatelessWidget {
             if (states.contains(WidgetState.disabled)) {
               return Colors.grey[400];
             }
-            return Theme.of(context).primaryColor;
+            return Colors.black87;
           }),
         );
     }

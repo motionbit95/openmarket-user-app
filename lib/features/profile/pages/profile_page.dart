@@ -18,12 +18,23 @@ class ProfilePage extends ConsumerWidget {
     final isLoading = ref.watch(authLoadingProvider);
 
     return ResponsiveScaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('마이페이지'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: Text(
+          '마이페이지',
+          style: TextStyle(
+            color: Colors.black87,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         actions: [
           if (isLoggedIn)
             IconButton(
-              icon: const Icon(Icons.settings),
+              icon: Icon(Icons.settings, color: Colors.black54),
               onPressed: () {
                 context.push('/profile/settings');
               },

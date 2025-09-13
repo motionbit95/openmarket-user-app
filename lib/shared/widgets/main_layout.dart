@@ -102,21 +102,20 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       body: widget.child,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
+          border: Border(
+            top: BorderSide(
+              color: Colors.grey.withValues(alpha: 0.2),
+              width: 0.5,
             ),
-          ],
+          ),
         ),
         child: BottomNavigationBar(
           type: BottomNavigationBarType.fixed,
           currentIndex: currentIndex,
           onTap: _onItemTapped,
           elevation: 0,
-          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-          selectedItemColor: Theme.of(context).primaryColor,
+          backgroundColor: Colors.white,
+          selectedItemColor: Colors.black87,
           unselectedItemColor: Colors.grey[600],
           selectedFontSize: 12,
           unselectedFontSize: 12,

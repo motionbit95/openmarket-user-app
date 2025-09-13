@@ -149,6 +149,7 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: const CustomAppBar(title: '이용약관 동의', showBackButton: true),
       body: Column(
         children: [
@@ -181,13 +182,6 @@ class _TermsAgreementPageState extends State<TermsAgreementPage> {
           color: Colors.grey[300]!, // 옅은 회색 border
           width: 1.5,
         ), // 전체동의에만 border
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

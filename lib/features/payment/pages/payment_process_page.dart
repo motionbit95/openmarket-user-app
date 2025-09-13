@@ -387,10 +387,11 @@ class _PaymentProcessPageState extends State<PaymentProcessPage> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text('결제'),
+          title: const Text('결제', style: TextStyle(color: Colors.black87)),
           backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
           elevation: 0,
+          scrolledUnderElevation: 0,
+          iconTheme: const IconThemeData(color: Colors.black87),
           leading: IconButton(
             icon: const Icon(Icons.close),
             onPressed: () async {

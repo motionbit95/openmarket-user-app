@@ -81,19 +81,18 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     }
 
     return ResponsiveScaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(64),
         child: Container(
           decoration: BoxDecoration(
-            color: AppTheme.backgroundColor,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+            color: Colors.white,
+            border: Border(
+              bottom: BorderSide(
+                color: Colors.grey.withValues(alpha: 0.2),
+                width: 0.5,
               ),
-            ],
+            ),
           ),
           child: SafeArea(
             bottom: false,
@@ -128,7 +127,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         ),
       ),
       body: Container(
-        color: AppTheme.backgroundColor,
+        color: Colors.white,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -32,7 +32,7 @@ class _CartPageState extends ConsumerState<CartPage> {
     final cartState = ref.watch(cartProvider);
 
     return ResponsiveScaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: '장바구니',
         actions: [
@@ -41,8 +41,9 @@ class _CartPageState extends ConsumerState<CartPage> {
               onPressed: () => _showClearCartDialog(),
               child: Text(
                 '전체삭제',
-                style: AppTheme.bodyMedium.copyWith(
-                  color: AppTheme.textSecondary,
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontSize: 14,
                 ),
               ),
             ),
@@ -115,7 +116,7 @@ class _CartPageState extends ConsumerState<CartPage> {
           Checkbox(
             value: cartState.isAllSelected,
             onChanged: (_) => ref.read(cartProvider.notifier).toggleSelectAll(),
-            activeColor: AppTheme.primaryColor,
+            activeColor: Colors.black87,
           ),
           Text(
             '전체선택 (${cartState.items.length})',
@@ -146,19 +147,19 @@ class _CartPageState extends ConsumerState<CartPage> {
         padding: const EdgeInsets.all(16),
         margin: const EdgeInsets.all(AppConstants.defaultPadding),
         decoration: BoxDecoration(
-          color: Colors.green.withValues(alpha: 0.1),
+          color: Colors.grey.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
-            Icon(Icons.local_shipping, color: Colors.green, size: 20),
+            Icon(Icons.local_shipping, color: Colors.black87, size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 '🎉 무료배송 혜택을 받으실 수 있습니다!',
                 style: TextStyle(
-                  color: Colors.green,
+                  color: Colors.black87,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -175,17 +176,17 @@ class _CartPageState extends ConsumerState<CartPage> {
         padding: const EdgeInsets.all(16),
         margin: const EdgeInsets.all(AppConstants.defaultPadding),
         decoration: BoxDecoration(
-          color: AppTheme.primaryColor.withValues(alpha: 0.1),
+          color: Colors.black87.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppTheme.primaryColor.withValues(alpha: 0.3),
+            color: Colors.black87.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
           children: [
             Icon(
               Icons.local_shipping_outlined,
-              color: AppTheme.primaryColor,
+              color: Colors.black87,
               size: 20,
             ),
             const SizedBox(width: 12),
@@ -193,7 +194,7 @@ class _CartPageState extends ConsumerState<CartPage> {
               child: RichText(
                 text: TextSpan(
                   style: AppTheme.bodyMedium.copyWith(
-                    color: AppTheme.primaryColor,
+                    color: Colors.black87,
                     fontWeight: FontWeight.w500,
                   ),
                   children: [
@@ -253,7 +254,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                     ? () => _proceedToOrder()
                     : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
+                  backgroundColor: Colors.black87,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -314,7 +315,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                 summary.formattedFinalTotal,
                 style: AppTheme.titleMedium.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryColor,
+                  color: Colors.black87,
                 ),
               ),
             ],
@@ -389,7 +390,7 @@ class _CartPageState extends ConsumerState<CartPage> {
           ElevatedButton(
             onPressed: () => context.go('/'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryColor,
+              backgroundColor: Colors.black87,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -423,7 +424,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                 onChanged: (_) => ref
                     .read(cartProvider.notifier)
                     .toggleItemSelection(item.id),
-                activeColor: AppTheme.primaryColor,
+                activeColor: Colors.black87,
               ),
 
               // 상품 이미지
@@ -478,7 +479,7 @@ class _CartPageState extends ConsumerState<CartPage> {
                       item.formattedTotalPrice,
                       style: AppTheme.titleMedium.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.primaryColor,
+                        color: Colors.black87,
                       ),
                     ),
                   ],
@@ -568,14 +569,14 @@ class _CartPageState extends ConsumerState<CartPage> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+        color: Colors.black87.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Center(
         child: Text(
           firstChar,
           style: AppTheme.titleLarge.copyWith(
-            color: AppTheme.primaryColor,
+            color: Colors.black87,
             fontWeight: FontWeight.bold,
           ),
         ),

@@ -311,7 +311,7 @@ final GoRouter appRouter = GoRouter(
           const Icon(
             Icons.error_outline,
             size: 64,
-            color: Colors.red,
+            color: Colors.black87,
           ),
           const SizedBox(height: 16),
           Text(

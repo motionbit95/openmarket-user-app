@@ -31,16 +31,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: backgroundColor ?? AppTheme.surfaceColor,
-      foregroundColor: foregroundColor ?? AppTheme.textPrimary,
+      backgroundColor: backgroundColor ?? Colors.white,
+      foregroundColor: foregroundColor ?? Colors.black87,
       elevation: elevation ?? 0,
+      scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
       centerTitle: centerTitle,
       leading: leading ?? (showBackButton 
         ? IconButton(
             icon: Icon(
               Icons.arrow_back_ios,
-              color: foregroundColor ?? AppTheme.textPrimary,
+              color: foregroundColor ?? Colors.black87,
             ),
             onPressed: onBackPressed ?? () => Navigator.of(context).pop(),
           )
@@ -48,19 +49,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Text(
         title,
-        style: AppTheme.headlineSmall.copyWith(
-          fontWeight: FontWeight.w700,
-          color: foregroundColor ?? AppTheme.textPrimary,
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: foregroundColor ?? Colors.black87,
+          fontSize: 18,
         ),
       ),
       actions: actions,
       bottom: bottom,
-      shape: const Border(
-        bottom: BorderSide(
-          color: AppTheme.dividerColor,
-          width: 0.5,
-        ),
-      ),
     );
   }
 

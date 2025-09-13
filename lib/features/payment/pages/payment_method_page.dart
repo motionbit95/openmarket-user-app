@@ -19,12 +19,13 @@ class _PaymentMethodPageState extends State<PaymentMethodPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('결제수단 선택'),
+        title: const Text('결제수단 선택', style: TextStyle(color: Colors.black87)),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: Consumer<PaymentProvider>(
         builder: (context, paymentProvider, child) {

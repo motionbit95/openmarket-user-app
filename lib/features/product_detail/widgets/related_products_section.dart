@@ -15,49 +15,99 @@ class RelatedProductsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final relatedProductsAsync = ref.watch(relatedProductsProvider(productId));
 
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppConstants.defaultPadding,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionHeader(context),
-          const SizedBox(height: 16),
-          relatedProductsAsync.when(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 섹션 제목
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '연관 상품',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('더 많은 연관 상품 페이지로 이동')),
+                  );
+                },
+                child: Text(
+                  '더보기',
+                  style: TextStyle(
+                    color: Theme.of(context).primaryColor,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        
+        // 구분선
+        Divider(
+          height: 1,
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+        ),
+        
+        // 연관상품 내용
+        Container(
+          padding: const EdgeInsets.all(20),
+          child: relatedProductsAsync.when(
             data: (products) => _buildProductsContent(context, products),
             loading: () => _buildLoadingState(),
             error: (error, stackTrace) => _buildErrorState(context),
           ),
-        ],
-      ),
+        ),
+        
+        // 하단 구분선
+        Divider(
+          height: 1,
+          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+        ),
+      ],
     );
   }
 
   Widget _buildSectionHeader(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '연관 상품',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSurface,
+          Container(
+            width: 4,
+            height: 20,
+            decoration: BoxDecoration(
+              color: Theme.of(context).primaryColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '연관 상품',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '이런 상품은 어떠세요?',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: AppTheme.textSecondary),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  '이런 상품은 어떠세요?',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -92,34 +142,59 @@ class RelatedProductsSection extends ConsumerWidget {
   }
 
   Widget _buildProductsContent(BuildContext context, List<Product> products) {
-    // 품절 상품 필터링
+    // 품절 상품 필터링 (null safety 고려)
     final availableProducts = products
-        .where((product) => product.isInStock)
+        .where((product) => product.isInStock ?? true)
         .toList();
 
     if (availableProducts.isEmpty) {
       return _buildEmptyState(context);
     }
 
-    return SizedBox(
-      height: 280,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        itemCount: availableProducts.length,
-        itemBuilder: (context, index) {
-          return Container(
-            width: 160,
-            margin: EdgeInsets.only(
-              right: index < availableProducts.length - 1 ? 12 : 0,
-            ),
-            child: HorizontalProductCard(
-              product: availableProducts[index],
-              width: 160,
-            ),
-          );
-        },
-      ),
+    return Column(
+      children: [
+        // 상품 개수 표시
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Row(
+            children: [
+              Icon(
+                Icons.widgets_outlined,
+                size: 16,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${availableProducts.length}개 상품',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 280,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            itemCount: availableProducts.length,
+            itemBuilder: (context, index) {
+              return Container(
+                width: 160,
+                margin: EdgeInsets.only(
+                  right: index < availableProducts.length - 1 ? 12 : 0,
+                ),
+                child: HorizontalProductCard(
+                  product: availableProducts[index],
+                  width: 160,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

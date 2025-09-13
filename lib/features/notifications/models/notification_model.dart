@@ -80,13 +80,13 @@ class NotificationModel {
   Color get color {
     switch (type) {
       case NotificationType.order:
-        return const Color(0xFF2196F3);
+        return Colors.black87;
       case NotificationType.promotion:
-        return const Color(0xFFFF5722);
+        return Colors.black87;
       case NotificationType.system:
-        return const Color(0xFF9E9E9E);
+        return Colors.grey[600]!;
       case NotificationType.delivery:
-        return const Color(0xFF4CAF50);
+        return Colors.black54;
     }
   }
 }

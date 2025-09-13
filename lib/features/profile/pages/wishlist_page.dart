@@ -158,6 +158,7 @@ class _WishlistPageState extends ConsumerState<WishlistPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: _buildAppBar(),
       body: _buildBody(),
       bottomNavigationBar: _isSelectionMode ? _buildBottomBar() : null,
@@ -167,17 +168,22 @@ class _WishlistPageState extends ConsumerState<WishlistPage> {
   PreferredSizeWidget _buildAppBar() {
     if (_isSelectionMode) {
       return AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
         leading: IconButton(
           onPressed: _toggleSelectionMode,
           icon: const Icon(Icons.close),
         ),
-        title: Text('${_selectedProducts.length}개 선택'),
+        title: Text('${_selectedProducts.length}개 선택', 
+          style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
         actions: [
           TextButton(
             onPressed: _selectAll,
             child: Text(
               _selectedProducts.length == _wishlistProducts.length ? '전체 해제' : '전체 선택',
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Colors.black87),
             ),
           ),
         ],

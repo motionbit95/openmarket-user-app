@@ -39,10 +39,12 @@ class _CategoryPageState extends State<CategoryPage>
   @override
   Widget build(BuildContext context) {
     return ResponsiveScaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: AppTheme.backgroundColor,
+        backgroundColor: Colors.white,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
@@ -50,6 +52,7 @@ class _CategoryPageState extends State<CategoryPage>
         title: const Text(
           '카테고리',
           style: TextStyle(
+            color: Colors.black87,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),

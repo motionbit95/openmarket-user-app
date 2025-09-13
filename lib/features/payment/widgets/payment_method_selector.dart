@@ -167,11 +167,11 @@ class PaymentMethodSelector extends StatelessWidget {
       case PaymentMethod.card:
         return Icon(Icons.credit_card, color: AppTheme.primaryColor);
       case PaymentMethod.virtualAccount:
-        return const Icon(Icons.account_balance, color: Colors.green);
+        return const Icon(Icons.account_balance, color: Colors.black87);
       case PaymentMethod.bankTransfer:
-        return const Icon(Icons.account_balance_wallet, color: Colors.orange);
+        return const Icon(Icons.account_balance_wallet, color: Colors.black54);
       case PaymentMethod.phone:
-        return const Icon(Icons.phone_android, color: Colors.purple);
+        return const Icon(Icons.phone_android, color: Colors.black45);
     }
   }
 

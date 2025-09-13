@@ -93,12 +93,11 @@ class _HomeBannerState extends State<HomeBanner> {
             },
           ),
 
-          // 페이지 인디케이터
+          // 페이지 넘버링 (오른쪽 하단)
           Positioned(
             bottom: 12,
-            left: 0,
-            right: 0,
-            child: _buildPageIndicator(),
+            right: 16,
+            child: _buildPageNumbering(),
           ),
         ],
       ),
@@ -117,9 +116,7 @@ class _HomeBannerState extends State<HomeBanner> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1),
-        // boxShadow 제거됨
       ),
       child: Stack(
         children: [
@@ -258,26 +255,21 @@ class _HomeBannerState extends State<HomeBanner> {
     );
   }
 
-  Widget _buildPageIndicator() {
-    // 디자인 개선: dot 부분에 검정 배경/box-shadow 제거, dot만 심플하게
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: _banners.asMap().entries.map((entry) {
-        int index = entry.key;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: _currentPage == index ? 18 : 6,
-          height: 6,
-          margin: const EdgeInsets.symmetric(horizontal: 3),
-          decoration: BoxDecoration(
-            color: _currentPage == index
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(3),
-          ),
-        );
-      }).toList(),
+  Widget _buildPageNumbering() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        '${_currentPage + 1}/${_banners.length}',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 }

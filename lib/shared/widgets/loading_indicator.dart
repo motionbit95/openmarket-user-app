@@ -21,7 +21,7 @@ class LoadingIndicator extends StatelessWidget {
           width: size,
           height: size,
           child: CircularProgressIndicator(
-            color: color ?? Theme.of(context).primaryColor,
+            color: color ?? Colors.black87,
             strokeWidth: 2.0,
           ),
         ),

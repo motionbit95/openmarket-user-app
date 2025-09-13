@@ -46,7 +46,7 @@ class _CategorySearchPageState extends ConsumerState<CategorySearchPage> {
         : <Category>[];
 
     return ResponsiveScaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: '카테고리',
         showBackButton: true,

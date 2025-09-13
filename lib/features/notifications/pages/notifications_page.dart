@@ -15,6 +15,7 @@ class NotificationsPage extends ConsumerWidget {
     final unreadCount = notificationState.unreadCount;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: '알림',
         actions: [
@@ -97,7 +98,7 @@ class NotificationsPage extends ConsumerWidget {
   Widget _buildNotificationCard(BuildContext context, WidgetRef ref, NotificationModel notification) {
     return Card(
       elevation: notification.isRead ? 1 : 3,
-      color: notification.isRead ? null : Colors.blue.withValues(alpha: 0.05),
+      color: notification.isRead ? null : Colors.grey.withValues(alpha: 0.05),
       child: InkWell(
         onTap: () {
           if (!notification.isRead) {
@@ -136,7 +137,7 @@ class NotificationsPage extends ConsumerWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppTheme.primaryColor,
+                              color: Colors.black87,
                               shape: BoxShape.circle,
                             ),
                           ),

@@ -1,6 +1,94 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/cart_model.dart';
 import '../services/cart_service.dart';
+import 'product_provider.dart'; // apiClientProvider를 import
+
+// CartService Provider
+final cartServiceProvider = Provider<CartService>((ref) {
+  final apiClient = ref.watch(apiClientProvider);
+  return CartService(apiClient);
+});
+
+// CartProvider (StateNotifier 기반)
+final cartProvider = StateNotifierProvider<CartNotifier, Cart>((ref) {
+  final cartService = ref.watch(cartServiceProvider);
+  return CartNotifier(cartService);
+});
+
+class CartNotifier extends StateNotifier<Cart> {
+  final CartService _cartService;
+  List<String> _selectedItemIds = [];
+  bool _isLoading = false;
+  String? _error;
+
+  CartNotifier(this._cartService) : super(const Cart()) {
+    loadCartItems();
+  }
+
+  // Getters
+  List<String> get selectedItemIds => _selectedItemIds;
+  bool get isLoading => _isLoading;
+  String? get error => _error;
+
+  List<CartItem> get selectedItems {
+    return state.items
+        .where((item) => _selectedItemIds.contains(item.id))
+        .toList();
+  }
+
+  // 장바구니 아이템 로드
+  Future<void> loadCartItems() async {
+    try {
+      _isLoading = true;
+      _error = null;
+
+      final cart = await _cartService.getLocalCart();
+      state = cart;
+      _isLoading = false;
+    } catch (error) {
+      _error = error.toString();
+      _isLoading = false;
+    }
+  }
+
+  // 장바구니에 상품 추가
+  Future<void> addToCart({
+    required product,
+    int quantity = 1,
+    String? skuId,
+    Map<String, dynamic>? options,
+  }) async {
+    try {
+      _error = null;
+
+      final updatedCart = await _cartService.addToCart(
+        product: product,
+        quantity: quantity,
+        skuId: skuId,
+        options: options,
+      );
+
+      state = updatedCart;
+    } catch (error) {
+      _error = error.toString();
+      rethrow;
+    }
+  }
+
+  // 아이템 제거
+  Future<void> removeItem(String itemId) async {
+    try {
+      final updatedCart = await _cartService.removeFromCart(itemId: itemId);
+      state = updatedCart;
+      _selectedItemIds.remove(itemId);
+      _error = null;
+    } catch (error) {
+      _error = error.toString();
+      rethrow;
+    }
+  }
+}
 
 class CartProvider extends ChangeNotifier {
   final CartService _cartService;

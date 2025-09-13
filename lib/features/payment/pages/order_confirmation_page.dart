@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import '../../../shared/providers/payment_provider.dart';
 import '../../../shared/models/cart_model.dart';
@@ -140,12 +141,13 @@ class _OrderConfirmationPageState extends State<OrderConfirmationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('주문확인'),
+        title: const Text('주문확인', style: TextStyle(color: Colors.black87)),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black87),
       ),
       body: Consumer<PaymentProvider>(
         builder: (context, paymentProvider, child) {

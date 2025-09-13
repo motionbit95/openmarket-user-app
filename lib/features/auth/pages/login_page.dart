@@ -103,7 +103,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -275,20 +275,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             child: const Text(
                               '카카오로 로그인',
                               style: TextStyle(
-                                color: Color(0xFF3C1E1E),
+                                color: Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFFE812),
-                              foregroundColor: const Color(0xFF3C1E1E),
+                              backgroundColor: Colors.black87,
+                              foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               textStyle: const TextStyle(fontSize: 16),
-                              disabledBackgroundColor: const Color(0xFFFFE812),
-                              disabledForegroundColor: const Color(0xFF3C1E1E),
+                              disabledBackgroundColor: Colors.grey[300]!,
+                              disabledForegroundColor: Colors.grey[600]!,
                             ),
                           ),
                         ),
@@ -306,14 +306,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF03C75A),
+                              backgroundColor: Colors.black54,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               textStyle: const TextStyle(fontSize: 16),
-                              disabledBackgroundColor: const Color(0xFF03C75A),
+                              disabledBackgroundColor: Colors.grey[300]!,
                               disabledForegroundColor: Colors.white,
                             ),
                           ),

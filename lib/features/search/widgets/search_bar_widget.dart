@@ -22,10 +22,10 @@ class SearchBarWidget extends StatelessWidget {
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(22),
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
+          color: Colors.grey.withValues(alpha: 0.3),
         ),
       ),
       child: TextField(

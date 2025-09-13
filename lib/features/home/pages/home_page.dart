@@ -10,7 +10,6 @@ import '../../../features/cart/providers/cart_provider.dart';
 import '../../../features/profile/providers/recently_viewed_provider.dart'
     as recently_viewed;
 import '../../../shared/widgets/responsive_layout.dart';
-import '../widgets/home_banner.dart';
 import '../widgets/home_category_grid.dart';
 import '../widgets/product_section.dart';
 
@@ -34,7 +33,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     return ResponsiveScaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       appBar: _buildAppBar(context),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -43,16 +42,13 @@ class _HomePageState extends ConsumerState<HomePage> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // 검색바
-              _buildSearchBar(context),
-
-              // 배너
-              const HomeBanner(),
+              // 상단 프로모션 배너 (심플하게)
+              _buildPromoBanner(context),
 
               // 카테고리 그리드
               const HomeCategoryGrid(),
 
-              const SizedBox(height: AppConstants.largePadding),
+              const SizedBox(height: 16),
 
               // 최근 본 상품
               Consumer(
@@ -161,7 +157,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 },
               ),
 
-              const SizedBox(height: 80), // 하단 네비게이션 여백
+              const SizedBox(height: 100),
             ],
           ),
         ),
@@ -171,35 +167,28 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: Colors.white,
       elevation: 0,
-      scrolledUnderElevation: 1,
-      surfaceTintColor: Colors.transparent,
-      centerTitle: false, // 로고를 왼쪽에 두기 위해 false로 변경
-      title: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Theme.of(context).primaryColor,
-              Theme.of(context).primaryColor.withValues(alpha: 0.8),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.2),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.white,
+      centerTitle: false,
+      title: Text(
+        'OpenMarket',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          color: Colors.black87,
         ),
-        child: Icon(Icons.storefront_outlined, color: Colors.white, size: 24),
       ),
       actions: [
-        // 장바구니 버튼만 보이게
+        IconButton(
+          onPressed: () => context.push('/search'),
+          icon: Icon(
+            Icons.search,
+            color: Colors.black54,
+            size: 24,
+          ),
+        ),
         Consumer(
           builder: (context, ref, child) {
             final cartItemCount = ref.watch(cartItemCountProvider);
@@ -210,8 +199,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                 clipBehavior: Clip.none,
                 children: [
                   Icon(
-                    Icons.shopping_bag_outlined,
-                    color: AppTheme.textSecondary,
+                    Icons.shopping_cart_outlined,
+                    color: Colors.black54,
                     size: 24,
                   ),
                   if (cartItemCount > 0)
@@ -219,36 +208,21 @@ class _HomePageState extends ConsumerState<HomePage> {
                       right: -2,
                       top: -2,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppTheme.saleColor,
-                              AppTheme.discountColor,
-                            ],
-                          ),
+                          color: Colors.red,
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.saleColor.withValues(alpha: 0.3),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
                         ),
                         constraints: const BoxConstraints(
-                          minWidth: 18,
-                          minHeight: 18,
+                          minWidth: 16,
+                          minHeight: 16,
                         ),
                         child: Text(
                           cartItemCount > 99 ? '99+' : '$cartItemCount',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w600,
                             height: 1.0,
                           ),
                           textAlign: TextAlign.center,
@@ -260,48 +234,64 @@ class _HomePageState extends ConsumerState<HomePage> {
             );
           },
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 12),
       ],
     );
   }
 
-  Widget _buildSearchBar(BuildContext context) {
+  Widget _buildPromoBanner(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        AppConstants.defaultPadding,
-        AppConstants.smallPadding,
-        AppConstants.defaultPadding,
-        AppConstants.defaultPadding,
-      ),
-      child: InkWell(
-        onTap: () => context.push('/search'),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(8),
-        child: Container(
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppTheme.dividerColor, width: 0.5),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Icon(Icons.search, color: AppTheme.textTertiary, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  '상품명, 브랜드명을 검색해보세요',
-                  style: AppTheme.bodyLarge.copyWith(
-                    color: AppTheme.textTertiary,
-                    fontSize: 15,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '신규 가입 혜택',
+                  style: TextStyle(
+                    color: Colors.black54,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  '첫 구매 시 15% 할인쿠폰',
+                  style: TextStyle(
+                    color: Colors.black87,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.black87,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              '받기',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
